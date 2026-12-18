@@ -764,8 +764,14 @@ void from_json(const nlohmann::json& j, aimGlobals& a) {
     a.predictionEnabled = j.value("predictionEnabled", a.predictionEnabled);
     a.disableReLock = j.value("disableReLock", a.disableReLock);
     a.safeLock = j.value("safeLock", a.safeLock);
-    a.leadLatencyMs = std::clamp(j.value("leadLatencyMs", a.leadLatencyMs), 0.0f, 250.0f);
-    a.leadScale = std::clamp(j.value("leadScale", a.leadScale), 0.0f, 3.0f);
+    const float leadLatencyMs = j.value("leadLatencyMs", a.leadLatencyMs);
+    const float leadScale = j.value("leadScale", a.leadScale);
+    a.leadLatencyMs = std::isfinite(leadLatencyMs)
+        ? std::clamp(leadLatencyMs, 0.0f, 250.0f)
+        : 30.0f;
+    a.leadScale = std::isfinite(leadScale)
+        ? std::clamp(leadScale, 0.0f, 3.0f)
+        : 1.0f;
     a.aimFOV = std::clamp(j.value("aimFOV", a.aimFOV), 1.0f, 200.0f);
     a.aimDistance = std::clamp(j.value("aimDistance", a.aimDistance), 1, 2000);
     const int aiBone = j.value("aiBone", static_cast<int>(a.aiBone));
