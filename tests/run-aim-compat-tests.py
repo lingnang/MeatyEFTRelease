@@ -150,8 +150,10 @@ with tempfile.TemporaryDirectory(prefix="meaty-aim-compat-") as temporary:
         ], text=True).strip()
         if not install:
             raise RuntimeError("Visual Studio C++ Build Tools were not found")
-        vcvars = Path(install) / "VC/Auxiliary/Build/vcvars64.bat"
-        command = f'call "{vcvars}" >nul && cl /nologo /std:c++20 /EHsc /I"{APP}" "{source}" /Fe:"{exe}"'
+        vsdevcmd = Path(install) / "Common7/Tools/VsDevCmd.bat"
+        if not vsdevcmd.exists():
+            raise RuntimeError(f"Visual Studio developer command script not found: {vsdevcmd}")
+        command = f'call "{vsdevcmd}" -arch=x64 -host_arch=x64 >nul && cl /nologo /std:c++20 /EHsc /I"{APP}" "{source}" /Fe:"{exe}"'
         subprocess.run(["cmd", "/c", command], cwd=temp, check=True)
     subprocess.run([str(exe)], cwd=temp, check=True)
 print("PASS: Aim compatibility source integration guards")
