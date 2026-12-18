@@ -5689,7 +5689,28 @@ bool renderThread()
 
     // Other Fonts
     // io.Fonts->AddFontFromMemoryTTF((void*)Font, sizeof(Font), 16.0f, NULL, io.Fonts->GetGlyphRangesJapanese());
-    io.Fonts->AddFontFromFileTTF("C:\\Windows\\Fonts\\msyh.ttc", 17.0f, NULL, io.Fonts->GetGlyphRangesChineseSimplifiedCommon());
+    static const char* const chineseFontPaths[] =
+    {
+        "C:\\Windows\\Fonts\\msyh.ttc",
+        "C:\\Windows\\Fonts\\simhei.ttf",
+        "C:\\Windows\\Fonts\\simsun.ttc",
+        "C:\\Windows\\Fonts\\simkai.ttf"
+    };
+    ImFont* mainChineseFont = nullptr;
+    for (const char* fontPath : chineseFontPaths)
+    {
+        mainChineseFont = io.Fonts->AddFontFromFileTTF(
+            fontPath,
+            17.0f,
+            nullptr,
+            io.Fonts->GetGlyphRangesChineseSimplifiedCommon());
+        if (mainChineseFont)
+            break;
+    }
+    if (mainChineseFont)
+        io.FontDefault = mainChineseFont;
+    else
+        LOGS.logError("无法加载简体中文字体，界面中的中文可能无法正常显示。");
 
     // Font Awesome 7 Free (solid). Legacy ICON_FK_* names are mapped in
     // IconsFontAwesomeCompat.h so radar markers retain their established glyphs.
@@ -5700,7 +5721,7 @@ bool renderThread()
     icons_config.PixelSnapH = true;
     if (!io.Fonts->AddFontFromFileTTF(FONT_ICON_FILE_NAME_FAS, iconFontSize, &icons_config, icons_ranges))
     {
-        LOGS.logError("Unable to load Font Awesome 7 from " FONT_ICON_FILE_NAME_FAS);
+        LOGS.logError("无法加载 Font Awesome 7 字体：" FONT_ICON_FILE_NAME_FAS);
     }
 
     const char* const radarFontPaths[RadarFontFamilyCount][RadarFontWeightCount] = {{"C:\\Windows\\Fonts\\segoeui.ttf", "C:\\Windows\\Fonts\\segoeuib.ttf"},
@@ -5718,7 +5739,7 @@ bool renderThread()
 
             if (radarFont == nullptr)
             {
-                LOGS.logError("Unable to load radar font from " + std::string(radarFontPaths[familyIndex][weightIndex]));
+                LOGS.logError("无法加载雷达字体：" + std::string(radarFontPaths[familyIndex][weightIndex]));
                 continue;
             }
 
