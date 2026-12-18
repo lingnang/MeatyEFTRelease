@@ -397,7 +397,7 @@ void RegisteredPlayers::playerEquipment()
             }
 
             if (!initReadSuccess)
-                logFailure("[PLAYER][EQUIP] Slot-cache init scatter failed");
+                logFailure("[玩家][装备] 装备槽缓存初始化散射读取失败");
         }
 
         //Build cached slot list for the successful init batch.
@@ -418,7 +418,7 @@ void RegisteredPlayers::playerEquipment()
                 result.requiresSecuredContainerSlot = job.requiresSecuredContainerSlot;
 
                 int slotCount = 0;
-                ScatterReadBatch slotCountBatch(mem, DmaCacheMode::Uncached, "Player equipment slot count");
+                ScatterReadBatch slotCountBatch(mem, DmaCacheMode::Uncached, "玩家装备槽数量");
                 if (!slotCountBatch.Add(job.slotsPtr + OffsetsArray::CountOffset, slotCount) ||
                     !slotCountBatch.Execute() || slotCount < 0 || slotCount > 128)
                     continue;
@@ -426,7 +426,7 @@ void RegisteredPlayers::playerEquipment()
                 std::vector<uint64_t> slotPointers(static_cast<size_t>(slotCount), 0);
                 if (!slotPointers.empty())
                 {
-                    ScatterReadBatch slotsBatch(mem, DmaCacheMode::Uncached, "Player equipment slots");
+                    ScatterReadBatch slotsBatch(mem, DmaCacheMode::Uncached, "玩家装备槽");
                     if (!slotsBatch.AddBytes(job.slotsPtr + OffsetsArray::ArrBaseOffset, slotPointers.data(), slotPointers.size() * sizeof(uint64_t)) ||
                         !slotsBatch.Execute())
                     {
@@ -475,7 +475,7 @@ void RegisteredPlayers::playerEquipment()
                 if (!namesComplete)
                     continue;
 
-                ScatterReadBatch stringBatch(mem, DmaCacheMode::Uncached, "Player equipment slot names");
+                ScatterReadBatch stringBatch(mem, DmaCacheMode::Uncached, "玩家装备槽名称");
                 bool queuedStrings = false;
                 for (SlotNameRead& read : nameReads)
                 {
@@ -763,7 +763,7 @@ void RegisteredPlayers::playerEquipment()
 
         if (!scanReadSuccess)
         {
-            logFailure("[PLAYER][EQUIP] Slot-content scatter failed; retaining last good equipment and retrying");
+            logFailure("[玩家][装备] 装备槽内容散射读取失败；保留上次有效装备并重试");
 
             for (const ScanJob& job : scanJobs)
             {
@@ -1111,14 +1111,14 @@ void RegisteredPlayers::playerEquipment()
     catch (const std::exception& e)
     {
         LOGS.logError(
-            "[PLAYER][EQUIP] Exception: ",
+            "[玩家][装备] 异常：",
             e.what()
         );
     }
     catch (...)
     {
         LOGS.logError(
-            "[PLAYER][EQUIP] Unknown exception."
+            "[玩家][装备] 未知异常。"
         );
     }
 }
