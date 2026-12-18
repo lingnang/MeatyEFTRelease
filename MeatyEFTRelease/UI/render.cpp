@@ -1481,7 +1481,7 @@ static void renderMenuSettings()
     };
 
     navigationItem(ICON_FA_DISPLAY, "App", SettingsPage::App);
-    navigationItem(ICON_FA_GEARS, "Settings", SettingsPage::Settings);
+    navigationItem(ICON_FA_GEARS, "设置", SettingsPage::Settings);
     navigationItem(ICON_FA_DUMBBELL, "Hideout", SettingsPage::Hideout);
     navigationItem(ICON_FA_PALETTE, "Appearance", SettingsPage::Appearance);
     navigationItem(ICON_FA_KEY, "Keybinds", SettingsPage::Keybinds);
@@ -2020,7 +2020,7 @@ static void renderMenuSettings()
             }
             if (menuLayout::Section("ESP Local"))
             {
-                saveIfChanged(menuLayout::ToggleRow("Crosshair", "espCrosshair", &espGlobals::drawCrosshair));
+                saveIfChanged(menuLayout::ToggleRow("准星", "espCrosshair", &espGlobals::drawCrosshair));
                 saveIfChanged(menuLayout::ToggleRow("Draw Fireport Line", "drawFireportLine", &espGlobals::drawFireportLine));
             }
 
@@ -5266,7 +5266,7 @@ static void renderMenuIcons()
         if (ImGui::IsItemHovered(ImGuiHoveredFlags_Stationary))
         {
             ImGui::BeginTooltip();
-            ImGui::Text("MAKCU / FERRUM Settings");
+            ImGui::Text("MAKCU / FERRUM 设置");
             ImGui::EndTooltip();
         }
     }
@@ -5281,7 +5281,7 @@ static void renderMenuIcons()
         if (ImGui::IsItemHovered(ImGuiHoveredFlags_Stationary))
         {
             ImGui::BeginTooltip();
-            ImGui::Text("Loot Filters");
+            ImGui::Text("战利品筛选");
             ImGui::EndTooltip();
         }
     }
@@ -5296,7 +5296,7 @@ static void renderMenuIcons()
         if (ImGui::IsItemHovered(ImGuiHoveredFlags_Stationary))
         {
             ImGui::BeginTooltip();
-            ImGui::Text("Quests");
+            ImGui::Text("任务");
             ImGui::EndTooltip();
         }
     }
@@ -5311,7 +5311,7 @@ static void renderMenuIcons()
         if (ImGui::IsItemHovered(ImGuiHoveredFlags_Stationary))
         {
             ImGui::BeginTooltip();
-            ImGui::Text("WatchList");
+            ImGui::Text("关注列表");
             ImGui::EndTooltip();
         }
     }
@@ -5339,7 +5339,7 @@ static void renderMenuIcons()
     else if (ImGui::IsItemHovered(ImGuiHoveredFlags_Stationary))
     {
         ImGui::BeginTooltip();
-        ImGui::TextUnformatted("Close connection and exit");
+        ImGui::TextUnformatted("断开连接并退出");
         ImGui::EndTooltip();
     }
 
@@ -5382,7 +5382,7 @@ static void renderMainScreen()
     ImGui::SetNextWindowPos(ImVec2(viewport->Pos.x, viewport->Pos.y));
     ImGui::SetNextWindowSize(ImVec2(viewport->Size.x, viewport->Size.y));
 
-    if (ImGui::Begin("MainScreen", NULL, flags))
+    if (ImGui::Begin("主界面", NULL, flags))
     {
         const char* Text = "";
 
@@ -5513,15 +5513,15 @@ static void renderVersionMismatchNotice()
         if (ImGui::IsWindowAppearing())
             ImGui::SetWindowFocus();
 
-        ImGui::TextWrapped("Application version outdated");
+        ImGui::TextWrapped("应用程序版本已过期");
         ImGui::Spacing();
-        ImGui::Text("Installed version: %s", globals::appVersion.c_str());
-        ImGui::Text("Latest version:  %s", globals::latestAppVersion.c_str());
+        ImGui::Text("当前安装版本：%s", globals::appVersion.c_str());
+        ImGui::Text("最新版本：%s", globals::latestAppVersion.c_str());
         ImGui::Spacing();
-        ImGui::TextWrapped("You can continue using this version. Updating is recommended.");
+        ImGui::TextWrapped("你可以继续使用当前版本，但建议更新。");
         ImGui::Spacing();
 
-        if (ImGui::Button("Continue", ImVec2(120.0f, 0.0f)))
+        if (ImGui::Button("继续", ImVec2(120.0f, 0.0f)))
             globals::showVersionMismatchWarning = false;
     }
     ImGui::End();
