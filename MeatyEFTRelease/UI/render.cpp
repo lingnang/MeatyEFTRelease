@@ -4427,7 +4427,7 @@ static void renderDebugWindow()
 
                         drawFeatureRow("装备", radarGlobals::getPlayerEquip ? "雷达" : "OFF", equipmentReady, globals::taskPlayersEquipment,
                                        "后台");
-                        drawFeatureRow("Loot",
+                        drawFeatureRow("战利品",
                                        radarGlobals::drawLoot && espGlobals::drawLoot ? "雷达 + ESP"
                                        : radarGlobals::drawLoot                       ? "RADAR"
                                        : espGlobals::drawLoot                         ? "ESP"
@@ -5048,11 +5048,11 @@ static void renderDebugWindow()
             }
 
             ImGui::Spacing();
-            ImGui::SeparatorText("How to use the report");
-            ImGui::BulletText("Reproduce the problem and export while it is visible.");
-            ImGui::BulletText("Prefer the JSON file when correlating pointers, failures and timings.");
-            ImGui::BulletText("Use the text file for Discord or quick human inspection.");
-            ImGui::BulletText("Export before reconnecting or leaving the raid so the failing state is preserved.");
+            ImGui::SeparatorText("报告使用说明");
+            ImGui::BulletText("复现问题，并在问题仍然出现时导出报告。");
+            ImGui::BulletText("需要关联指针、故障和计时时，优先使用 JSON 文件。");
+            ImGui::BulletText("在 Discord 中分享或快速人工查看时，使用文本文件。");
+            ImGui::BulletText("重新连接或离开战局前先导出，以保留故障现场。");
         }
         menuLayout::PopContentInset();
         ImGui::EndChild();
@@ -5101,7 +5101,7 @@ static void renderLeftIcons()
         mapGlobals::toggleFollowLocal();
         mapGlobals::clearFocusPoint();
     }
-    showTooltip("Follow local");
+    showTooltip("跟随本地玩家");
 
     if (leftButton(ICON_FA_BOX_OPEN, 1))
         toggleWidget(appMenu::widgetLoot);
@@ -5109,15 +5109,15 @@ static void renderLeftIcons()
 
     if (leftButton(ICON_FK_SIGN_OUT, 2))
         toggleWidget(appMenu::widgetExfil);
-    showTooltip("Raid extracts");
+    showTooltip("战局撤离点");
 
     if (leftButton(ICON_FK_CUBES, 3))
         toggleWidget(appMenu::widgetTopLoot);
-    showTooltip("Top loot");
+    showTooltip("高价值战利品");
 
     if (leftButton(ICON_FK_USERS, 4))
         toggleWidget(appMenu::widgetPlayers);
-    showTooltip("Active players");
+    showTooltip("当前玩家");
 
     bool hasBlackDivision = false;
     bool hasCultist = false;
