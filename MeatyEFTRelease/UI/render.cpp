@@ -1926,10 +1926,10 @@ static void renderMenuSettings()
             menuLayout::NextColumn();
             if (menuLayout::Section("Radar Draw"))
             {
-                saveIfChanged(menuLayout::ToggleRow("Grenades", "radarGrenades", &radarGlobals::drawGrenades));
-                saveIfChanged(menuLayout::AlignedTogglePairRow("Tripwires", "radarTripwires", &radarGlobals::drawTripwires, "Tripwire lines",
+                saveIfChanged(menuLayout::ToggleRow("手雷", "radarGrenades", &radarGlobals::drawGrenades));
+                saveIfChanged(menuLayout::AlignedTogglePairRow("绊线", "radarTripwires", &radarGlobals::drawTripwires, "Tripwire lines",
                                                                "radarTripwireLines", &radarGlobals::drawTripwireLine, true, radarGlobals::drawTripwires));
-                saveIfChanged(menuLayout::ToggleRow("Loot", "radarLoot", &radarGlobals::drawLoot));
+                saveIfChanged(menuLayout::ToggleRow("战利品", "radarLoot", &radarGlobals::drawLoot));
                 saveIfChanged(menuLayout::ToggleRow("Quest helper", "radarQuest", &radarGlobals::drawQuestHelper));
                 saveIfChanged(menuLayout::AlignedTogglePairRow("Player Equip", "radarPlayerEquip", &radarGlobals::drawPlayerEquip, "Hand Item", "radarHandItem",
                                                                &radarGlobals::drawHandItem, radarGlobals::getPlayerEquip));
@@ -4000,7 +4000,7 @@ static void renderDebugWindow()
 
                                 ImGui::TableSetColumnIndex(2);
 
-                                const char* displayName = player.name.empty() ? "<unnamed>" : player.name.c_str();
+                                const char* displayName = player.name.empty() ? "<未命名>" : player.name.c_str();
 
                                 ImGui::TextUnformatted(displayName);
 
@@ -4093,7 +4093,7 @@ static void renderDebugWindow()
 
                         ImGui::Text("类名：%s", player.className.c_str());
 
-                        ImGui::Text("Instance: 0x%016llX", static_cast<unsigned long long>(player.instance));
+                        ImGui::Text("实例：0x%016llX", static_cast<unsigned long long>(player.instance));
 
                         ImGui::Separator();
 
@@ -4354,7 +4354,7 @@ static void renderDebugWindow()
 
                     ImGui::SeparatorText("选择");
                     ImGui::Text("模式：%s | 锁定：%s | 视野：%.0f 像素 | 范围：%d 米", aimGlobals::targetMode == TargetMode::CQB ? "CQB" : "FOV",
-                                aimGlobals::targetLock ? "ON" : "OFF", aimGlobals::aimFOV, aimGlobals::aimDistance);
+                                aimGlobals::targetLock ? "开启" : "关闭", aimGlobals::aimFOV, aimGlobals::aimDistance);
                     ImGui::Text("平滑度：%.2f | 骨骼模式：%s", aimGlobals::aimSmooth,
                                 aimGlobals::aimClosestBoneToFireport ? "最近骨骼" : "选定骨骼");
                     ImGui::Text("速度：%.0f 像素/秒 | 死区：%.1f 像素", aimGlobals::aimSpeedPixelsPerSecond, aimGlobals::aimDeadzonePixels);
@@ -4364,33 +4364,33 @@ static void renderDebugWindow()
                         ImGui::SeparatorText(label);
                         if (!target)
                         {
-                            ImGui::TextDisabled("No valid target");
+                            ImGui::TextDisabled("没有有效目标");
                             return;
                         }
 
                         const float errorX = target->screenPos.x - aimReference.pos.x;
                         const float errorY = target->screenPos.y - aimReference.pos.y;
                         ImGui::Text("%s | %s | %.1f m | %.1f px", target->player.name.empty() ? "<unnamed>" : target->player.name.c_str(),
-                                    target->player.isAi ? "AI" : "PLAYER", std::sqrt(target->worldDistanceSq), std::sqrt(target->screenDistanceSq));
-                        ImGui::Text("Bone %d | Screen %.1f, %.1f | Error %.1f, %.1f px", static_cast<int>(target->selectedBone), target->screenPos.x,
+                                    target->player.isAi ? "AI" : "玩家", std::sqrt(target->worldDistanceSq), std::sqrt(target->screenDistanceSq));
+                        ImGui::Text("骨骼 %d | 屏幕坐标 %.1f, %.1f | 误差 %.1f, %.1f 像素", static_cast<int>(target->selectedBone), target->screenPos.x,
                                     target->screenPos.y, errorX, errorY);
 
                         ImGui::PushID(label);
-                        if (ImGui::CollapsingHeader("Details"))
+                        if (ImGui::CollapsingHeader("详情"))
                         {
                             ImGui::Text("Instance: 0x%016llX", static_cast<unsigned long long>(target->player.instance));
-                            ImGui::Text("World bone: %.2f, %.2f, %.2f", target->boneWorldPos.x, target->boneWorldPos.y, target->boneWorldPos.z);
+                            ImGui::Text("世界骨骼坐标：%.2f, %.2f, %.2f", target->boneWorldPos.x, target->boneWorldPos.y, target->boneWorldPos.z);
                         }
                         ImGui::PopID();
                     };
 
-                    drawTarget("Best candidate", liveTarget);
-                    drawTarget("Locked / active target", activeTarget);
-                    ImGui::TextDisabled("Configure aim in the MAKCU / FERRUM Aim tab; this page is runtime diagnostics.");
+                    drawTarget("最佳候选目标", liveTarget);
+                    drawTarget("锁定/当前目标", activeTarget);
+                    ImGui::TextDisabled("请在 MAKCU / FERRUM 的“瞄准”选项卡中配置；此页面仅显示运行时诊断信息。");
 
                     ImGui::EndTabItem();
                 }
-                if (ImGui::BeginTabItem("Features"))
+                if (ImGui::BeginTabItem("功能状态"))
                 {
                     const PlayerSnapshot featurePlayers = registeredPlayers.getCacheSnapshot();
                     const std::vector<LootEntity> lootCache = Loot.getCacheLoot();
@@ -4400,14 +4400,14 @@ static void renderDebugWindow()
                     const std::size_t equipmentReady = static_cast<std::size_t>(
                         std::count_if(featurePlayers->begin(), featurePlayers->end(), [](const Player& player) { return player.equipInited; }));
 
-                    ImGui::SeparatorText("Cache overview");
+                    ImGui::SeparatorText("缓存概览");
                     if (ImGui::BeginTable("FeatureCacheOverview", 5, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_SizingStretchProp))
                     {
-                        ImGui::TableSetupColumn("Feature");
-                        ImGui::TableSetupColumn("Requested");
-                        ImGui::TableSetupColumn("Cached");
-                        ImGui::TableSetupColumn("Interval");
-                        ImGui::TableSetupColumn("Lane");
+                        ImGui::TableSetupColumn("功能");
+                        ImGui::TableSetupColumn("请求状态");
+                        ImGui::TableSetupColumn("缓存数量");
+                        ImGui::TableSetupColumn("间隔");
+                        ImGui::TableSetupColumn("执行队列");
                         ImGui::TableHeadersRow();
 
                         auto drawFeatureRow = [](const char* name, const char* requested, std::size_t cached, double intervalMs, const char* lane)
@@ -4425,10 +4425,10 @@ static void renderDebugWindow()
                             ImGui::TextUnformatted(lane);
                         };
 
-                        drawFeatureRow("Equipment", radarGlobals::getPlayerEquip ? "RADAR" : "OFF", equipmentReady, globals::taskPlayersEquipment,
-                                       "BACKGROUND");
+                        drawFeatureRow("装备", radarGlobals::getPlayerEquip ? "雷达" : "OFF", equipmentReady, globals::taskPlayersEquipment,
+                                       "后台");
                         drawFeatureRow("Loot",
-                                       radarGlobals::drawLoot && espGlobals::drawLoot ? "RADAR + ESP"
+                                       radarGlobals::drawLoot && espGlobals::drawLoot ? "雷达 + ESP"
                                        : radarGlobals::drawLoot                       ? "RADAR"
                                        : espGlobals::drawLoot                         ? "ESP"
                                                                                       : "OFF",
@@ -4438,57 +4438,57 @@ static void renderDebugWindow()
                                        : radarGlobals::drawGrenades                           ? "RADAR"
                                        : espGlobals::drawGrenades                             ? "ESP"
                                                                                               : "OFF",
-                                       grenadeCount, globals::taskGrenades, "HIGH");
+                                       grenadeCount, globals::taskGrenades, "高优先级");
                         drawFeatureRow("Tripwires",
                                        radarGlobals::drawTripwires && espGlobals::drawTripwires ? "RADAR + ESP"
                                        : radarGlobals::drawTripwires                             ? "RADAR"
                                        : espGlobals::drawTripwires                               ? "ESP"
                                                                                                  : "OFF",
                                        tripwireCount, globals::taskTripWire, "BACKGROUND");
-                        drawFeatureRow("Quests",
+                        drawFeatureRow("任务",
                                        radarGlobals::drawQuestHelper && espGlobals::drawQuestHelper ? "RADAR + ESP"
                                        : radarGlobals::drawQuestHelper                              ? "RADAR"
                                        : espGlobals::drawQuestHelper                                ? "ESP"
                                                                                                     : "OFF",
                                        activeQuests.size(), globals::taskQuest, "BACKGROUND");
-                        drawFeatureRow("Exfils",
+                        drawFeatureRow("撤离点",
                                        radarGlobals::drawExfils && espGlobals::drawExfil ? "RADAR + ESP"
                                        : radarGlobals::drawExfils                        ? "RADAR"
                                        : espGlobals::drawExfil                           ? "ESP"
                                                                                          : "OFF",
-                                       0, globals::taskExfil, "NORMAL");
+                                       0, globals::taskExfil, "普通");
                         ImGui::EndTable();
                     }
 
-                    ImGui::TextDisabled("Exfil count is omitted until its legacy cache exposes a safe snapshot.");
+                    ImGui::TextDisabled("旧版撤离点缓存尚未提供安全快照，因此暂不显示撤离点数量。");
 
-                    if (ImGui::CollapsingHeader("Feature switches"))
+                    if (ImGui::CollapsingHeader("功能开关"))
                     {
-                        ImGui::Text("Radar: players %s | loot %s | grenades %s | tripwires %s | quests %s | exfils %s", "ON",
+                        ImGui::Text("雷达：玩家 %s | 战利品 %s | 手雷 %s | 绊线 %s | 任务 %s | 撤离点 %s", "ON",
                                     radarGlobals::drawLoot ? "ON" : "OFF", radarGlobals::drawGrenades ? "ON" : "OFF",
                                     radarGlobals::drawTripwires ? "ON" : "OFF", radarGlobals::drawQuestHelper ? "ON" : "OFF",
                                     radarGlobals::drawExfils ? "ON" : "OFF");
-                        ImGui::Text("ESP: %s | players %s | loot %s | grenades %s | tripwires %s | quests %s | exfils %s",
+                        ImGui::Text("ESP：%s | 玩家 %s | 战利品 %s | 手雷 %s | 绊线 %s | 任务 %s | 撤离点 %s",
                                     espGlobals::espEnabled ? "ON" : "OFF", "ON", espGlobals::drawLoot ? "ON" : "OFF",
                                     espGlobals::drawGrenades ? "ON" : "OFF", espGlobals::drawTripwires ? "ON" : "OFF",
                                     espGlobals::drawQuestHelper ? "ON" : "OFF", espGlobals::drawExfil ? "ON" : "OFF");
                     }
 
-                    if (ImGui::CollapsingHeader("Grenade source details"))
+                    if (ImGui::CollapsingHeader("手雷数据来源详情"))
                     {
-                        DebugTextPtr("Local game world", explosiveManager.getLocalGameWorld());
-                        DebugTextPtr("Controller", explosiveManager.getGrenadesController());
-                        DebugTextPtr("Unity list", explosiveManager.getGrenadesListPointer());
-                        ImGui::Text("Last list count: %zu | Read: %s", explosiveManager.getLastUnityListCount(),
-                                    explosiveManager.lastUnityListReadSucceeded() ? "正常" : "FAILED / NOT RUN");
+                        DebugTextPtr("本地游戏世界", explosiveManager.getLocalGameWorld());
+                        DebugTextPtr("控制器", explosiveManager.getGrenadesController());
+                        DebugTextPtr("Unity 列表", explosiveManager.getGrenadesListPointer());
+                        ImGui::Text("上次列表数量：%zu | 读取状态：%s", explosiveManager.getLastUnityListCount(),
+                                    explosiveManager.lastUnityListReadSucceeded() ? "正常" : "失败/未执行");
                     }
 
-                    if (ImGui::CollapsingHeader("Tripwire source details"))
+                    if (ImGui::CollapsingHeader("绊线数据来源详情"))
                     {
-                        DebugTextPtr("Logic processor", explosiveManager.getSynchronizableObjectLogicProcessor());
-                        DebugTextPtr("Active list", explosiveManager.getActiveSynchronizableObjectsListPointer());
-                        DebugTextPtr("Static list", explosiveManager.getStaticSynchronizableObjectsListPointer());
-                        ImGui::Text("Source counts: active %zu | static %zu | cached tripwires %zu",
+                        DebugTextPtr("逻辑处理器", explosiveManager.getSynchronizableObjectLogicProcessor());
+                        DebugTextPtr("活动列表", explosiveManager.getActiveSynchronizableObjectsListPointer());
+                        DebugTextPtr("静态列表", explosiveManager.getStaticSynchronizableObjectsListPointer());
+                        ImGui::Text("来源数量：活动 %zu | 静态 %zu | 已缓存绊线 %zu",
                                     explosiveManager.getLastActiveSynchronizableObjectCount(),
                                     explosiveManager.getLastStaticSynchronizableObjectCount(), tripwireCount);
                     }
