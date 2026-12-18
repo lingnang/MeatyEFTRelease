@@ -26,7 +26,8 @@ does not prove live-game behavior.
 ## Legacy configuration import
 
 When a config has no native `aimGlobals` object but has the source project's
-`aimbot` object, the loader imports these fields:
+`dmaToolkit.aimbot` object, the loader imports these fields. A flattened
+root-level `aimbot` object is also accepted for third-party converted exports:
 
 | Source key | Target key | Conversion |
 |---|---|---|
@@ -43,6 +44,8 @@ left thigh 16, left foot 18, right thigh 21, right foot 23. Unknown IDs fall
 back to Spine rather than being cast into an unrelated target enum.
 
 The native `aimGlobals` block takes precedence if both formats are present.
+The source repository stores this object under `dmaToolkit.aimbot` (not at
+the JSON root); the loader and regression fixture use that exact nesting.
 The following source settings do not yet have equivalent target settings and
 are intentionally not copied: `disableReLock`, `leadLatencyMs`,
 `leadScale`, `silentAimCfg.autoBone`, `silentAimCfg.safeLock`, and
