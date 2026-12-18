@@ -109,6 +109,7 @@ private:
     std::optional<TargetResult> m_liveTarget;
     std::optional<TargetResult> m_activeTarget;
     std::uint64_t m_lockedInstance = 0;
+    bool m_relockBlocked = false;
 
     bool m_wasKeyHeld = false;
     mutable std::unordered_map<std::uint64_t, int> m_weightedZoneByInstance;
