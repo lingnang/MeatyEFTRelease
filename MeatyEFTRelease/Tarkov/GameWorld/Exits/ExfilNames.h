@@ -32,7 +32,7 @@ namespace ExfilNames
         ExfilNameTranslation{ "E7_car", "出租车撤离点" },
         ExfilNameTranslation{ "E8_yard", "庭院" },
         ExfilNameTranslation{ "E9_sniper", "克里莫夫街（信号弹）" },
-        ExfilNameTranslation{ "East Gate", "Scav Bunker" },
+        ExfilNameTranslation{ "East Gate", "Scav 地堡" },
         ExfilNameTranslation{ "ex_customs_coop_boiler", "锅炉房地下室（合作撤离）" },
         ExfilNameTranslation{ "ex_customs_pmc_auto", "宿舍区车辆撤离点" },
         ExfilNameTranslation{ "ex_customs_pmc_crossroads", "十字路口" },
