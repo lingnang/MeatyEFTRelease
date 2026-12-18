@@ -659,8 +659,8 @@ void DrawRadarPlayerLoadoutPanel(const PlayerCollection& players)
 			2,
 			ImGuiTableFlags_SizingStretchProp | ImGuiTableFlags_NoSavedSettings))
 		{
-			ImGui::TableSetupColumn("Player", ImGuiTableColumnFlags_WidthStretch);
-			ImGui::TableSetupColumn("Value", ImGuiTableColumnFlags_WidthFixed, 58.0f);
+			ImGui::TableSetupColumn("玩家", ImGuiTableColumnFlags_WidthStretch);
+			ImGui::TableSetupColumn("价值", ImGuiTableColumnFlags_WidthFixed, 58.0f);
 			ImGui::TableNextRow();
 			ImGui::TableSetColumnIndex(0);
 
@@ -735,9 +735,9 @@ void DrawRadarPlayerLoadoutPanel(const PlayerCollection& players)
 				ImGuiTableFlags_RowBg |
 				ImGuiTableFlags_NoSavedSettings))
 			{
-				ImGui::TableSetupColumn("Slot", ImGuiTableColumnFlags_WidthFixed, 62.0f);
-				ImGui::TableSetupColumn("Item", ImGuiTableColumnFlags_WidthStretch);
-				ImGui::TableSetupColumn("Value", ImGuiTableColumnFlags_WidthFixed, 44.0f);
+				ImGui::TableSetupColumn("槽位", ImGuiTableColumnFlags_WidthFixed, 62.0f);
+				ImGui::TableSetupColumn("物品", ImGuiTableColumnFlags_WidthStretch);
+				ImGui::TableSetupColumn("价值", ImGuiTableColumnFlags_WidthFixed, 44.0f);
 
 				for (const slots* slot : visibleSlots)
 				{
@@ -1019,8 +1019,8 @@ void DrawRadarCorpseTooltip(const LootEntity& lootList)
 			2,
 			ImGuiTableFlags_SizingStretchProp | ImGuiTableFlags_NoSavedSettings))
 		{
-			ImGui::TableSetupColumn("Owner", ImGuiTableColumnFlags_WidthStretch);
-			ImGui::TableSetupColumn("Value", ImGuiTableColumnFlags_WidthFixed);
+			ImGui::TableSetupColumn("所有者", ImGuiTableColumnFlags_WidthStretch);
+			ImGui::TableSetupColumn("价值", ImGuiTableColumnFlags_WidthFixed);
 
 			ImGui::TableNextRow();
 			ImGui::TableSetColumnIndex(0);
@@ -1057,8 +1057,8 @@ void DrawRadarCorpseTooltip(const LootEntity& lootList)
 				ImGuiTableFlags_NoSavedSettings,
 				ImVec2(0.0f, 0.0f)))
 			{
-				ImGui::TableSetupColumn("Item", ImGuiTableColumnFlags_WidthStretch);
-				ImGui::TableSetupColumn("Price", ImGuiTableColumnFlags_WidthFixed);
+				ImGui::TableSetupColumn("物品", ImGuiTableColumnFlags_WidthStretch);
+				ImGui::TableSetupColumn("价格", ImGuiTableColumnFlags_WidthFixed);
 
 				for (const CorpseEquipment* slot : lootableEquipment)
 				{
@@ -1346,8 +1346,8 @@ void DrawRadarCorpseHoverPanel(
 					ImGuiTableFlags_NoSavedSettings,
 					ImVec2(0.0f, 0.0f)))
 				{
-					ImGui::TableSetupColumn("Item", ImGuiTableColumnFlags_WidthStretch);
-					ImGui::TableSetupColumn("Price", ImGuiTableColumnFlags_WidthFixed);
+					ImGui::TableSetupColumn("物品", ImGuiTableColumnFlags_WidthStretch);
+					ImGui::TableSetupColumn("价格", ImGuiTableColumnFlags_WidthFixed);
 
 					for (const CorpseEquipment* slot : lootableEquipment)
 					{
@@ -1802,8 +1802,8 @@ void DrawRadarLootClusterPanel(
 					ImGuiTableFlags_RowBg |
 					ImGuiTableFlags_NoSavedSettings))
 				{
-					ImGui::TableSetupColumn("Item", ImGuiTableColumnFlags_WidthStretch);
-					ImGui::TableSetupColumn("Price", ImGuiTableColumnFlags_WidthFixed);
+					ImGui::TableSetupColumn("物品", ImGuiTableColumnFlags_WidthStretch);
+					ImGui::TableSetupColumn("价格", ImGuiTableColumnFlags_WidthFixed);
 					for (const CorpseEquipment& equipment : corpseState->equipment)
 					{
 						if (!corpseState->isEquipmentLootable(equipment))
