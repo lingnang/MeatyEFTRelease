@@ -12,9 +12,9 @@ does not prove live-game behavior.
 | Target filtering | Active hostile players; excludes BTR operators | Excludes local, friend, dead, exfiltrated, BTR and same-group players | Partial: hostile/friend semantics need runtime comparison |
 | Target lock | Clears lock when target dies or becomes invalid; can relock | Clears stale instance and falls back to the current best candidate | Code fix applied; runtime lifecycle test pending |
 | Bone selection | Source Unity transform IDs | Compact `boneListIndexes` slots | Explicit legacy mapping added for supported bones |
-| Velocity | Multiple memory probes, then >=30 ms bone-position delta fallback | Tracked world velocity plus per-instance >=30 ms bone-position delta fallback | Partial: source-specific probe paths and latency compensation are not equivalent |
+| Velocity | Multiple memory probes, then >=30 ms bone-position delta fallback; applies travel time plus latency and scale | Tracked world velocity plus per-instance >=30 ms bone-position delta fallback; applies migrated latency/scale and sample age | Partial: source-specific memory probes and patch-loop timing are not equivalent |
 | Velocity freshness | Source uses cached/probed values and sampled fallback | World velocity accepted for at most 250 ms; sampled velocity used when direct value is stale/invalid | Code path aligned in principle; live velocity validation pending |
-| Ballistic constants | 10 ms step, 1300 iterations, gravity -9.81, G1 table | Same constants and G1 coefficient table | Matched |
+| Ballistic integration | 10 ms step, 1300 iterations, gravity -9.81, 79-row G1 table and fixed 0.05-Mach index lookup | Same constants, exact 79-row table and source lookup semantics | Matched at code level |
 | Ballistic interpolation | Detects radial-distance crossing, then binary-searches interpolated Z against shot distance with 0.001 tolerance | Same crossing and Z-axis binary-search contract | Matched at code level |
 | BC boundary | Source accepts BC = 0 in `IsAmmoValid` although its drag scale divides by BC | Target rejects BC <= 0 and non-finite values | Target guard retained; safer, not bit-for-bit compatible |
 | No ballistic solution | Source output defaults to zero drop/time | Target result marks simulation invalid | Caller now falls back to unadjusted bone position instead of dropping the target |
@@ -57,9 +57,10 @@ bone switching lifecycle). Source `headshotAI` is represented by selecting Head 
 this does not reproduce the source's full dynamic/random bone behavior.
 
 The import enables target prediction and target locking to match the source's
-automatic prediction and persistent-target behavior. It also migrates latency,
-lead scale, SafeLock, AutoBone and DisableReLock settings. When valid ammunition
-data is available, lead uses travel time plus the configured latency and sample age. If ammunition
+automatic prediction and persistent-target behavior. The target's 79 G1 table
+rows were compared against the source and match exactly. It also migrates latency,
+lead scale, SafeLock, AutoBone and DisableReLock settings. When valid ammunition data is available, lead uses travel time plus the configured
+latency and sample age. If ammunition
 data is missing or the trajectory solver cannot produce a result, ordinary
 target selection remains available without ballistic adjustment.
 
