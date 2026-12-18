@@ -5003,7 +5003,7 @@ static void renderDebugWindow()
                     ImGui::TableSetColumnIndex(0);
                     ImGui::TextUnformatted(item.module.c_str());
                     ImGui::TableSetColumnIndex(1);
-                    ImGui::TextColored(colour, "%s", item.status.c_str());
+                    ImGui::TextColored(colour, "%s", item.status == "good" ? "正常" : item.status == "warning" ? "警告" : item.status == "error" ? "错误" : "未启用");
                     ImGui::TableSetColumnIndex(2);
                     ImGui::TextUnformatted(item.detail.c_str());
                 }
