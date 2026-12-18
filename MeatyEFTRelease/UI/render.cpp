@@ -1137,7 +1137,7 @@ static void RenderMarkerEditorPanel()
     if (category == MarkerCategory::Player)
     {
         static constexpr const char* PlayerTypes[] = {"PMC", "Player scav", "AI", "Boss", "Black Division", "Local player", "Friendly", "Watched", "BTR"};
-        beginRow("Player type");
+        beginRow("玩家类型");
         ImGui::SetNextItemWidth(105.0f);
         ImGui::Combo("##playerType", &playerType, PlayerTypes, IM_ARRAYSIZE(PlayerTypes));
         markerColour = GetMarkerEditorColour(category, playerType);
@@ -1148,8 +1148,8 @@ static void RenderMarkerEditorPanel()
     }
     else if (category == MarkerCategory::Exfil)
     {
-        static constexpr const char* ExfilStatuses[] = {"Default", "Open", "Closed", "Pending / required", "Secret", "Transit"};
-        beginRow("Preview status");
+        static constexpr const char* ExfilStatuses[] = {"默认", "开放", "关闭", "待确认/需要", "秘密撤离", "转运"};
+        beginRow("预览状态");
         ImGui::SetNextItemWidth(120.0f);
         ImGui::Combo("##exfilStatus", &exfilPreviewStatus, ExfilStatuses, IM_ARRAYSIZE(ExfilStatuses));
         exfilPreviewColour = GetMarkerEditorExfilColour(exfilPreviewStatus, viewMode);
@@ -1188,7 +1188,7 @@ static void RenderMarkerEditorPanel()
         const bool btrMarker = playerMarker && playerType == static_cast<int>(PlayerMarkerType::Btr);
         const MarkerShape* availableShapes = category == MarkerCategory::Corpse ? CorpseShapes : (btrMarker ? BtrShapes : StandardShapes);
         const int availableShapeCount = category == MarkerCategory::Corpse ? IM_ARRAYSIZE(CorpseShapes) : (btrMarker ? IM_ARRAYSIZE(BtrShapes) : IM_ARRAYSIZE(StandardShapes));
-        beginRow("Shape");
+        beginRow("形状");
         ImGui::SetNextItemWidth(controlWidth);
         if (ImGui::BeginCombo("##shape", MarkerShapeName(view.shape)))
         {
@@ -1209,31 +1209,31 @@ static void RenderMarkerEditorPanel()
             }
             ImGui::EndCombo();
         }
-        beginRow("Size");
+        beginRow("尺寸");
         ImGui::SetNextItemWidth(controlWidth);
         changed |= ImGui::SliderFloat("##size", playerMarker ? &playerMarker->size : &baseView.size, 3.0f, 30.0f, "%.1f px");
         if (category != MarkerCategory::Crosshair)
         {
-            beginRow("Fill opacity");
+            beginRow("填充透明度");
             ImGui::SetNextItemWidth(controlWidth);
             changed |= ImGui::SliderFloat("##fill", &style.fillOpacity, 0.0f, 1.0f, "%.2f", ImGuiSliderFlags_AlwaysClamp);
         }
         if (category == MarkerCategory::Crosshair)
         {
-            beginRow("Line thickness");
+            beginRow("线条粗细");
             ImGui::SetNextItemWidth(controlWidth);
             changed |= ImGui::SliderFloat("##outlineThickness", &style.markerOutlineThickness, 0.5f, 5.0f, "%.1f px");
         }
         else
         {
-            beginRow("Marker outline");
+            beginRow("标记描边");
             changed |= ImGui::Checkbox("##markerOutline", &style.markerOutline);
             if (style.markerOutline)
             {
-                beginRow("Outline thickness");
+                beginRow("描边粗细");
                 ImGui::SetNextItemWidth(controlWidth);
                 changed |= ImGui::SliderFloat("##outlineThickness", &style.markerOutlineThickness, 0.5f, 5.0f, "%.1f px");
-                beginRow("Outline colour");
+                beginRow("描边颜色");
                 changed |= colourButton("outlineColour", &style.markerOutlineColour);
             }
         }
@@ -1241,11 +1241,11 @@ static void RenderMarkerEditorPanel()
     else if (playerFuser)
     {
         PlayerMarkerStyle& silhouetteStyle = draft.playerMarkers[static_cast<size_t>(std::clamp(playerType, 0, static_cast<int>(PlayerMarkerType::Count) - 1))];
-        beginRow("Entity silhouette");
+        beginRow("实体轮廓");
         changed |= ImGui::Checkbox("##entitySilhouette", &silhouetteStyle.entitySilhouette);
         if (silhouetteStyle.entitySilhouette)
         {
-            beginRow("Model");
+            beginRow("模型");
             ImGui::SetNextItemWidth(controlWidth);
             int model = static_cast<int>(silhouetteStyle.silhouetteModel);
             if (ImGui::Combo("##silhouetteModel", &model, "经典\0人形\0"))
@@ -1285,33 +1285,33 @@ static void RenderMarkerEditorPanel()
         ImGui::SeparatorText("标签");
         if (category == MarkerCategory::Corpse)
         {
-            beginRow("Show corpse text");
+            beginRow("显示尸体文字");
             changed |= ImGui::Checkbox("##showCorpseText", &baseView.showText);
         }
         if (category != MarkerCategory::Corpse || baseView.showText)
         {
-            beginRow("Font size");
+            beginRow("字体大小");
             ImGui::SetNextItemWidth(controlWidth);
             changed |= ImGui::SliderFloat("##fontSize", &baseView.fontSize, 8.0f, 32.0f, "%.0f px");
-            beginRow("Use marker colour");
+            beginRow("使用标记颜色");
             changed |= ImGui::Checkbox("##useMarkerColour", &style.useMarkerColourForText);
             if (!style.useMarkerColourForText)
             {
-                beginRow("Text colour");
+                beginRow("文字颜色");
                 changed |= colourButton("textColour", &style.textColour);
             }
-            beginRow("Text outline");
+            beginRow("文字描边");
             changed |= ImGui::Checkbox("##textOutline", &style.textOutline);
-            beginRow("Text shadow");
+            beginRow("文字阴影");
             changed |= ImGui::Checkbox("##textShadow", &style.textShadow);
             if (style.textOutline || style.textShadow)
             {
-                beginRow("Effect colour");
+                beginRow("效果颜色");
                 changed |= colourButton("effectColour", &style.textOutlineColour);
             }
             if (style.textShadow)
             {
-                beginRow("Shadow offset");
+                beginRow("阴影偏移");
                 ImGui::SetNextItemWidth(controlWidth);
                 changed |= ImGui::SliderFloat("##shadowOffset", &style.shadowOffset, 1.0f, 6.0f, "%.1f px");
             }
@@ -1578,7 +1578,7 @@ static void renderMenuSettings()
                 }
 
                 bool privacyEnabled = webRadar.PrivacyEnabled();
-                if (menuLayout::ToggleRow("Protect local/friend identities", "webRadarPrivacy", &privacyEnabled))
+                if (menuLayout::ToggleRow("保护本地玩家/友方身份", "webRadarPrivacy", &privacyEnabled))
                     webRadar.SetPrivacyEnabled(privacyEnabled);
                 ImGui::TextWrapped("启用后，WebRadar 会隐藏本地玩家和友方玩家名称，并在共享时从共享物品及雷达尸体列表中排除其尸体。");
 
@@ -1605,16 +1605,16 @@ static void renderMenuSettings()
             }
 
             menuLayout::NextColumn();
-            if (menuLayout::Section("Radar Window"))
+            if (menuLayout::Section("雷达窗口"))
             {
-                saveIfChanged(menuLayout::SliderFloatRow("Radar max FPS", "radarMaxFps", &globals::appRadarMaxFPS, 15.0f, 240.0f, "%.0f FPS"));
-                saveIfChanged(menuLayout::SliderFloatRow("Radar text scale", "radarText", &radarGlobals::textScale, 0.75f, 2.0f, "%.2fx"));
-                saveIfChanged(menuLayout::SliderFloatRow("Radar marker scale", "radarMarkers", &radarGlobals::markerScale, 0.75f, 2.0f, "%.2fx"));
-                saveIfChanged(menuLayout::ComboToggleRow("Radar font", "radarFont", &radarGlobals::fontIndex, RadarFontNames, IM_ARRAYSIZE(RadarFontNames), "Bold",
+                saveIfChanged(menuLayout::SliderFloatRow("雷达最大帧率", "radarMaxFps", &globals::appRadarMaxFPS, 15.0f, 240.0f, "%.0f FPS"));
+                saveIfChanged(menuLayout::SliderFloatRow("雷达文字缩放", "radarText", &radarGlobals::textScale, 0.75f, 2.0f, "%.2fx"));
+                saveIfChanged(menuLayout::SliderFloatRow("雷达标记缩放", "radarMarkers", &radarGlobals::markerScale, 0.75f, 2.0f, "%.2fx"));
+                saveIfChanged(menuLayout::ComboToggleRow("雷达字体", "radarFont", &radarGlobals::fontIndex, RadarFontNames, IM_ARRAYSIZE(RadarFontNames), "粗体",
                                                           &radarGlobals::fontBold));
             }
 
-            if (menuLayout::Section("Game Settings"))
+            if (menuLayout::Section("游戏设置"))
             {
                 if (showResSelectionBox())
                     configManager.SaveConfig();
@@ -1622,7 +1622,7 @@ static void renderMenuSettings()
             menuLayout::EndTwoColumns();
         }
 
-        if (menuLayout::Section("Dogtag Cloud API"))
+        if (menuLayout::Section("狗牌云端 API"))
         {
             ImGui::PushStyleColor(ImGuiCol_TextLink, ImVec4(0.30f, 0.68f, 1.00f, 1.00f));
             ImGui::TextLinkOpenURL("在此获取 API 访问密钥", "https://apicloud.meatyradar.co.uk/");
@@ -1651,18 +1651,18 @@ static void renderMenuSettings()
                 g_DogTagAPI.setApiKey(apiKeyBuffer);
                 apiKeyChecked = true;
                 apiKeyValid = false;
-                apiKeyStatus = "Checking...";
+                apiKeyStatus = "正在检查…";
                 apiKeyError.clear();
                 const auto status = g_DogTagAPI.getKeyStatus();
                 if (status && status->valid)
                 {
                     apiKeyValid = true;
-                    apiKeyStatus = "Active";
+                    apiKeyStatus = "已启用";
                 }
                 else
                 {
-                    apiKeyStatus = "Invalid, disabled or unavailable";
-                    apiKeyError = status && !status->error.empty() ? status->error : "Could not verify the API key.";
+                    apiKeyStatus = "无效、已禁用或不可用";
+                    apiKeyError = status && !status->error.empty() ? status->error : "无法验证 API 密钥。";
                 }
             }
             if (!globals::dogTagAPIKey.empty())
@@ -1675,7 +1675,7 @@ static void renderMenuSettings()
                     g_DogTagAPI.clearApiKey();
                     configManager.SaveConfig();
                     apiKeyChecked = false;
-                    apiKeyStatus = "No key set";
+                    apiKeyStatus = "尚未设置密钥";
                     apiKeyError.clear();
                 }
             }
@@ -1699,7 +1699,7 @@ static void renderMenuSettings()
         const bool dmaWorking = mem.IsInitRunning();
         const bool dmaOperational = mem.IsDmaOperational();
 
-        if (menuLayout::Section("Full offset scan"))
+        if (menuLayout::Section("完整偏移量扫描"))
         {
             ImGui::BeginDisabled(resolving || !dmaOperational || dmaWorking);
             if (ImGui::Button("解析全部偏移量", ImVec2(200.0f, 30.0f)))
@@ -1722,9 +1722,9 @@ static void renderMenuSettings()
             if (ImGui::BeginPopupModal("是否解析全部偏移量？", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
             {
                 ImGui::TextWrapped(
-                    "Make sure DMA is connected and EscapeFromTarkov.exe is in a fully loaded active raid. Meaty will use the existing shared DMA session "
-                    "to resolve and live-validate the Unity offsets, signature-resolve the IL2CPP TypeInfo table, resolve all wanted SDK fields, update "
-                    "configs/offsets.json and load everything into memory.");
+                    "请确保 DMA 已连接，并且 EscapeFromTarkov.exe 已进入完全加载的战局。Meaty 将使用现有共享 DMA 会话，"
+                    "解析并实时验证 Unity 偏移量，通过特征签名定位 IL2CPP TypeInfo 表，解析所需的 SDK 字段，更新 "
+                    "configs/offsets.json，并将所有结果加载到内存。");
                 ImGui::Spacing();
                 if (ImGui::Button("解析", ImVec2(120.0f, 28.0f)))
                 {
@@ -1767,7 +1767,7 @@ static void renderMenuSettings()
             ImGui::TextDisabled("文件：%s", offsetService.FilePath().string().c_str());
         }
 
-        if (menuLayout::Section("Loaded active-raid offsets"))
+        if (menuLayout::Section("已加载战局偏移量"))
         {
             const auto unityEntries = unityOffsetService.Entries();
             if (unityEntries.empty())
@@ -1810,7 +1810,7 @@ static void renderMenuSettings()
                             ImGui::TextUnformatted(entry.kind.c_str());
                             ImGui::TableSetColumnIndex(3);
                             ImGui::TextColored(entry.runtimeValidated ? ImVec4(0.25f, 1.0f, 0.40f, 1.0f) : ImVec4(1.0f, 0.75f, 0.2f, 1.0f),
-                                               "%s", entry.runtimeValidated ? "Validated" : "Loaded");
+                                               "%s", entry.runtimeValidated ? "已验证" : "已加载");
                             ImGui::TableSetColumnIndex(4);
                             ImGui::TextWrapped("%s", entry.method.c_str());
                         }
@@ -1821,11 +1821,11 @@ static void renderMenuSettings()
             }
         }
 
-        if (menuLayout::Section("Loaded EFT SDK offsets"))
+        if (menuLayout::Section("已加载 EFT SDK 偏移量"))
         {
             static ImGuiTextFilter offsetFilter;
             static int setAllClassesOpen = -1;
-            offsetFilter.Draw("Filter class, group or field", -FLT_MIN);
+            offsetFilter.Draw("筛选类、分组或字段", -FLT_MIN);
             const auto entries = offsetService.Entries();
 
             if (ImGui::Button("全部展开", ImVec2(105.0f, 26.0f)))
@@ -1924,39 +1924,39 @@ static void renderMenuSettings()
         if (menuLayout::BeginTwoColumns("##featureColumns"))
         {
             menuLayout::NextColumn();
-            if (menuLayout::Section("Radar Draw"))
+            if (menuLayout::Section("雷达绘制"))
             {
                 saveIfChanged(menuLayout::ToggleRow("手雷", "radarGrenades", &radarGlobals::drawGrenades));
-                saveIfChanged(menuLayout::AlignedTogglePairRow("绊线", "radarTripwires", &radarGlobals::drawTripwires, "Tripwire lines",
+                saveIfChanged(menuLayout::AlignedTogglePairRow("绊线", "radarTripwires", &radarGlobals::drawTripwires, "绊线连线",
                                                                "radarTripwireLines", &radarGlobals::drawTripwireLine, true, radarGlobals::drawTripwires));
                 saveIfChanged(menuLayout::ToggleRow("战利品", "radarLoot", &radarGlobals::drawLoot));
-                saveIfChanged(menuLayout::ToggleRow("Quest helper", "radarQuest", &radarGlobals::drawQuestHelper));
-                saveIfChanged(menuLayout::AlignedTogglePairRow("Player Equip", "radarPlayerEquip", &radarGlobals::drawPlayerEquip, "Hand Item", "radarHandItem",
+                saveIfChanged(menuLayout::ToggleRow("任务助手", "radarQuest", &radarGlobals::drawQuestHelper));
+                saveIfChanged(menuLayout::AlignedTogglePairRow("玩家装备", "radarPlayerEquip", &radarGlobals::drawPlayerEquip, "手持物品", "radarHandItem",
                                                                &radarGlobals::drawHandItem, radarGlobals::getPlayerEquip));
-                saveIfChanged(menuLayout::ToggleRow("Aim view", "aimView", &aimviewConfig.enabled));
-                saveIfChanged(menuLayout::ToggleRow("Radar min view", "radarMinView", &radarGlobals::minimalView));
+                saveIfChanged(menuLayout::ToggleRow("瞄准视图", "aimView", &aimviewConfig.enabled));
+                saveIfChanged(menuLayout::ToggleRow("雷达简洁视图", "radarMinView", &radarGlobals::minimalView));
             }
-            if (menuLayout::Section("Radar AimLines"))
+            if (menuLayout::Section("雷达瞄准线"))
             {
-                saveIfChanged(menuLayout::SliderIntRow("Local length", "localAimLine", &radarGlobals::localAimLine, 4, 500, "%d px"));
-                saveIfChanged(menuLayout::SliderIntRow("Friends length", "friendAimLine", &radarGlobals::friendAimLine, 4, 500, "%d px"));
-                saveIfChanged(menuLayout::SliderIntRow("Enemies length", "enemyAimLine", &radarGlobals::enemyAimLine, 4, 500, "%d px"));
-                saveIfChanged(menuLayout::ToggleFloatSliderRow("Extend aimlines", "aimLineTargets", &radarGlobals::drawAimLineTargets, "Target angle",
+                saveIfChanged(menuLayout::SliderIntRow("本地玩家线长", "localAimLine", &radarGlobals::localAimLine, 4, 500, "%d px"));
+                saveIfChanged(menuLayout::SliderIntRow("友方线长", "friendAimLine", &radarGlobals::friendAimLine, 4, 500, "%d px"));
+                saveIfChanged(menuLayout::SliderIntRow("敌方线长", "enemyAimLine", &radarGlobals::enemyAimLine, 4, 500, "%d px"));
+                saveIfChanged(menuLayout::ToggleFloatSliderRow("延长瞄准线", "aimLineTargets", &radarGlobals::drawAimLineTargets, "目标角度",
                                                                &radarGlobals::aimLineTargetAngle, 1.0f, 20.0f, "%.1f°", true));
 
                 ImGui::BeginDisabled(!radarGlobals::drawAimLineTargets);
-                saveIfChanged(menuLayout::SliderIntRow("Looking at you range", "aimTargetRange", &radarGlobals::aimLineTargetMaxDistance, 10, 2000, "%d m"));
+                saveIfChanged(menuLayout::SliderIntRow("注视你的距离", "aimTargetRange", &radarGlobals::aimLineTargetMaxDistance, 10, 2000, "%d m"));
 
-                static const char* const aimOverlayAlertOptions[] = {"Off", "全部", "玩家列表"};
+                static const char* const aimOverlayAlertOptions[] = {"关闭", "全部", "玩家列表"};
 
-                saveIfChanged(menuLayout::ComboRow("Fuser edge alert", "aimOverlayAlert", &espGlobals::aimOverlayAlert, aimOverlayAlertOptions,
+                saveIfChanged(menuLayout::ComboRow("融合器边缘警报", "aimOverlayAlert", &espGlobals::aimOverlayAlert, aimOverlayAlertOptions,
                                                    IM_ARRAYSIZE(aimOverlayAlertOptions)));
                 ImGui::EndDisabled();
             }
 
-            if (menuLayout::Section("Radar Exfils"))
+            if (menuLayout::Section("雷达撤离点"))
             {
-                saveIfChanged(menuLayout::ToggleRow("Draw extracts", "radarExtracts", &radarGlobals::drawExfils));
+                saveIfChanged(menuLayout::ToggleRow("绘制撤离点", "radarExtracts", &radarGlobals::drawExfils));
                 bool radarExfilOptionsChanged = false;
                 if (!radarGlobals::drawExfils)
                 {
@@ -1966,17 +1966,17 @@ static void renderMenuSettings()
                     radarGlobals::drawTransitExfils = false;
                 }
                 radarExfilOptionsChanged |=
-                    menuLayout::AlignedTogglePairRow("Secret extracts", "radarSecretExtracts", &radarGlobals::drawSecretExfils, "Transits", "radarTransits",
+                    menuLayout::AlignedTogglePairRow("秘密撤离点", "radarSecretExtracts", &radarGlobals::drawSecretExfils, "转运点", "radarTransits",
                                                      &radarGlobals::drawTransitExfils, radarGlobals::drawExfils, radarGlobals::drawExfils);
                 saveIfChanged(radarExfilOptionsChanged);
             }
 
-            if (menuLayout::Section("Player data"))
+            if (menuLayout::Section("玩家数据"))
             {
                 static const char* const tarkovDevDataModes[] = {"PVP", "PVP-SEASONAL"};
 
-                bool changed = menuLayout::ToggleRow("Read Player Equipment", "readPlayerEquipment", &radarGlobals::getPlayerEquip);
-                changed |= menuLayout::InlineToggle("Use Tarkov.dev Data", "tarkovDevInfo", &radarGlobals::getPlayerStats);
+                bool changed = menuLayout::ToggleRow("读取玩家装备", "readPlayerEquipment", &radarGlobals::getPlayerEquip);
+                changed |= menuLayout::InlineToggle("使用 Tarkov.dev 数据", "tarkovDevInfo", &radarGlobals::getPlayerStats);
                 ImGui::BeginDisabled(!radarGlobals::getPlayerStats);
                 ImGui::SameLine(0.0f, 12.0f);
                 ImGui::SetNextItemWidth(145.0f);
@@ -1986,45 +1986,45 @@ static void renderMenuSettings()
             }
 
             menuLayout::NextColumn();
-            if (menuLayout::Section("ESP Draw & Distances"))
+            if (menuLayout::Section("ESP 绘制与距离"))
             {
-                saveIfChanged(menuLayout::ToggleIntSliderRow("Grenades", "espGrenades", &espGlobals::drawGrenades, "Range", &espGlobals::drawGrenadesDist, 10,
+                saveIfChanged(menuLayout::ToggleIntSliderRow("Grenades", "espGrenades", &espGlobals::drawGrenades, "范围", &espGlobals::drawGrenadesDist, 10,
                                                              400, "%d m", true));
                 saveIfChanged(menuLayout::ToggleIntSliderRow("Tripwires", "espTripwires", &espGlobals::drawTripwires, "Range", &espGlobals::drawTripwiresDist,
                                                              10, 400, "%d m", true));
                 saveIfChanged(
-                    menuLayout::ToggleIntSliderRow("战利品", "espLoot", &espGlobals::drawLoot, "Loose", &espGlobals::drawLootDist, 5, 400, "%d m", true));
+                    menuLayout::ToggleIntSliderRow("战利品", "espLoot", &espGlobals::drawLoot, "散落物品", &espGlobals::drawLootDist, 5, 400, "%d m", true));
                 ImGui::BeginDisabled(!espGlobals::drawLoot);
                 saveIfChanged(menuLayout::RightIntSliderRow("容器", "espContainersDist", &espGlobals::drawContainerDist, 5, 1000, "%d m"));
-                saveIfChanged(menuLayout::RightIntSliderRow("Quest", "espQuestLootDist", &espGlobals::drawQuestLootDist, 5, 1000, "%d m"));
-                saveIfChanged(menuLayout::RightIntSliderRow("Wishlist", "espWishlistLootDist", &espGlobals::drawWishlistLootDist, 5, 1000, "%d m"));
+                saveIfChanged(menuLayout::RightIntSliderRow("任务", "espQuestLootDist", &espGlobals::drawQuestLootDist, 5, 1000, "%d m"));
+                saveIfChanged(menuLayout::RightIntSliderRow("愿望清单", "espWishlistLootDist", &espGlobals::drawWishlistLootDist, 5, 1000, "%d m"));
                 saveIfChanged(menuLayout::RightIntSliderRow("数值", "espValueLootDist", &espGlobals::drawValueLootDist, 5, 1000, "%d m"));
                 ImGui::EndDisabled();
                 saveIfChanged(menuLayout::ToggleIntSliderRow("尸体", "espCorpses", &espGlobals::drawCorpse, "Range", &espGlobals::drawCorpseDist, 5, 400,
                                                              "%d m", true));
                 saveIfChanged(menuLayout::ToggleRow("Quest helper", "espQuest", &espGlobals::drawQuestHelper));
             }
-            if (menuLayout::Section("ESP Players Draw & Distances"))
+            if (menuLayout::Section("ESP 玩家绘制与距离"))
             {
                 saveIfChanged(menuLayout::AlignedTogglePairRow("Player Equip", "espPlayerEquip", &espGlobals::drawPlayerEquip, "Hand Item", "espHandItem",
                                                                &espGlobals::drawHandItem, radarGlobals::getPlayerEquip));
                 saveIfChanged(
-                    menuLayout::AlignedTogglePairRow("Boxes", "espBoxes", &espGlobals::drawBoxPlayers, "Skeleton", "espSkeleton", &espGlobals::drawSkeletons));
-                saveIfChanged(menuLayout::ToggleFloatSliderRow("Head dot", "espHeadDot", &espGlobals::drawHeadDot, "Size", &espGlobals::headDotSize, 0.5f,
+                    menuLayout::AlignedTogglePairRow("方框", "espBoxes", &espGlobals::drawBoxPlayers, "骨骼", "espSkeleton", &espGlobals::drawSkeletons));
+                saveIfChanged(menuLayout::ToggleFloatSliderRow("头部圆点", "espHeadDot", &espGlobals::drawHeadDot, "Size", &espGlobals::headDotSize, 0.5f,
                                                                10.0f, "%.1f", true, true));
-                saveIfChanged(menuLayout::LeftLabelRightIntSliderRow("Players Distances", "PMC", "espPmcDist", &espGlobals::drawPmcDist, 10, 1000, "%d m"));
-                saveIfChanged(menuLayout::RightIntSliderRow("PScav", "espPScavDist", &espGlobals::drawPScavDist, 10, 1000, "%d m", true));
+                saveIfChanged(menuLayout::LeftLabelRightIntSliderRow("玩家距离", "PMC", "espPmcDist", &espGlobals::drawPmcDist, 10, 1000, "%d m"));
+                saveIfChanged(menuLayout::RightIntSliderRow("Scav 玩家", "espPScavDist", &espGlobals::drawPScavDist, 10, 1000, "%d m", true));
                 saveIfChanged(menuLayout::RightIntSliderRow("Scav", "espScavDist", &espGlobals::drawScavDist, 10, 1000, "%d m", true));
                 saveIfChanged(menuLayout::RightIntSliderRow("Boss", "espBossDist", &espGlobals::drawBossDist, 10, 1000, "%d m", true));
                 saveIfChanged(menuLayout::RightIntSliderRow("Usec", "espUsecDist", &espGlobals::drawUsecDist, 10, 1000, "%d m", true));
             }
-            if (menuLayout::Section("ESP Local"))
+            if (menuLayout::Section("本地玩家 ESP"))
             {
                 saveIfChanged(menuLayout::ToggleRow("准星", "espCrosshair", &espGlobals::drawCrosshair));
-                saveIfChanged(menuLayout::ToggleRow("Draw Fireport Line", "drawFireportLine", &espGlobals::drawFireportLine));
+                saveIfChanged(menuLayout::ToggleRow("绘制枪口连线", "drawFireportLine", &espGlobals::drawFireportLine));
             }
 
-            if (menuLayout::Section("ESP Exfils"))
+            if (menuLayout::Section("ESP 撤离点"))
             {
                 saveIfChanged(menuLayout::ToggleRow("Draw extracts", "espExtracts", &espGlobals::drawExfil));
                 bool espExfilOptionsChanged = false;
@@ -2039,7 +2039,7 @@ static void renderMenuSettings()
                     menuLayout::AlignedTogglePairRow("Secret extracts", "espSecretExtracts", &espGlobals::drawSecretExfils, "Transits", "espTransits",
                                                      &espGlobals::drawTransitExfils, espGlobals::drawExfil, espGlobals::drawExfil);
                 saveIfChanged(espExfilOptionsChanged);
-                saveIfChanged(menuLayout::SliderIntRow("Extract range", "espExtractRange", &espGlobals::drawExfilDist, 5, 1000, "%d m", espGlobals::drawExfil));
+                saveIfChanged(menuLayout::SliderIntRow("撤离点范围", "espExtractRange", &espGlobals::drawExfilDist, 5, 1000, "%d m", espGlobals::drawExfil));
             }
             menuLayout::EndTwoColumns();
         }
@@ -2059,7 +2059,7 @@ static void renderMenuSettings()
         const bool resolverReady = state.resolverReady;
         const bool canEnableAutoPress = dmaReady && inputDeviceReady && !inRaid;
 
-        std::string status = "Gym AutoPress is off";
+        std::string status = "健身房自动按压已关闭";
         std::string nextAction = Utils::valid_pointer(overview.hideoutController)
             ? "Enable Gym AutoPress; the Hideout scan has already prepared its controller."
             : "Run Scan Hideout, then enable Gym AutoPress.";
