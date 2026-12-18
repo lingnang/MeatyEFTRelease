@@ -15,6 +15,7 @@
 #include "../Tarkov/GameWorld/Player/PlayerAppearance.h"
 #include "../Tarkov/GameWorld/Loot/Loot.h"
 #include "../Tarkov/Unity/cameraManager.h"
+#include "../Tarkov/Features/Aim/ReadOnlyAim.h"
 
 AimViewWidget g_AimViewWidget;
 
@@ -609,7 +610,12 @@ void AimViewWidget::DrawPlayers(ImDrawList* drawList) {
             continue;
         }
 
-        const glm::vec4 playerColour = PlayerAppearance::resolveColour(player);
+        glm::vec4 playerColour = PlayerAppearance::resolveColour(player);
+        const std::optional<TargetResult> activeAimTarget = readOnlyAim.getActiveTarget();
+        const bool isAimLocked = activeAimTarget.has_value() &&
+            activeAimTarget->player.instance == player.instance;
+        if (isAimLocked)
+            playerColour = glm::vec4(0.20f, 0.48f, 1.0f, 1.0f);
 
         const ImU32 drawColour = ImGui::ColorConvertFloat4ToU32(ImVec4(
                     playerColour.r,
@@ -662,6 +668,15 @@ void AimViewWidget::DrawPlayers(ImDrawList* drawList) {
                 drawList->AddLine(boxMaximum, ImVec2(boxMaximum.x - corner, boxMaximum.y), drawColour, 1.0f);
                 drawList->AddLine(boxMaximum, ImVec2(boxMaximum.x, boxMaximum.y - corner), drawColour, 1.0f);
             }
+        }
+
+        if (isAimLocked && headVisible) {
+            drawList->AddCircle(
+                mappedHeadPosition,
+                8.0f,
+                IM_COL32(70, 145, 255, 245),
+                0,
+                2.0f);
         }
 
         if (espGlobals::drawHeadDot && headVisible) {
