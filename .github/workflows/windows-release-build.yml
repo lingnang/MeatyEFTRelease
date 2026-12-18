@@ -11,6 +11,12 @@ on:
       - feature/chinese-i18n
   workflow_dispatch:
 
+# Push and PR events for the same branch should share one build slot. Newer
+# commits supersede older builds so the latest branch head gets validated first.
+concurrency:
+  group: windows-release-${{ github.event.pull_request.head.ref || github.ref_name }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
