@@ -3507,7 +3507,7 @@ static void renderDebugWindow()
                                     connection.vmmHandleValid ? "VALID" : "INVALID");
 
                         ImGui::Text("依赖库：VMM %s | LeechCore %s | FTD3XX %s", connection.vmmLibraryLoaded ? "正常" : "缺失",
-                                    connection.leechCoreLibraryLoaded ? "正常" : "缺失", connection.ftd3xxLibraryLoaded ? "正常" : "MISSING");
+                                    connection.leechCoreLibraryLoaded ? "正常" : "缺失", connection.ftd3xxLibraryLoaded ? "正常" : "缺失");
 
                         ImGui::Text("目标进程大小：%llu 字节", static_cast<unsigned long long>(connection.targetBaseSize));
 
@@ -4114,24 +4114,24 @@ static void renderDebugWindow()
                             ImGui::Text("阵亡：%s | 已撤离：%s", player.isDead ? "YES" : "NO", player.hasExfiled ? "YES" : "NO");
                         }
 
-                        if (ImGui::CollapsingHeader("Equipment Cache"))
+                        if (ImGui::CollapsingHeader("装备缓存"))
                         {
-                            ImGui::Text("Initialised: %s", player.equipInited ? "YES" : "NO");
+                            ImGui::Text("已初始化：%s", player.equipInited ? "YES" : "NO");
 
-                            ImGui::Text("Slot Count: %zu", player._slots.size());
+                            ImGui::Text("装备槽数量：%zu", player._slots.size());
 
-                            ImGui::Text("Value: %d", player.playerValue);
+                            ImGui::Text("装备价值：%d", player.playerValue);
 
-                            ImGui::Text("Item In Hand: %s", player.itemInHand.empty() ? "-" : player.itemInHand.c_str());
+                            ImGui::Text("手持物品：%s", player.itemInHand.empty() ? "-" : player.itemInHand.c_str());
 
-                            ImGui::Text("Hands Controller: 0x%016llX", static_cast<unsigned long long>(player.P_HandsController));
+                            ImGui::Text("手部控制器：0x%016llX", static_cast<unsigned long long>(player.P_HandsController));
 
-                            if (!player._slots.empty() && ImGui::TreeNode("Cached Slots"))
+                            if (!player._slots.empty() && ImGui::TreeNode("已缓存槽位"))
                             {
                                 for (const auto& slot : player._slots)
                                 {
                                     ImGui::BulletText("%s | %s | %d | %s", slot.name.c_str(), slot.equipName.empty() ? "-" : slot.equipName.c_str(), slot.price,
-                                                      slot.wanted ? "WANTED" : "");
+                                                      slot.wanted ? "需要" : "");
                                 }
 
                                 ImGui::TreePop();
@@ -4158,9 +4158,9 @@ static void renderDebugWindow()
 
                             DrawPointerLine("Profile", player.P_Profile);
 
-                            DrawPointerLine("Profile Info", player.P_Info);
+                            DrawPointerLine("档案信息", player.P_Info);
 
-                            DrawPointerLine("Player Body", player.P_Body);
+                            DrawPointerLine("玩家身体", player.P_Body);
 
                             DrawPointerLine("PWA", player.P_PWA);
 
@@ -4171,11 +4171,11 @@ static void renderDebugWindow()
 
                         if (ImGui::CollapsingHeader("Bones"))
                         {
-                            ImGui::Text("Bone Pointers: %zu / %zu", CountValidBonePtrs(player), player.bonePtrs.size());
+                            ImGui::Text("骨骼指针：%zu / %zu", CountValidBonePtrs(player), player.bonePtrs.size());
 
-                            ImGui::Text("Need Pointer Resolve: %s", player.bonePointersNeedResolve ? "YES" : "NO");
+                            ImGui::Text("需要解析指针：%s", player.bonePointersNeedResolve ? "YES" : "NO");
 
-                            ImGui::Text("Base/LFoot/RFoot Ready: %s", HasMinimalBones(player) ? "YES" : "NO");
+                            ImGui::Text("基点/左脚/右脚就绪：%s", HasMinimalBones(player) ? "YES" : "NO");
 
                             const glm::vec3 base = BonePositionAt(player, boneListIndexes::Base);
 
@@ -4183,13 +4183,13 @@ static void renderDebugWindow()
 
                             const glm::vec3 rFoot = BonePositionAt(player, boneListIndexes::RFoot);
 
-                            ImGui::Text("Base:  %.2f, %.2f, %.2f", base.x, base.y, base.z);
+                            ImGui::Text("基点：%.2f, %.2f, %.2f", base.x, base.y, base.z);
 
-                            ImGui::Text("LFoot: %.2f, %.2f, %.2f", lFoot.x, lFoot.y, lFoot.z);
+                            ImGui::Text("左脚：%.2f, %.2f, %.2f", lFoot.x, lFoot.y, lFoot.z);
 
-                            ImGui::Text("RFoot: %.2f, %.2f, %.2f", rFoot.x, rFoot.y, rFoot.z);
+                            ImGui::Text("右脚：%.2f, %.2f, %.2f", rFoot.x, rFoot.y, rFoot.z);
 
-                            if (ImGui::TreeNode("All Bone Pointers"))
+                            if (ImGui::TreeNode("全部骨骼指针"))
                             {
                                 for (size_t i = 0; i < player.bonePtrs.size(); ++i)
                                 {
@@ -4198,7 +4198,7 @@ static void renderDebugWindow()
                                     const bool valid = IsValidPtr(ptr);
 
                                     ImGui::TextColored(
-                                        valid ? ImVec4(0.35f, 0.90f, 0.45f, 1.0f) : ImVec4(0.95f, 0.30f, 0.30f, 1.0f), "[%02zu] BoneId %d | 0x%016llX", i,
+                                        valid ? ImVec4(0.35f, 0.90f, 0.45f, 1.0f) : ImVec4(0.95f, 0.30f, 0.30f, 1.0f), "[%02zu] 骨骼 ID %d | 0x%016llX", i,
                                         i < player.boneList.size() ? static_cast<int>(player.boneList[i]) : -1, static_cast<unsigned long long>(ptr));
                                 }
 
@@ -4211,7 +4211,7 @@ static void renderDebugWindow()
 
                     ImGui::EndTabItem();
                 }
-                if (ImGui::BeginTabItem("Camera"))
+                if (ImGui::BeginTabItem("摄像机"))
                 {
                     const CameraManagerSnapshot cameraSnapshot = cameraManagerTest.snapshot();
                     const CameraManagerState& cameraState = *cameraSnapshot;
@@ -4221,22 +4221,22 @@ static void renderDebugWindow()
                     const bool opticSampleReady = cameraState.opticRequested && cameraState.opticMatrixValid;
 
                     ImGui::SeparatorText("状态");
-                    ImGui::TextColored(cameraHealthy ? ImVec4(0.35f, 0.90f, 0.45f, 1.0f) : ImVec4(0.95f, 0.55f, 0.25f, 1.0f), "Camera %s",
-                                       cameraHealthy ? "已满足" : "NEEDS ATTENTION");
+                    ImGui::TextColored(cameraHealthy ? ImVec4(0.35f, 0.90f, 0.45f, 1.0f) : ImVec4(0.95f, 0.55f, 0.25f, 1.0f), "摄像机 %s",
+                                       cameraHealthy ? "已满足" : "需要关注");
                     ImGui::SameLine();
-                    ImGui::Text("| Screen projection: %s | Matrix: %s", cameraState.usingOptic ? "OPTIC" : "FPS", cameraState.valid ? "已满足" : "INVALID");
-                    ImGui::Text("FPS path: %s | Optic path: %s | ADS: %s | Magnified: %s | Magnified optic requested: %s", fpsReady ? "已满足" : "MISSING", opticReady ? "已满足" : "MISSING",
+                    ImGui::Text("| 屏幕投影：%s | 矩阵：%s", cameraState.usingOptic ? "瞄准镜" : "第一人称", cameraState.valid ? "已满足" : "INVALID");
+                    ImGui::Text("第一人称路径：%s | 瞄准镜路径：%s | 开镜：%s | 放大：%s | 请求放大瞄准镜：%s", fpsReady ? "已满足" : "MISSING", opticReady ? "已满足" : "MISSING",
                                 cameraState.ads ? "YES" : "NO", cameraState.scoped ? "YES" : "NO", cameraState.opticRequested ? "YES" : "NO");
-                    ImGui::Text("AllCameras cache: FPS %s | Optic %s | Using: FPS %s / Optic %s",
-                                Utils::valid_pointer(cameraState.allCamerasFpsCamera) ? "CACHED" : "MISSING",
+                    ImGui::Text("AllCameras 缓存：第一人称 %s | 瞄准镜 %s | 使用来源：第一人称 %s / 瞄准镜 %s",
+                                Utils::valid_pointer(cameraState.allCamerasFpsCamera) ? "已缓存" : "MISSING",
                                 Utils::valid_pointer(cameraState.allCamerasOpticCamera) ? "CACHED" : "MISSING",
-                                cameraState.fpsFromAllCameras ? "ALLCAMERAS" : "MANAGER",
+                                cameraState.fpsFromAllCameras ? "AllCameras" : "管理器",
                                 cameraState.opticFromAllCameras ? "ALLCAMERAS" : "MANAGER");
-                    ImGui::Text("Zoom %.2fx | Sight %d/%zu | Stacked match: %s", cameraState.magnification, cameraState.activeSightVectorIndex,
+                    ImGui::Text("缩放 %.2fx | 瞄准镜 %d/%zu | 堆叠匹配：%s", cameraState.magnification, cameraState.activeSightVectorIndex,
                                 cameraState.sights.size(), cameraState.stackedSightResolved ? "YES" : "NO");
-                    ImGui::Text("Renderer uses: %s matrix (%s)", cameraState.usingOptic ? "OPTIC" : "FPS",
-                                cameraState.usingOptic ? (cameraState.opticFromAllCameras ? "AllCameras" : "OpticCameraManager") :
-                                (cameraState.fpsFromAllCameras ? "AllCameras" : "CameraManager"));
+                    ImGui::Text("渲染器使用：%s 矩阵（%s）", cameraState.usingOptic ? "OPTIC" : "FPS",
+                                cameraState.usingOptic ? (cameraState.opticFromAllCameras ? "AllCameras" : "瞄准镜摄像机管理器") :
+                                (cameraState.fpsFromAllCameras ? "AllCameras" : "摄像机管理器"));
                     if (cameraState.opticRequested)
                     {
                         ImGui::Text("Optic matrix sample: %s | FPS FOV %.2f | aspect %.3f | scale %.3f / %.3f",
