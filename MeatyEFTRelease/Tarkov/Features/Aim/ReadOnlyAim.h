@@ -44,6 +44,15 @@ struct AimPredictionContext
 
 class ReadOnlyAim
 {
+private:
+    struct TargetVelocitySample
+    {
+        glm::vec3 position{};
+        glm::vec3 velocity{};
+        std::chrono::steady_clock::time_point timestamp{};
+        bool velocityValid = false;
+    };
+
 public:
     void aimTask();
 
@@ -102,6 +111,7 @@ private:
 
     bool m_wasKeyHeld = false;
     mutable std::unordered_map<std::uint64_t, int> m_weightedZoneByInstance;
+    mutable std::unordered_map<std::uint64_t, TargetVelocitySample> m_targetVelocitySamples;
     mutable std::mt19937 m_weightedZoneRandom{ std::random_device{}() };
     glm::vec2 m_moveRemainder{};
     std::chrono::steady_clock::time_point m_lastMoveTime{};
