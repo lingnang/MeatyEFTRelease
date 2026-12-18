@@ -8,6 +8,7 @@ on:
   pull_request:
     branches:
       - master
+      - feature/chinese-i18n
   workflow_dispatch:
 
 permissions:
