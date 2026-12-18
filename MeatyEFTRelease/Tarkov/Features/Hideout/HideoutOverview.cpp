@@ -791,7 +791,7 @@ void HideoutOverview::RunScan(std::uint64_t request, std::uint64_t context)
                             requirement.currentCount = (std::max)(0, requirement.currentCount);
                             requirement.requiredCount = (std::max)(0, requirement.requiredCount);
                             requirement.itemName = BSGidToName(requirement.itemTemplateId);
-                            if (requirement.itemName.empty() || requirement.itemName == "无数据" || requirement.itemName == "错误")
+                            if (requirement.itemName.empty() || requirement.itemName == "NoData" || requirement.itemName == "ERR")
                                 requirement.itemName = requirement.itemTemplateId.empty() ? "未知物品" : requirement.itemTemplateId;
                         }
                         else if (requirement.kind == HideoutRequirementKind::Area)
