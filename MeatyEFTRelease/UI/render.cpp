@@ -2061,65 +2061,65 @@ static void renderMenuSettings()
 
         std::string status = "健身房自动按压已关闭";
         std::string nextAction = Utils::valid_pointer(overview.hideoutController)
-            ? "Enable Gym AutoPress; the Hideout scan has already prepared its controller."
-            : "Run Scan Hideout, then enable Gym AutoPress.";
+            ? "启用健身房自动按压；藏身处扫描已准备好控制器。"
+            : "请先运行“扫描藏身处”，然后启用健身房自动按压。";
         ImVec4 statusColour(0.48f, 0.48f, 0.46f, 1.0f);
         if (!dmaReady)
         {
-            status = "Gym AutoPress unavailable";
-            nextAction = "Connect DMA and start Escape from Tarkov.";
+            status = "健身房自动按压不可用";
+            nextAction = "请连接 DMA 并启动《逃离塔科夫》。";
             statusColour = ImVec4(1.00f, 0.75f, 0.20f, 1.00f);
         }
         else if (!inputDeviceReady)
         {
-            status = "Gym AutoPress unavailable";
-            nextAction = "Connect MAKCU or Ferrum before enabling AutoPress.";
+            status = "健身房自动按压不可用";
+            nextAction = "启用自动按压前，请先连接 MAKCU 或 Ferrum。";
             statusColour = ImVec4(1.00f, 0.75f, 0.20f, 1.00f);
         }
         else if (inRaid)
         {
-            status = "Gym AutoPress paused during raids";
-            nextAction = "Leave the raid and enter the Hideout.";
+            status = "战局期间已暂停健身房自动按压";
+            nextAction = "请离开战局并进入藏身处。";
             statusColour = ImVec4(1.00f, 0.25f, 0.25f, 1.00f);
         }
         else if (hideoutGlobals::gymAutoClick && !inHideout)
         {
-            status = "Preparing 1/2 - locating the Hideout controller";
-            nextAction = "Stay in the Hideout, or run Scan Hideout to prepare it immediately.";
+            status = "准备中 1/2 - 正在定位藏身处控制器";
+            nextAction = "请留在藏身处，或运行“扫描藏身处”立即完成准备。";
             statusColour = ImVec4(1.00f, 0.75f, 0.20f, 1.00f);
         }
         else if (hideoutGlobals::gymAutoClick && !state.controllerValid)
         {
-            status = "Preparing 2/2 - connecting to QTEController";
-            nextAction = "Open Debug to see the Gym controller stage.";
+            status = "准备中 2/2 - 正在连接 QTEController";
+            nextAction = "打开“调试”页面查看健身房控制器阶段。";
             statusColour = ImVec4(1.00f, 0.75f, 0.20f, 1.00f);
         }
         else if (hideoutGlobals::gymAutoClick && !resolverReady)
         {
-            status = "Gym resolver is not ready";
-            nextAction = "Open Debug to see which live resolver stage is waiting.";
+            status = "健身房解析器尚未就绪";
+            nextAction = "打开“调试”页面查看当前等待的实时解析阶段。";
             statusColour = ImVec4(1.00f, 0.75f, 0.20f, 1.00f);
         }
         else if (hideoutGlobals::gymAutoClick && state.workoutActive)
         {
             status = state.circleScaleValid
-                ? (state.autoClickStatus.empty() ? "Workout detected - watching the success window" : state.autoClickStatus)
-                : "Workout detected - resolving the circle scale";
+                ? (state.autoClickStatus.empty() ? "已检测到训练动作 - 正在监视成功判定区间" : state.autoClickStatus)
+                : "已检测到训练动作 - 正在解析圆环缩放比例";
             nextAction = state.circleScaleValid
-                ? "Continue the workout; AutoPress will click once inside the success window."
-                : "No action needed; AutoPress is resolving the live circle.";
+                ? "继续训练；进入成功判定区间后，自动按压将执行一次点击。"
+                : "无需操作；自动按压正在解析实时圆环。";
             statusColour = state.predictedSuccess ? ImVec4(0.20f, 1.00f, 0.35f, 1.00f) : ImVec4(0.35f, 0.82f, 1.00f, 1.00f);
         }
         else if (hideoutGlobals::gymAutoClick && state.spawnedListValid && state.spawnedCount > 0)
         {
-            status = "Spawned QTE present - resolving live component";
-            nextAction = "Debug shows the spawned object's components and resolution status.";
+            status = "检测到已生成的 QTE - 正在解析实时组件";
+            nextAction = "“调试”页面会显示已生成对象的组件和解析状态。";
             statusColour = ImVec4(1.00f, 0.75f, 0.20f, 1.00f);
         }
         else if (hideoutGlobals::gymAutoClick)
         {
-            status = "Armed - waiting for a Gym workout";
-            nextAction = "Start the workout; AutoPress is watching the spawned QTE list.";
+            status = "已就绪 - 等待开始健身房训练";
+            nextAction = "开始训练；自动按压正在监视已生成的 QTE 列表。";
             statusColour = ImVec4(0.20f, 1.00f, 0.35f, 1.00f);
         }
 
@@ -2133,7 +2133,7 @@ static void renderMenuSettings()
         {
             if (ImGui::BeginTabItem("概览"))
             {
-                if (menuLayout::Section("Hideout Scanner"))
+                if (menuLayout::Section("藏身处扫描器"))
                 {
                     const bool scanning = overview.state == HideoutScanState::Queued || overview.state == HideoutScanState::Scanning;
                     ImGui::BeginDisabled(inRaid || !dmaReady || scanning);
@@ -2168,7 +2168,7 @@ static void renderMenuSettings()
                 {
                     const float cardSpacing = ImGui::GetStyle().ItemSpacing.x;
                     const float cardWidth = (ImGui::GetContentRegionAvail().x - cardSpacing * 3.0f) * 0.25f;
-                    HideoutMetricCard("##zonesCard", "ZONES FOUND", HideoutNumber(overview.zones.size()), ImVec4(0.35f, 0.82f, 1.00f, 1.00f), cardWidth);
+                    HideoutMetricCard("##zonesCard", "发现区域数", HideoutNumber(overview.zones.size()), ImVec4(0.35f, 0.82f, 1.00f, 1.00f), cardWidth);
                     ImGui::SameLine();
                     HideoutMetricCard("##readyCard", "READY / MAX", HideoutNumber(overview.readyZones) + " / " + HideoutNumber(overview.maxLevelZones),
                                       ImVec4(0.20f, 1.00f, 0.35f, 1.00f), cardWidth);
@@ -2415,10 +2415,10 @@ static void renderMenuSettings()
                 {
                     if (ImGui::BeginTabItem("自动按压"))
                     {
-                        if (menuLayout::Section("Gym AutoPress"))
+                        if (menuLayout::Section("健身房自动按压"))
                         {
                             ImGui::BeginDisabled(!hideoutGlobals::gymAutoClick && !canEnableAutoPress);
-                            const bool changed = menuLayout::ToggleRow("Enable Gym AutoPress", "gymAutoPressEnabled", &hideoutGlobals::gymAutoClick);
+                            const bool changed = menuLayout::ToggleRow("启用健身房自动按压", "gymAutoPressEnabled", &hideoutGlobals::gymAutoClick);
                             ImGui::EndDisabled();
 
                             if (changed)
@@ -2565,7 +2565,7 @@ static void renderMenuSettings()
                             }
                         }
 
-                        if (menuLayout::Section("AutoPress activity"))
+                        if (menuLayout::Section("自动按压活动记录"))
                         {
                             if (ImGui::BeginTable("##gymAutoPressActivity", 2, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_SizingStretchProp))
                             {
