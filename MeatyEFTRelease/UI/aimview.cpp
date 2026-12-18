@@ -409,7 +409,7 @@ void AimViewWidget::Render(const ImVec2& sourceResolution) {
 
     if (ImGui::BeginPopup("##AimViewSettingsPopup", popupFlags)) {
         ImGui::TextUnformatted(
-            "Aim View Settings"
+            "瞄准视图设置"
         );
 
         ImGui::Separator();
