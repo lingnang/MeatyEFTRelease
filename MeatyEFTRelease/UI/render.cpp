@@ -3231,7 +3231,7 @@ static void renderDebugWindow()
 
             ImGui::TextColored(cameraProjection && cameraProjection->valid ? freshnessColour(cameraAgeMs, globals::taskCamera)
                                                                            : ImVec4(1.0f, 0.30f, 0.30f, 1.0f),
-                               "摄像机（%s）：数据已过 %.1f 毫秒 | 版本 %llu | 忙碌跳过 %llu 次", cameraProjection && cameraProjection->valid ? "VALID" : "INVALID",
+                               "摄像机（%s）：数据已过 %.1f 毫秒 | 版本 %llu | 忙碌跳过 %llu 次", cameraProjection && cameraProjection->valid ? "有效" : "无效",
                                cameraAgeMs, static_cast<unsigned long long>(cameraProjection ? cameraProjection->version : 0),
                                static_cast<unsigned long long>(cameraProjection ? cameraProjection->busyReadSkips : 0));
 
@@ -3504,7 +3504,7 @@ static void renderDebugWindow()
                     if (ImGui::CollapsingHeader("连接与硬件详情"))
                     {
                         ImGui::Text("VMM 句柄：0x%016llX | %s", static_cast<unsigned long long>(connection.vmmHandleAddress),
-                                    connection.vmmHandleValid ? "VALID" : "INVALID");
+                                    connection.vmmHandleValid ? "有效" : "无效");
 
                         ImGui::Text("依赖库：VMM %s | LeechCore %s | FTD3XX %s", connection.vmmLibraryLoaded ? "正常" : "缺失",
                                     connection.leechCoreLibraryLoaded ? "正常" : "缺失", connection.ftd3xxLibraryLoaded ? "正常" : "缺失");
@@ -3656,7 +3656,7 @@ static void renderDebugWindow()
                     auto GetStateText = [](const Player& player) -> const char*
                     {
                         if (!Utils::valid_pointer(player.instance))
-                            return "INVALID";
+                            return "无效";
 
                         if (player.hasExfiled)
                             return "EXFIL";
@@ -4224,7 +4224,7 @@ static void renderDebugWindow()
                     ImGui::TextColored(cameraHealthy ? ImVec4(0.35f, 0.90f, 0.45f, 1.0f) : ImVec4(0.95f, 0.55f, 0.25f, 1.0f), "摄像机 %s",
                                        cameraHealthy ? "已满足" : "需要关注");
                     ImGui::SameLine();
-                    ImGui::Text("| 屏幕投影：%s | 矩阵：%s", cameraState.usingOptic ? "瞄准镜" : "第一人称", cameraState.valid ? "已满足" : "INVALID");
+                    ImGui::Text("| 屏幕投影：%s | 矩阵：%s", cameraState.usingOptic ? "瞄准镜" : "第一人称", cameraState.valid ? "已满足" : "无效");
                     ImGui::Text("第一人称路径：%s | 瞄准镜路径：%s | 开镜：%s | 放大：%s | 请求放大瞄准镜：%s", fpsReady ? "已满足" : "缺失", opticReady ? "已满足" : "缺失",
                                 cameraState.ads ? "是" : "否", cameraState.scoped ? "是" : "否", cameraState.opticRequested ? "是" : "否");
                     ImGui::Text("AllCameras 缓存：第一人称 %s | 瞄准镜 %s | 使用来源：第一人称 %s / 瞄准镜 %s",
@@ -4234,7 +4234,7 @@ static void renderDebugWindow()
                                 cameraState.opticFromAllCameras ? "ALLCAMERAS" : "MANAGER");
                     ImGui::Text("缩放 %.2fx | 瞄准镜 %d/%zu | 堆叠匹配：%s", cameraState.magnification, cameraState.activeSightVectorIndex,
                                 cameraState.sights.size(), cameraState.stackedSightResolved ? "是" : "否");
-                    ImGui::Text("渲染器使用：%s 矩阵（%s）", cameraState.usingOptic ? "OPTIC" : "FPS",
+                    ImGui::Text("渲染器使用：%s 矩阵（%s）", cameraState.usingOptic ? "瞄准镜" : "FPS",
                                 cameraState.usingOptic ? (cameraState.opticFromAllCameras ? "AllCameras" : "瞄准镜摄像机管理器") :
                                 (cameraState.fpsFromAllCameras ? "AllCameras" : "摄像机管理器"));
                     if (cameraState.opticRequested)
@@ -4272,7 +4272,7 @@ static void renderDebugWindow()
                         for (const CameraSightState& sight : cameraState.sights)
                         {
                             ImGui::Text("[%d] scope %d mode %d | %.2fx | raw FOV %.2f | %s%s", sight.opticsListIndex, sight.selectedScope, sight.selectedMode,
-                                        sight.resolvedZoom, sight.scopeZoomValue, sight.valid ? "VALID" : "INVALID", sight.selectedByCurrentOptic ? " | CURRENT" : "");
+                                        sight.resolvedZoom, sight.scopeZoomValue, sight.valid ? "有效" : "无效", sight.selectedByCurrentOptic ? " | CURRENT" : "");
                         }
                     }
 
@@ -4430,31 +4430,31 @@ static void renderDebugWindow()
                         drawFeatureRow("战利品",
                                        radarGlobals::drawLoot && espGlobals::drawLoot ? "雷达 + ESP"
                                        : radarGlobals::drawLoot                       ? "RADAR"
-                                       : espGlobals::drawLoot                         ? "ESP"
+                                       : espGlobals::drawLoot                         ? "ESP（透视）"
                                                                                       : "OFF",
                                        lootCache.size(), globals::taskLoot, "BACKGROUND");
                         drawFeatureRow("手雷",
                                        radarGlobals::drawGrenades && espGlobals::drawGrenades ? "RADAR + ESP"
                                        : radarGlobals::drawGrenades                           ? "RADAR"
-                                       : espGlobals::drawGrenades                             ? "ESP"
+                                       : espGlobals::drawGrenades                             ? "ESP（透视）"
                                                                                               : "OFF",
                                        grenadeCount, globals::taskGrenades, "高优先级");
                         drawFeatureRow("绊线",
                                        radarGlobals::drawTripwires && espGlobals::drawTripwires ? "RADAR + ESP"
                                        : radarGlobals::drawTripwires                             ? "RADAR"
-                                       : espGlobals::drawTripwires                               ? "ESP"
+                                       : espGlobals::drawTripwires                               ? "ESP（透视）"
                                                                                                  : "OFF",
                                        tripwireCount, globals::taskTripWire, "BACKGROUND");
                         drawFeatureRow("任务",
                                        radarGlobals::drawQuestHelper && espGlobals::drawQuestHelper ? "RADAR + ESP"
                                        : radarGlobals::drawQuestHelper                              ? "RADAR"
-                                       : espGlobals::drawQuestHelper                                ? "ESP"
+                                       : espGlobals::drawQuestHelper                                ? "ESP（透视）"
                                                                                                     : "OFF",
                                        activeQuests.size(), globals::taskQuest, "BACKGROUND");
                         drawFeatureRow("撤离点",
                                        radarGlobals::drawExfils && espGlobals::drawExfil ? "RADAR + ESP"
                                        : radarGlobals::drawExfils                        ? "RADAR"
-                                       : espGlobals::drawExfil                           ? "ESP"
+                                       : espGlobals::drawExfil                           ? "ESP（透视）"
                                                                                          : "OFF",
                                        0, globals::taskExfil, "普通");
                         ImGui::EndTable();
@@ -4594,7 +4594,7 @@ static void renderDebugWindow()
                         ImGui::Text("0x%llX", static_cast<unsigned long long>(Loot.lootListPtr));
 
                         ImGui::TableSetColumnIndex(2);
-                        ImGui::TextColored(lootListPtrValid ? goodColour : badColour, lootListPtrValid ? "Valid" : "Invalid");
+                        ImGui::TextColored(lootListPtrValid ? goodColour : badColour, lootListPtrValid ? "有效" : "无效");
 
                         ImGui::EndTable();
                     }
@@ -4654,7 +4654,7 @@ static void renderDebugWindow()
                         ImGui::TableSetupColumn("类型");
                         ImGui::TableSetupColumn("数量");
                         ImGui::TableSetupColumn("类型");
-                        ImGui::TableSetupColumn("Count");
+                        ImGui::TableSetupColumn("数量");
 
                         ImGui::TableNextRow();
 
@@ -4673,13 +4673,13 @@ static void renderDebugWindow()
                         ImGui::TableNextRow();
 
                         ImGui::TableSetColumnIndex(0);
-                        ImGui::TextUnformatted("Containers");
+                        ImGui::TextUnformatted("容器");
 
                         ImGui::TableSetColumnIndex(1);
                         ImGui::Text("%zu", containerCount);
 
                         ImGui::TableSetColumnIndex(2);
-                        ImGui::TextUnformatted("Corpses");
+                        ImGui::TextUnformatted("尸体");
 
                         ImGui::TableSetColumnIndex(3);
                         ImGui::Text("%zu", corpseCount);
@@ -4761,13 +4761,13 @@ static void renderDebugWindow()
                                 ImGui::TextUnformatted(item.m_objectClassName.empty() ? "<未知>" : item.m_objectClassName.c_str());
 
                                 ImGui::TableSetColumnIndex(2);
-                                ImGui::TextUnformatted(item.gameObjectName.empty() ? "<unknown>" : item.gameObjectName.c_str());
+                                ImGui::TextUnformatted(item.gameObjectName.empty() ? "<未知>" : item.gameObjectName.c_str());
 
                                 ImGui::TableSetColumnIndex(3);
                                 ImGui::Text("%u / 20", static_cast<unsigned>(item.resolveAttempts));
 
                                 ImGui::TableSetColumnIndex(4);
-                                ImGui::TextColored(item.hasValidPosition ? goodColour : warningColour, item.hasValidPosition ? "Valid" : "Invalid");
+                                ImGui::TextColored(item.hasValidPosition ? goodColour : warningColour, item.hasValidPosition ? "有效" : "无效");
 
                                 ImGui::TableSetColumnIndex(5);
                                 ImGui::TextWrapped(item.failureReason.empty() ? "<无原因>" : item.failureReason.c_str());
@@ -4794,14 +4794,14 @@ static void renderDebugWindow()
                         {
                             ImGui::TableSetupScrollFreeze(0, 1);
 
-                            ImGui::TableSetupColumn("Instance", ImGuiTableColumnFlags_WidthFixed, 125.0f);
+                            ImGui::TableSetupColumn("实例", ImGuiTableColumnFlags_WidthFixed, 125.0f);
 
-                            ImGui::TableSetupColumn("Class");
-                            ImGui::TableSetupColumn("Object Name");
+                            ImGui::TableSetupColumn("类");
+                            ImGui::TableSetupColumn("对象名称");
 
                             ImGui::TableSetupColumn("尝试次数", ImGuiTableColumnFlags_WidthFixed, 75.0f);
 
-                            ImGui::TableSetupColumn("Position", ImGuiTableColumnFlags_WidthFixed, 80.0f);
+                            ImGui::TableSetupColumn("位置", ImGuiTableColumnFlags_WidthFixed, 80.0f);
 
                             ImGui::TableSetupColumn("失败原因", ImGuiTableColumnFlags_WidthStretch, 2.0f);
 
@@ -4820,19 +4820,19 @@ static void renderDebugWindow()
                                 ImGui::Text("0x%llX", static_cast<unsigned long long>(item.instance));
 
                                 ImGui::TableSetColumnIndex(1);
-                                ImGui::TextUnformatted(item.m_objectClassName.empty() ? "<unknown>" : item.m_objectClassName.c_str());
+                                ImGui::TextUnformatted(item.m_objectClassName.empty() ? "<未知>" : item.m_objectClassName.c_str());
 
                                 ImGui::TableSetColumnIndex(2);
-                                ImGui::TextUnformatted(item.gameObjectName.empty() ? "<unknown>" : item.gameObjectName.c_str());
+                                ImGui::TextUnformatted(item.gameObjectName.empty() ? "<未知>" : item.gameObjectName.c_str());
 
                                 ImGui::TableSetColumnIndex(3);
                                 ImGui::Text("%u", static_cast<unsigned>(item.resolveAttempts));
 
                                 ImGui::TableSetColumnIndex(4);
-                                ImGui::TextColored(item.hasValidPosition ? goodColour : badColour, item.hasValidPosition ? "Valid" : "Invalid");
+                                ImGui::TextColored(item.hasValidPosition ? goodColour : badColour, item.hasValidPosition ? "有效" : "无效");
 
                                 ImGui::TableSetColumnIndex(5);
-                                ImGui::TextWrapped(item.failureReason.empty() ? "<no reason>" : item.failureReason.c_str());
+                                ImGui::TextWrapped(item.failureReason.empty() ? "<无原因>" : item.failureReason.c_str());
 
                                 ImGui::PopID();
                             }
@@ -4853,7 +4853,7 @@ static void renderDebugWindow()
                                                    ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_Resizable |
                                                        ImGuiTableFlags_SizingStretchProp))
                         {
-                            ImGui::TableSetupColumn("Instance");
+                            ImGui::TableSetupColumn("实例");
                             ImGui::TableSetupColumn("坐标状态");
                             ImGui::TableSetupColumn("距离");
                             ImGui::TableSetupColumn("X");
@@ -4875,7 +4875,7 @@ static void renderDebugWindow()
                                 ImGui::Text("0x%llX", static_cast<unsigned long long>(item.instance));
 
                                 ImGui::TableSetColumnIndex(1);
-                                ImGui::TextColored(item.hasValidPosition ? goodColour : warningColour, item.hasValidPosition ? "Valid" : "等待更新");
+                                ImGui::TextColored(item.hasValidPosition ? goodColour : warningColour, item.hasValidPosition ? "有效" : "等待更新");
 
                                 ImGui::TableSetColumnIndex(2);
                                 ImGui::Text("%d", item.distance);
@@ -4984,9 +4984,9 @@ static void renderDebugWindow()
 
             if (ImGui::BeginTable("##supportHealth", 3, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_SizingStretchProp))
             {
-                ImGui::TableSetupColumn("Module", ImGuiTableColumnFlags_WidthFixed, 150.0f);
+                ImGui::TableSetupColumn("模块", ImGuiTableColumnFlags_WidthFixed, 150.0f);
                 ImGui::TableSetupColumn("状态", ImGuiTableColumnFlags_WidthFixed, 130.0f);
-                ImGui::TableSetupColumn("Details", ImGuiTableColumnFlags_WidthStretch);
+                ImGui::TableSetupColumn("详情", ImGuiTableColumnFlags_WidthStretch);
                 ImGui::TableHeadersRow();
 
                 for (const SupportHealthItem& item : supportHealth.items)
@@ -5236,7 +5236,7 @@ static void renderMenuIcons()
         if (ImGui::IsItemHovered(ImGuiHoveredFlags_Stationary))
         {
             ImGui::BeginTooltip();
-            ImGui::Text("Settings");
+            ImGui::Text("设置");
             ImGui::EndTooltip();
         }
     }
@@ -5251,7 +5251,7 @@ static void renderMenuIcons()
         if (ImGui::IsItemHovered(ImGuiHoveredFlags_Stationary))
         {
             ImGui::BeginTooltip();
-            ImGui::Text("ESP");
+            ImGui::Text("ESP（透视）");
             ImGui::EndTooltip();
         }
     }
