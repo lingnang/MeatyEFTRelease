@@ -539,6 +539,14 @@ void ReadOnlyAim::aimTask()
                         *localState,
                         prediction,
                         useClosestBoneToFireport);
+
+                // The locked player may have died, left the snapshot, or become invalid.
+                // Drop the stale instance and allow the current best candidate to take over.
+                if (!newActiveTarget)
+                {
+                    lockedInstance = liveTarget ? liveTarget->player.instance : 0;
+                    newActiveTarget = liveTarget;
+                }
             }
         }
     }
@@ -562,7 +570,10 @@ void ReadOnlyAim::aimTask()
             m_moveBone = targetToMove->selectedBone;
         }
 
-        if (aimRefPoint.cameraVersion == m_lastMoveCameraVersion || aimRefPoint.fireportVersion == m_lastMoveFireportVersion)
+        // Skip only when neither input snapshot has advanced. Camera and Fireport
+        // publish independently, so either version changing is sufficient to refresh aim.
+        if (aimRefPoint.cameraVersion == m_lastMoveCameraVersion &&
+            aimRefPoint.fireportVersion == m_lastMoveFireportVersion)
             return;
 
         m_lastMoveCameraVersion = aimRefPoint.cameraVersion;
