@@ -362,21 +362,21 @@ void AppearanceManager::ResetPlayerMarkerStyle(AppearanceConfig& config, PlayerM
 
 const char* MarkerCategoryName(MarkerCategory category)
 {
-    static constexpr const char* Names[] = {"Player", "Loot", "Quest", "Exfil", "Grenade", "Tripwire", "Corpse", "Container", "Group Line", "Crosshair", "FOV Circle"};
+    static constexpr const char* Names[] = {"玩家", "战利品", "任务", "撤离点", "手雷", "绊线", "尸体", "容器", "队伍连线", "准星", "视野圈"};
     const int index = static_cast<int>(category);
-    return index >= 0 && index < IM_ARRAYSIZE(Names) ? Names[index] : "Unknown";
+    return index >= 0 && index < IM_ARRAYSIZE(Names) ? Names[index] : "未知";
 }
 
 const char* MarkerShapeName(MarkerShape shape)
 {
-    static constexpr const char* Names[] = {"Circle", "Square", "Triangle", "Diamond", "Cross", "X", "Tank", "Skull & crossbones"};
+    static constexpr const char* Names[] = {"圆形", "方形", "三角形", "菱形", "十字", "X形", "坦克", "骷髅与交叉骨"};
     const int index = static_cast<int>(shape);
     return index >= 0 && index < IM_ARRAYSIZE(Names) ? Names[index] : "Circle";
 }
 
 const char* PlayerMarkerTypeName(PlayerMarkerType type)
 {
-    static constexpr const char* Names[] = {"PMC", "Player scav", "AI", "Boss", "Black Division", "Local player", "Friendly", "Watched", "BTR"};
+    static constexpr const char* Names[] = {"PMC玩家", "Scav玩家", "AI", "首领", "黑色部门", "本地玩家", "友方", "已关注", "装甲运输车"};
     const int index = static_cast<int>(type);
     return index >= 0 && index < IM_ARRAYSIZE(Names) ? Names[index] : "PMC";
 }
