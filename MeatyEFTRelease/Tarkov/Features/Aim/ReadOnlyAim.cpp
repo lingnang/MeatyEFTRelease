@@ -159,15 +159,26 @@ std::optional<TargetResult> ReadOnlyAim::buildTargetResult(const Player& entity,
         // valid sample between updates so a fast aim loop does not replace velocity
         // with zero merely because the sampling interval has not elapsed.
         TargetVelocitySample& sample = m_targetVelocitySamples[entity.instance];
-        if (sample.timestamp == std::chrono::steady_clock::time_point{})
+        if (sample.timestamp == std::chrono::steady_clock::time_point{} ||
+            sample.bone != selectedBone)
         {
             sample.position = selectedBoneWorldPos;
             sample.timestamp = now;
+            sample.bone = selectedBone;
+            sample.velocityValid = false;
         }
         else if (now > sample.timestamp)
         {
             const float elapsed = std::chrono::duration<float>(now - sample.timestamp).count();
-            if (elapsed >= 0.03f)
+            if (elapsed > 0.25f)
+            {
+                // A long observation gap is a new baseline, not a meaningful
+                // finite-difference sample (and may indicate pointer reuse).
+                sample.position = selectedBoneWorldPos;
+                sample.timestamp = now;
+                sample.velocityValid = false;
+            }
+            else if (elapsed >= 0.03f)
             {
                 const glm::vec3 sampled = (selectedBoneWorldPos - sample.position) / elapsed;
                 const float sampledSpeedSq = glm::dot(sampled, sampled);
