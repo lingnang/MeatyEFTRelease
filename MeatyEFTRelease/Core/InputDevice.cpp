@@ -51,7 +51,7 @@ const char* InputDeviceManager::GetConnectedName() const
     case InputDeviceType::Ferrum:
         return "Ferrum";
     default:
-        return "None";
+        return "未连接";
     }
 }
 
