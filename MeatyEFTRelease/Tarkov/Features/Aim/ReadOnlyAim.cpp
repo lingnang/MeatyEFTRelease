@@ -238,10 +238,15 @@ std::optional<TargetResult> ReadOnlyAim::buildTargetResult(const Player& entity,
                     now >= sample.timestamp
                     ? std::chrono::duration<float>(now - sample.timestamp).count()
                     : 0.0f;
+                const float configuredLatencyMs = std::isfinite(aimGlobals::leadLatencyMs)
+                    ? std::clamp(aimGlobals::leadLatencyMs, 0.0f, 250.0f)
+                    : 30.0f;
                 const float latencySeconds =
-                    std::clamp(aimGlobals::leadLatencyMs, 0.0f, 250.0f) / 1000.0f +
+                    configuredLatencyMs / 1000.0f +
                     std::clamp(sampleAgeSeconds, 0.0f, 0.25f);
-                const float leadScale = std::clamp(aimGlobals::leadScale, 0.0f, 3.0f);
+                const float leadScale = std::isfinite(aimGlobals::leadScale)
+                    ? std::clamp(aimGlobals::leadScale, 0.0f, 3.0f)
+                    : 1.0f;
                 selectedBoneWorldPos += targetVelocity *
                     ((simulation.travelTime + latencySeconds) * leadScale);
             }
