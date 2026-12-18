@@ -122,7 +122,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR pCmdLine, 
                     {
                         const RuntimeDependencies::ValidationResult dependencyValidation = RuntimeDependencies::Validate(applicationDirectory);
                         if (!dependencyValidation.success)
-                            throw std::runtime_error(dependencyValidation.message + "\n\nAutomatic repair also failed: " + updateResult.error);
+                            throw std::runtime_error(dependencyValidation.message + "\n\n自动修复也失败：" + updateResult.error);
                         throw std::runtime_error("检查文件更新失败：" + updateResult.error);
                     }
 
@@ -132,30 +132,30 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR pCmdLine, 
                     if (!globals::latestAppVersion.empty())
                     {
                         LOGS.logInfo(
-                            "[MAIN][VERSION] Installed: " +
+                            "[MAIN][VERSION] 当前版本：" +
                             globals::appVersion +
-                            ", latest: " +
+                            "，最新版本：" +
                             globals::latestAppVersion
                         );
 
                         if (globals::showVersionMismatchWarning)
-                            LOGS.logWarn("[MAIN][VERSION] Application version mismatch");
+                            LOGS.logWarn("[MAIN][VERSION] 应用程序版本不匹配");
                     }
 
                     LOGS.logInfo(
-                        "[MAIN][UPDATER] Checked: " +
+                        "[MAIN][UPDATER] 已检查：" +
                         std::to_string(
                             updateResult.filesChecked
                         ) +
-                        ", updated: " +
+                        "，已更新：" +
                         std::to_string(
                             updateResult.filesUpdated
                         ) +
-                        ", skipped: " +
+                        "，已跳过：" +
                         std::to_string(
                             updateResult.filesSkipped
                         ) +
-                        ", failed: " +
+                        "，失败：" +
                         std::to_string(
                             updateResult.filesFailed
                         )
@@ -163,7 +163,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR pCmdLine, 
 
                     if (updateResult.filesUpdated > 0)
                     {
-                        splash.SetStatus(L"Updated " + std::to_wstring(updateResult.filesUpdated) + L" application file(s)");
+                        splash.SetStatus(L"已更新 " + std::to_wstring(updateResult.filesUpdated) + L" 个应用程序文件");
 
                         Sleep(500);
                     }
@@ -172,7 +172,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR pCmdLine, 
                 {
                     LOGS.logInfo("[MAIN][UPDATER] 文件更新器已禁用");
 
-                    splash.SetStatus(L"Skipping application file check...");
+                    splash.SetStatus(L"跳过应用程序文件检查…");
                 }
 
                 splash.SetStatus(L"正在验证原生依赖项…");
