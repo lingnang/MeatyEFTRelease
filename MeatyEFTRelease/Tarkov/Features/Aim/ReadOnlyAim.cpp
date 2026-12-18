@@ -497,6 +497,7 @@ void ReadOnlyAim::clearTargetState(bool keyIsHeld)
 {
     std::unique_lock lock(m_targetMutex);
     m_weightedZoneByInstance.clear();
+    m_targetVelocitySamples.clear();
     m_liveTarget.reset();
     m_activeTarget.reset();
     m_lockedInstance = 0;
