@@ -294,7 +294,7 @@ void renderQuestsWindow() {
     const std::size_t sourceCount = questFilter == 0 ? tarkovDevTasksData.size() : questFilter == 1 ? activeQuests.size() : inactiveSelectedCount;
     const std::size_t visibleCount = questFilter == 0 ? visibleAllQuests.size() : questFilter == 1 ? visibleActiveQuests.size() : visibleSelectedQuests.size();
 
-    ImGui::TextDisabled("Showing %zu of %zu %s", visibleCount, sourceCount, questFilter == 0 ? "个任务" : questFilter == 1 ? "个进行中任务" : "个已选任务");
+    ImGui::TextDisabled("显示 %zu / %zu %s", visibleCount, sourceCount, questFilter == 0 ? "个任务" : questFilter == 1 ? "个进行中任务" : "个已选任务");
     ImGui::Separator();
 
     if (visibleCount == 0) {
