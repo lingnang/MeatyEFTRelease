@@ -236,6 +236,8 @@ struct espGlobals {
 struct aimGlobals {
     static bool aimEnabled;
     static bool predictionEnabled;
+    static float leadLatencyMs;
+    static float leadScale;
     static float aimFOV;
     static int aimDistance;
     static boneListIndexes aiBone;
