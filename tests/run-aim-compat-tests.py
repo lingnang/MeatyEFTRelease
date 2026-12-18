@@ -13,6 +13,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / "MeatyEFTRelease"
+EXTERNAL = APP / "external"
 CONFIG = (APP / "UI/config.cpp").read_text(encoding="utf-8-sig")
 AIM = (APP / "Tarkov/Features/Aim/ReadOnlyAim.cpp").read_text(encoding="utf-8-sig")
 AIMVIEW = (APP / "UI/aimview.cpp").read_text(encoding="utf-8-sig")
@@ -137,13 +138,13 @@ with tempfile.TemporaryDirectory(prefix="meaty-aim-compat-") as temporary:
 
     # Prefer an already initialized VS developer shell; otherwise initialize
     # the installed x64 toolchain explicitly for GitHub-hosted Windows runners.
-    command = f'cl /nologo /std:c++20 /EHsc /I"{APP}" /I"{APP / "external"}" "{source}" /Fe:"{exe}"'
+    command = f'cl /nologo /std:c++20 /EHsc /I"{APP}" /I"{EXTERNAL}" "{source}" /Fe:"{exe}"'
     try:
         subprocess.run(command, cwd=temp, shell=True, check=True)
     except (FileNotFoundError, subprocess.CalledProcessError):
         vswhere = shutil.which("vswhere")
         if not vswhere:
-            candidate = Path(os.environ.get("ProgramFiles(x86)", r"C:\\Program Files (x86)")) / "Microsoft Visual Studio/Installer/vswhere.exe"
+            candidate = Path(os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")) / "Microsoft Visual Studio/Installer/vswhere.exe"
             if candidate.exists():
                 vswhere = str(candidate)
         if not vswhere:
@@ -151,12 +152,12 @@ with tempfile.TemporaryDirectory(prefix="meaty-aim-compat-") as temporary:
         dev_scripts = subprocess.check_output([
             vswhere, "-latest", "-products", "*",
             "-requires", "Microsoft.VisualStudio.Component.VC.Tools.x86.x64",
-            "-find", r"Common7\\Tools\\VsDevCmd.bat"
+            "-find", r"Common7\Tools\VsDevCmd.bat"
         ], text=True).splitlines()
         if not dev_scripts:
             raise RuntimeError("Visual Studio C++ Build Tools or VsDevCmd.bat were not found")
         vsdevcmd = dev_scripts[0].strip()
-        command = f'call "{vsdevcmd}" -arch=x64 -host_arch=x64 >nul && cl /nologo /std:c++20 /EHsc /I"{APP}" "{source}" /Fe:"{exe}"'
+        command = f'call "{vsdevcmd}" -arch=x64 -host_arch=x64 >nul && cl /nologo /std:c++20 /EHsc /I"{APP}" /I"{EXTERNAL}" "{source}" /Fe:"{exe}"'
         subprocess.run(command, cwd=temp, shell=True, check=True)
     subprocess.run([str(exe)], cwd=temp, check=True)
 print("PASS: Aim compatibility source integration guards")
