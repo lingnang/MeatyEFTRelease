@@ -53,17 +53,17 @@ namespace
 
     HideoutRequirementKind ClassifyRequirement(const std::string& className)
     {
-        if (ContainsInsensitive(className, "Tool")) return HideoutRequirementKind::Tool;
-        if (ContainsInsensitive(className, "Item")) return HideoutRequirementKind::Item;
+        if (ContainsInsensitive(className, "工具")) return HideoutRequirementKind::Tool;
+        if (ContainsInsensitive(className, "物品")) return HideoutRequirementKind::Item;
         if (ContainsInsensitive(className, "Area")) return HideoutRequirementKind::Area;
-        if (ContainsInsensitive(className, "Skill")) return HideoutRequirementKind::Skill;
+        if (ContainsInsensitive(className, "技能")) return HideoutRequirementKind::Skill;
         if (ContainsInsensitive(className, "Loyalty")) return HideoutRequirementKind::TraderLoyalty;
-        if (ContainsInsensitive(className, "Trader")) return HideoutRequirementKind::TraderUnlock;
-        if (ContainsInsensitive(className, "Quest")) return HideoutRequirementKind::QuestComplete;
-        if (ContainsInsensitive(className, "Health")) return HideoutRequirementKind::Health;
+        if (ContainsInsensitive(className, "商人")) return HideoutRequirementKind::TraderUnlock;
+        if (ContainsInsensitive(className, "任务")) return HideoutRequirementKind::QuestComplete;
+        if (ContainsInsensitive(className, "生命值")) return HideoutRequirementKind::Health;
         if (ContainsInsensitive(className, "BodyPart")) return HideoutRequirementKind::BodyPartBuff;
         if (ContainsInsensitive(className, "Version")) return HideoutRequirementKind::GameVersion;
-        if (ContainsInsensitive(className, "Resource")) return HideoutRequirementKind::Resource;
+        if (ContainsInsensitive(className, "资源")) return HideoutRequirementKind::Resource;
         return HideoutRequirementKind::Unknown;
     }
 
@@ -257,24 +257,24 @@ namespace
 const char* HideoutAreaName(std::int32_t areaType)
 {
     static const char* const names[] = {
-        "Vents", "Security", "Lavatory", "Stash", "Generator", "Heating", "Water Collector", "Medstation", "Nutrition Unit", "Rest Space",
-        "Workbench", "Intelligence Center", "Shooting Range", "Library", "Scav Case", "Illumination", "Hall of Fame", "Air Filtering Unit",
-        "Solar Power", "Booze Generator", "Bitcoin Farm", "Christmas Tree", "Defective Wall", "Gym", "Weapon Rack", "Secondary Weapon Rack",
-        "Gear Rack", "Cultist Circle"
+        "通风系统", "安保系统", "卫生间", "储藏室", "发电机", "供暖系统", "集水器", "医疗站", "营养部", "休息区",
+        "工作台", "情报中心", "射击场", "图书馆", "Scav 箱", "照明系统", "名人堂", "空气过滤装置",
+        "太阳能发电", "酒精蒸馏器", "比特币矿场", "圣诞树", "破损墙壁", "健身房", "武器架", "副武器架",
+        "装备架", "邪教徒祭坛"
     };
     if (areaType < 0 || areaType >= static_cast<std::int32_t>(std::size(names)))
-        return "Unknown Zone";
+        return "未知区域";
     return names[areaType];
 }
 
 const char* HideoutAreaStatusName(std::int32_t status)
 {
     static const char* const names[] = {
-        "Not Set", "Locked to Construct", "Ready to Construct", "Constructing", "Ready to Install", "Locked to Upgrade", "Ready to Upgrade",
-        "Upgrading", "Ready to Install", "Max Level", "Auto Upgrading"
+        "未设置", "建造未解锁", "可建造", "建造中", "可安装", "升级未解锁", "可升级",
+        "升级中", "可安装", "已达最高等级", "自动升级中"
     };
     if (status < 0 || status >= static_cast<std::int32_t>(std::size(names)))
-        return "Unknown";
+        return "未知";
     return names[status];
 }
 
@@ -282,18 +282,18 @@ const char* HideoutRequirementKindName(HideoutRequirementKind kind)
 {
     switch (kind)
     {
-    case HideoutRequirementKind::Area: return "Zone";
-    case HideoutRequirementKind::Item: return "Item";
-    case HideoutRequirementKind::TraderUnlock: return "Trader";
-    case HideoutRequirementKind::TraderLoyalty: return "Trader loyalty";
-    case HideoutRequirementKind::Skill: return "Skill";
-    case HideoutRequirementKind::Resource: return "Resource";
-    case HideoutRequirementKind::Tool: return "Tool";
-    case HideoutRequirementKind::QuestComplete: return "Quest";
-    case HideoutRequirementKind::Health: return "Health";
-    case HideoutRequirementKind::BodyPartBuff: return "Body part";
-    case HideoutRequirementKind::GameVersion: return "Game version";
-    default: return "Unknown";
+    case HideoutRequirementKind::Area: return "区域";
+    case HideoutRequirementKind::Item: return "物品";
+    case HideoutRequirementKind::TraderUnlock: return "商人";
+    case HideoutRequirementKind::TraderLoyalty: return "商人忠诚度";
+    case HideoutRequirementKind::Skill: return "技能";
+    case HideoutRequirementKind::Resource: return "资源";
+    case HideoutRequirementKind::Tool: return "工具";
+    case HideoutRequirementKind::QuestComplete: return "任务";
+    case HideoutRequirementKind::Health: return "生命值";
+    case HideoutRequirementKind::BodyPartBuff: return "身体部位";
+    case HideoutRequirementKind::GameVersion: return "游戏版本";
+    default: return "未知";
     }
 }
 
