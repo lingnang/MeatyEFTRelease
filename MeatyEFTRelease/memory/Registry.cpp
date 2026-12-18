@@ -22,6 +22,35 @@ std::string c_registry::QueryValue(const char* path, e_registry_type type)
 		DWORD dwordValue = *reinterpret_cast<DWORD*>(buffer);
 		return std::to_string(dwordValue);
 	}
-	std::wstring wstr = std::wstring(reinterpret_cast<wchar_t*>(buffer));
-	return std::string(wstr.begin(), wstr.end());
+	const std::wstring wstr(reinterpret_cast<wchar_t*>(buffer));
+	if (wstr.empty())
+		return "";
+
+	const int utf8Size = WideCharToMultiByte(
+		CP_UTF8,
+		0,
+		wstr.data(),
+		static_cast<int>(wstr.size()),
+		nullptr,
+		0,
+		nullptr,
+		nullptr);
+	if (utf8Size <= 0)
+		return "";
+
+	std::string utf8(static_cast<size_t>(utf8Size), '\0');
+	if (WideCharToMultiByte(
+		CP_UTF8,
+		0,
+		wstr.data(),
+		static_cast<int>(wstr.size()),
+		utf8.data(),
+		utf8Size,
+		nullptr,
+		nullptr) != utf8Size)
+	{
+		return "";
+	}
+
+	return utf8;
 }
