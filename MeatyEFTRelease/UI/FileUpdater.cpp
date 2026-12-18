@@ -483,7 +483,7 @@ namespace
             const DWORD error = GetLastError();
 
             throw std::runtime_error(
-                "Failed to install file: " + destinationPath.string() + ". Win32 error: " + std::to_string(error)
+                "安装文件失败：" + destinationPath.string() + "。Win32 错误码：" + std::to_string(error)
             );
         }
     }
