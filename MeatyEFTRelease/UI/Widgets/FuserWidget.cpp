@@ -85,7 +85,7 @@ static std::string BuildMonitorLabel(const DxMonitorInfo& monitor)
         name = WideToUtf8(monitor.deviceName);
 
     if (name.empty())
-        name = "Monitor";
+        name = "显示器";
 
     std::string label =
         name +
@@ -102,7 +102,7 @@ static std::string BuildMonitorLabel(const DxMonitorInfo& monitor)
         "Hz";
 
     if (monitor.primary)
-        label += " [Primary]";
+        label += " [主显示器]";
 
     return label;
 }
@@ -219,17 +219,17 @@ void renderFuserWindow()
             activePage = page;
         ImGui::SameLine();
     };
-    nav(ICON_FA_DISPLAY, "Control", FuserPage::Control);
-    nav(ICON_FA_DESKTOP, "Window", FuserPage::Window);
-    nav(ICON_FA_EYE, "Render", FuserPage::Render);
-    nav(ICON_FA_BUG, "Diagnostics", FuserPage::Diagnostics);
+    nav(ICON_FA_DISPLAY, "控制", FuserPage::Control);
+    nav(ICON_FA_DESKTOP, "窗口", FuserPage::Window);
+    nav(ICON_FA_EYE, "渲染", FuserPage::Render);
+    nav(ICON_FA_BUG, "诊断", FuserPage::Diagnostics);
     ImGui::EndChild();
     ImGui::BeginChild("##fuserContent", ImVec2(0.0f, 0.0f), false);
     menuLayout::PushContentInset();
     if (activePage == FuserPage::Control)
     {
         const bool running = g_DxWindow.IsRunning();
-        if (menuLayout::Section("Fuser window"))
+        if (menuLayout::Section("融合器窗口"))
         {
             if (ImGui::Button(running ? "停止" : "启动", ImVec2(130.0f, 30.0f)))
             {
@@ -244,14 +244,14 @@ void renderFuserWindow()
             ImGui::SameLine();
             ImGui::TextColored(
                 running ? ImVec4(0.2f, 1.0f, 0.35f, 1.0f) : ImVec4(1.0f, 0.35f, 0.35f, 1.0f),
-                running ? "Running" : "Stopped"
+                running ? "运行中" : "已停止"
             );
         }
     }
     else if (activePage == FuserPage::Window)
     {
         bool changed = false;
-        if (menuLayout::Section("Monitor"))
+        if (menuLayout::Section("显示器"))
         {
             if (ImGui::Button("刷新显示器列表", ImVec2(150.0f, 26.0f)))
                 g_DxWindow.RefreshMonitorList();
@@ -298,10 +298,10 @@ void renderFuserWindow()
         if (menuLayout::BeginTwoColumns("##fuserWindowColumns"))
         {
             menuLayout::NextColumn();
-            if (menuLayout::Section("Behaviour"))
+            if (menuLayout::Section("行为"))
             {
-                changed |= menuLayout::ToggleRow("Start automatically", "fuserAutoStart", &editorConfig.autoStart);
-                changed |= menuLayout::ToggleRow("Fullscreen", "fuserFullscreen", &editorConfig.fullscreen);
+                changed |= menuLayout::ToggleRow("自动启动", "fuserAutoStart", &editorConfig.autoStart);
+                changed |= menuLayout::ToggleRow("全屏", "fuserFullscreen", &editorConfig.fullscreen);
                 if (editorConfig.fullscreen)
                 {
                     editorConfig.borderless = true;
@@ -311,29 +311,29 @@ void renderFuserWindow()
                 {
                     editorConfig.useMonitorSize = false;
                 }
-                changed |= menuLayout::ToggleRow("Borderless", "fuserBorderless", &editorConfig.borderless);
-                changed |= menuLayout::ToggleRow("Always on top", "fuserTopMost", &editorConfig.topMost);
-                changed |= menuLayout::ToggleRow("Show in taskbar", "fuserTaskbar", &editorConfig.showInTaskbar);
-                changed |= menuLayout::ToggleRow("Show FPS counter", "fuserShowFps", &editorConfig.showFPS);
+                changed |= menuLayout::ToggleRow("无边框", "fuserBorderless", &editorConfig.borderless);
+                changed |= menuLayout::ToggleRow("窗口置顶", "fuserTopMost", &editorConfig.topMost);
+                changed |= menuLayout::ToggleRow("在任务栏显示", "fuserTaskbar", &editorConfig.showInTaskbar);
+                changed |= menuLayout::ToggleRow("显示帧率", "fuserShowFps", &editorConfig.showFPS);
             }
             menuLayout::NextColumn();
-            if (menuLayout::Section("Background"))
+            if (menuLayout::Section("背景"))
             {
-                changed |= menuLayout::ToggleRow("Transparent", "fuserTransparent", &editorConfig.transparentBackground);
+                changed |= menuLayout::ToggleRow("透明背景", "fuserTransparent", &editorConfig.transparentBackground);
                 if (!editorConfig.transparentBackground)
-                    changed |= menuLayout::ColourRow("Colour", "fuserBackground", (float*)&editorConfig.backgroundColour);
+                    changed |= menuLayout::ColourRow("颜色", "fuserBackground", (float*)&editorConfig.backgroundColour);
             }
-            if (menuLayout::Section("Overlay alignment"))
+            if (menuLayout::Section("叠加层对齐"))
             {
                 changed |= menuLayout::SliderFloatRow(
-                    "Horizontal (right +)",
+                    "水平偏移（右侧为正）",
                     "fuserRenderOffsetX",
                     &editorConfig.renderOffsetX,
                     -100.0f,
                     100.0f,
                     "%.1f px");
                 changed |= menuLayout::SliderFloatRow(
-                    "Vertical (down +)",
+                    "垂直偏移（下方为正）",
                     "fuserRenderOffsetY",
                     &editorConfig.renderOffsetY,
                     -100.0f,
@@ -348,7 +348,7 @@ void renderFuserWindow()
                 }
 
                 ImGui::TextDisabled(
-                    "Moves every Fuser draw in physical pixels. Aim is unchanged.");
+                    "以物理像素移动所有融合器绘制内容，不影响瞄准。");
             }
             menuLayout::EndTwoColumns();
         }
@@ -363,24 +363,24 @@ void renderFuserWindow()
         if (menuLayout::BeginTwoColumns("##fuserRenderColumns"))
         {
             menuLayout::NextColumn();
-            if (menuLayout::Section("Frame timing"))
+            if (menuLayout::Section("帧同步"))
             {
-                changed |= menuLayout::ToggleRow("Use VSync", "fuserVsync", &editorConfig.useVSync);
-                changed |= menuLayout::ToggleRow("Use monitor refresh", "fuserMonitorRefresh", &editorConfig.useMonitorRefreshRate);
+                changed |= menuLayout::ToggleRow("启用垂直同步", "fuserVsync", &editorConfig.useVSync);
+                changed |= menuLayout::ToggleRow("跟随显示器刷新率", "fuserMonitorRefresh", &editorConfig.useMonitorRefreshRate);
                 if (!editorConfig.useVSync && !editorConfig.useMonitorRefreshRate)
-                    changed |= menuLayout::SliderIntRow("Maximum FPS", "fuserMaxFps", &editorConfig.maxFPS, 30, 360, "%d FPS");
+                    changed |= menuLayout::SliderIntRow("最高帧率", "fuserMaxFps", &editorConfig.maxFPS, 30, 360, "%d FPS");
             }
             menuLayout::NextColumn();
-            if (menuLayout::Section("Scale & quality"))
+            if (menuLayout::Section("缩放与画质"))
             {
-                changed |= menuLayout::ToggleRow("Anti-aliasing", "fuserAa", &editorConfig.antiAliasing);
-                changed |= menuLayout::ToggleRow("Use DPI scale", "fuserDpi", &editorConfig.useDpiScale);
-                changed |= menuLayout::SliderFloatRow("Render scale", "fuserScale", &editorConfig.renderScale, 0.50f, 2.50f, "%.2fx");
+                changed |= menuLayout::ToggleRow("抗锯齿", "fuserAa", &editorConfig.antiAliasing);
+                changed |= menuLayout::ToggleRow("使用 DPI 缩放", "fuserDpi", &editorConfig.useDpiScale);
+                changed |= menuLayout::SliderFloatRow("渲染缩放", "fuserScale", &editorConfig.renderScale, 0.50f, 2.50f, "%.2fx");
                 editorConfig.renderScale = std::clamp(editorConfig.renderScale, 0.05f, 5.0f);
             }
             menuLayout::EndTwoColumns();
         }
-        if (menuLayout::Section("Font"))
+        if (menuLayout::Section("字体"))
         {
             int selectedFontIndex = GetFontIndexFromName(editorConfig.defaultFont.name);
             ImGui::SetNextItemWidth(220.0f);
@@ -399,7 +399,7 @@ void renderFuserWindow()
                 }
                 ImGui::EndCombo();
             }
-            changed |= menuLayout::ToggleRow("Bold", "fuserBold", &editorConfig.defaultFont.bold);
+            changed |= menuLayout::ToggleRow("粗体", "fuserBold", &editorConfig.defaultFont.bold);
         }
         if (changed)
             ApplyAndSaveFuserConfig(editorConfig);
@@ -411,10 +411,10 @@ void renderFuserWindow()
     }
     else
     {
-        if (menuLayout::Section("Test scene"))
+        if (menuLayout::Section("测试场景"))
         {
             bool testScene = fuserRender::IsTestSceneEnabled();
-            if (menuLayout::ToggleRow("Render test scene", "fuserTestScene", &testScene))
+            if (menuLayout::ToggleRow("渲染测试场景", "fuserTestScene", &testScene))
                 fuserRender::SetTestSceneEnabled(testScene);
         }
         if (menuLayout::Section("已选显示器"))
@@ -433,13 +433,13 @@ void renderFuserWindow()
                 ImGui::TextDisabled("没有已选显示器的数据。");
             }
         }
-        if (menuLayout::Section("Runtime"))
+        if (menuLayout::Section("运行状态"))
         {
             ImGui::Text("窗口就绪：%s", g_DxWindow.IsWindowReady() ? "是" : "否");
             ImGui::Text("窗口尺寸：%d × %d", g_DxWindow.GetWindowWidth(), g_DxWindow.GetWindowHeight());
             ImGui::Text("最终缩放：%.2f", g_DxWindow.GetFinalRenderScale());
             ImGui::Text(
-                "Overlay offset: X %.1f px | Y %.1f px",
+                "叠加层偏移：X %.1f 像素 | Y %.1f 像素",
                 editorConfig.renderOffsetX,
                 editorConfig.renderOffsetY);
             ImGui::Text("窗口句柄：%s", g_DxWindow.GetHWND() ? "有效" : "无");
