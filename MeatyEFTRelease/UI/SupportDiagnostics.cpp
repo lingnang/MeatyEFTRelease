@@ -1009,36 +1009,36 @@ SupportReportResult ExportSupportReport(const SupportReportOptions& options)
         }
 
         std::ostringstream text;
-        text << "MEATY SUPPORT REPORT\n";
-        text << "Generated: " << generatedAt << "\n";
-        text << "Application: " << globals::appVersion << " | " << (sizeof(void*) == 8 ? "x64" : "x86") << "\n";
-        text << "Privacy: player identity " << (options.includePlayerIdentity ? "included" : "excluded")
-             << ", recent logs " << (options.includeRecentLogs ? "included" : "excluded") << ", API keys always excluded\n\n";
+        text << "MEATY 支持诊断报告\n";
+        text << "生成时间：" << generatedAt << "\n";
+        text << "应用程序：" << globals::appVersion << " | " << (sizeof(void*) == 8 ? "x64" : "x86") << "\n";
+        text << "隐私：玩家身份信息" << (options.includePlayerIdentity ? "included" : "excluded")
+             << "，近期日志" << (options.includeRecentLogs ? "included" : "excluded") << "，API 密钥始终不会导出\n\n";
 
-        text << "HEALTH SUMMARY\n";
+        text << "健康状态摘要\n";
         for (const SupportHealthItem& item : health.items)
             text << "[" << HealthLevelText(item.level) << "] " << item.module << ": " << item.status << " - " << item.detail << "\n";
 
-        text << "\nCONNECTION\n";
-        text << "DMA state: " << DmaStateText(mem.GetDmaState()) << " | operational: " << BoolText(mem.IsDmaOperational()) << "\n";
-        text << "Target: " << (connection.processName.empty() ? "<none>" : connection.processName) << " | PID " << connection.processId
-             << " | base " << PointerText(connection.targetBaseAddress) << "\n";
-        text << "Libraries: VMM " << BoolText(connection.vmmLibraryLoaded) << " | LeechCore " << BoolText(connection.leechCoreLibraryLoaded)
+        text << "\n连接信息\n";
+        text << "DMA 状态：" << DmaStateText(mem.GetDmaState()) << " | 是否可用：" << BoolText(mem.IsDmaOperational()) << "\n";
+        text << "目标进程：" << (connection.processName.empty() ? "<none>" : connection.processName) << " | PID " << connection.processId
+             << " | 基址 " << PointerText(connection.targetBaseAddress) << "\n";
+        text << "依赖库：VMM " << BoolText(connection.vmmLibraryLoaded) << " | LeechCore " << BoolText(connection.leechCoreLibraryLoaded)
              << " | FTD3XX " << BoolText(connection.ftd3xxLibraryLoaded) << "\n";
-        text << "Reads: " << traffic.readOperations << " operations, " << traffic.readRequests << " requests, " << traffic.readFailures
-             << " failures, " << static_cast<std::uint64_t>(traffic.readBytesRequestedPerSecond) << " bytes/s\n";
+        text << "读取统计：" << traffic.readOperations << " 次操作，" << traffic.readRequests << " 次请求，" << traffic.readFailures
+             << " 次失败，" << static_cast<std::uint64_t>(traffic.readBytesRequestedPerSecond) << " 字节/秒\n";
 
-        text << "\nWORLD AND CORE POINTERS\n";
-        text << "Map: " << (mainGame.selectedLocation.empty() ? "<none>" : mainGame.selectedLocation) << " | online raid: " << BoolText(mainGame.onlineRaid) << "\n";
-        text << "UnityPlayer: " << PointerText(pointers.unityPlayerBase) << " | GameAssembly: " << PointerText(pointers.gameAssemblyBase) << "\n";
-        text << "GOM slot: " << PointerText(pointers.gameObjectManagerSlot) << " | GOM: " << PointerText(pointers.gameObjectManager) << "\n";
-        text << "GameWorld: " << PointerText(mainGame.gameWorld) << " | LocalGameWorld: " << PointerText(mainGame.localGameWorld) << "\n";
-        text << "Registered list: " << PointerText(mainGame.registeredPlayersList) << " | " << roster.cachedRegisteredCount << "/" << roster.registeredCount
-             << " cached/registered\n";
+        text << "\n游戏世界与核心指针\n";
+        text << "地图：" << (mainGame.selectedLocation.empty() ? "<none>" : mainGame.selectedLocation) << " | 在线战局：" << BoolText(mainGame.onlineRaid) << "\n";
+        text << "UnityPlayer：" << PointerText(pointers.unityPlayerBase) << " | GameAssembly：" << PointerText(pointers.gameAssemblyBase) << "\n";
+        text << "GOM 槽位：" << PointerText(pointers.gameObjectManagerSlot) << " | GOM：" << PointerText(pointers.gameObjectManager) << "\n";
+        text << "GameWorld：" << PointerText(mainGame.gameWorld) << " | LocalGameWorld：" << PointerText(mainGame.localGameWorld) << "\n";
+        text << "已注册列表：" << PointerText(mainGame.registeredPlayersList) << " | " << roster.cachedRegisteredCount << "/" << roster.registeredCount
+             << " 已缓存/已注册\n";
 
-        text << "\nREGISTERED PLAYER ARRAY\n";
-        text << "Container: " << PointerText(mainGame.registeredPlayers) << " | list: " << PointerText(mainGame.registeredPlayersList)
-             << " | raw slots: " << registeredPlayerArray->size() << " | accepted unique: " << mainGame.registeredPlayersCount << "\n";
+        text << "\n已注册玩家数组\n";
+        text << "容器：" << PointerText(mainGame.registeredPlayers) << " | 列表：" << PointerText(mainGame.registeredPlayersList)
+             << " | 原始槽位：" << registeredPlayerArray->size() << " | 去重后有效数量：" << mainGame.registeredPlayersCount << "\n";
         seenRosterPointers.clear();
         for (std::size_t index = 0; index < registeredPlayerArray->size(); ++index)
         {
@@ -1046,31 +1046,31 @@ SupportReportResult ExportSupportReport(const SupportReportOptions& options)
             const bool valid = Utils::valid_pointer(pointer);
             const bool duplicate = valid && !seenRosterPointers.insert(pointer).second;
             const auto cached = cacheIndexes.find(pointer);
-            text << "Slot " << index << ": " << PointerText(pointer) << " valid=" << BoolText(valid) << " duplicate=" << BoolText(duplicate)
-                 << " cached=" << BoolText(cached != cacheIndexes.end());
+            text << "槽位 " << index << ": " << PointerText(pointer) << " 有效=" << BoolText(valid) << " 重复=" << BoolText(duplicate)
+                 << " 已缓存=" << BoolText(cached != cacheIndexes.end());
             if (cached != cacheIndexes.end())
             {
                 const Player& player = (*players)[cached->second];
-                text << " cache_index=" << cached->second << " cache_id=" << player.cacheEntryId << " dead=" << BoolText(player.isDead)
-                     << " exfiled=" << BoolText(player.hasExfiled);
+                text << " 缓存索引=" << cached->second << " 缓存 ID=" << player.cacheEntryId << " 阵亡=" << BoolText(player.isDead)
+                     << " 已撤离=" << BoolText(player.hasExfiled);
             }
             text << "\n";
         }
 
-        text << "\nLOCAL AND PLAYERS\n";
-        text << "Local: " << PointerText(local ? local->instance : 0) << " | hands " << PointerText(local ? local->handsController : 0) << "\n";
+        text << "\n本地玩家与其他玩家\n";
+        text << "本地玩家：" << PointerText(local ? local->instance : 0) << " | 手部控制器 " << PointerText(local ? local->handsController : 0) << "\n";
         const std::size_t deadCachedCount = static_cast<std::size_t>(std::count_if(players->begin(), players->end(), [](const Player& player) { return player.isDead; }));
         const std::size_t exfiledCachedCount = static_cast<std::size_t>(std::count_if(players->begin(), players->end(), [](const Player& player) { return player.hasExfiled; }));
-        text << "Snapshot: " << players->size() << " cached | " << deadCachedCount << " dead | " << exfiledCachedCount << " exfiled | age "
-             << playerTelemetry.snapshotAgeMs << " ms | motion age " << playerTelemetry.motionAgeMs << " ms\n";
+        text << "玩家快照：" << players->size() << " 已缓存 | " << deadCachedCount << " 已阵亡 | " << exfiledCachedCount << " 已撤离 | 数据年龄 "
+             << playerTelemetry.snapshotAgeMs << " 毫秒 | 移动数据年龄 " << playerTelemetry.motionAgeMs << " ms\n";
         for (std::size_t index = 0; index < players->size(); ++index)
         {
             const Player& player = (*players)[index];
-            text << "Player " << index << " [" << PlayerKindText(player) << "] " << PointerText(player.instance);
+            text << "玩家 " << index << " [" << PlayerKindText(player) << "] " << PointerText(player.instance);
             if (options.includePlayerIdentity)
-                text << " name='" << player.name << "' profile='" << player.profileId << "' account='" << player.accountId << "'";
+                text << " 名称='" << player.name << "' profile='" << player.profileId << "' account='" << player.accountId << "'";
             text << " registered=" << BoolText(registeredPointers.contains(player.instance)) << " distance=" << player.distance
-                 << " dead=" << BoolText(player.isDead) << " exfiled=" << BoolText(player.hasExfiled) << " in_btr=" << BoolText(player.isInBTR) << "\n";
+                 << " 阵亡=" << BoolText(player.isDead) << " 已撤离=" << BoolText(player.hasExfiled) << " in_btr=" << BoolText(player.isInBTR) << "\n";
             text << "  profile=" << PointerText(player.P_Profile) << " info=" << PointerText(player.P_Info) << " pwa=" << PointerText(player.P_PWA)
                  << " body=" << PointerText(player.P_Body) << " inventory=" << PointerText(player.P_InventoryControllerAddr)
                  << " hands_addr=" << PointerText(player.P_HandsControllerAddr) << " hands=" << PointerText(player.P_HandsController) << "\n";
@@ -1081,25 +1081,25 @@ SupportReportResult ExportSupportReport(const SupportReportOptions& options)
 
         if (btrVehicleCount != 0 || btrPassengerCount != 0)
         {
-            text << "\nBTR AND PASSENGERS\n";
-            text << "Allocated flag: " << BoolText(mainGame.btrAllocated) << " | vehicles: " << btrVehicleCount << " | passengers: " << btrPassengerCount << "\n";
+            text << "\n装甲运输车与乘员\n";
+            text << "已分配标记：" << BoolText(mainGame.btrAllocated) << " | 车辆数：" << btrVehicleCount << " | 乘员数：" << btrPassengerCount << "\n";
             for (const Player& vehicle : *players)
             {
                 if (!vehicle.isBTR)
                     continue;
 
-                text << "BTR operator=" << PointerText(vehicle.instance) << " controller=" << PointerText(vehicle.btrController)
-                     << " view=" << PointerText(vehicle.btrView) << " turret=" << PointerText(vehicle.btrTurret)
-                     << " position=" << vehicle.location.x << "," << vehicle.location.y << "," << vehicle.location.z << "\n";
+                text << "装甲运输车操作员=" << PointerText(vehicle.instance) << " 控制器=" << PointerText(vehicle.btrController)
+                     << " 视图=" << PointerText(vehicle.btrView) << " 炮塔=" << PointerText(vehicle.btrTurret)
+                     << " 坐标=" << vehicle.location.x << "," << vehicle.location.y << "," << vehicle.location.z << "\n";
                 for (const Player& passenger : *players)
                 {
                     if (!passenger.isInBTR || passenger.btrPassengerVehicle != vehicle.instance)
                         continue;
 
-                    text << "  Passenger " << PointerText(passenger.instance);
+                    text << " 乘员 " << PointerText(passenger.instance);
                     if (options.includePlayerIdentity)
-                        text << " name='" << passenger.name << "' profile='" << passenger.profileId << "'";
-                    text << " dead=" << BoolText(passenger.isDead) << " exfiled=" << BoolText(passenger.hasExfiled) << "\n";
+                        text << " 名称='" << passenger.name << "' profile='" << passenger.profileId << "'";
+                    text << " 阵亡=" << BoolText(passenger.isDead) << " 已撤离=" << BoolText(passenger.hasExfiled) << "\n";
                 }
             }
 
@@ -1113,32 +1113,32 @@ SupportReportResult ExportSupportReport(const SupportReportOptions& options)
                     return vehicle.isBTR && vehicle.instance == passenger.btrPassengerVehicle;
                 });
                 if (!vehicleFound)
-                    text << "Unassigned passenger " << PointerText(passenger.instance) << " vehicle=" << PointerText(passenger.btrPassengerVehicle) << "\n";
+                    text << "未分配车辆的乘员 " << PointerText(passenger.instance) << " 车辆=" << PointerText(passenger.btrPassengerVehicle) << "\n";
             }
         }
 
-        text << "\nCAMERA AND AIM\n";
-        text << "Camera: " << (camera && camera->valid ? "valid" : "invalid") << " | active " << PointerText(camera ? camera->activeCamera : 0)
-             << " | FPS " << PointerText(camera ? camera->fpsCamera : 0) << " | optic " << PointerText(camera ? camera->opticCamera : 0) << "\n";
+        text << "\n摄像机与瞄准\n";
+        text << "摄像机：" << (camera && camera->valid ? "valid" : "invalid") << " | 活动摄像机 " << PointerText(camera ? camera->activeCamera : 0)
+             << " | 第一人称 " << PointerText(camera ? camera->fpsCamera : 0) << " | 瞄准镜 " << PointerText(camera ? camera->opticCamera : 0) << "\n";
         if (camera && (!camera->cameraSampleFailure.empty() || !camera->opticCameraFailure.empty()))
-            text << "Camera failures: " << camera->cameraSampleFailure << " | " << camera->opticCameraFailure << "\n";
-        text << "Aim: enabled=" << BoolText(aimGlobals::aimEnabled) << " reference=" << BoolText(aimReference.valid)
-             << " input=" << inputDevice.GetConnectedName() << " live_target=" << BoolText(liveTarget.has_value())
-             << " active_target=" << BoolText(activeTarget.has_value()) << "\n";
-        text << "Fireport: valid=" << BoolText(fireport.valid) << " aim_fresh=" << BoolText(IsFireportPoseFresh(fireport, kFireportAimMaxAge))
-             << " visual_fresh=" << BoolText(IsFireportPoseFresh(fireport, kFireportVisualMaxAge)) << " age=" << fireportAgeMs
-             << " ms path=" << (fireport.pathUsed ? fireport.pathUsed : "<none>") << " pose/camera versions=" << fireport.version << "/" << fireport.cameraVersion << "\n";
+            text << "摄像机故障：" << camera->cameraSampleFailure << " | " << camera->opticCameraFailure << "\n";
+        text << "瞄准：已启用=" << BoolText(aimGlobals::aimEnabled) << " 参考点=" << BoolText(aimReference.valid)
+             << " 输入设备=" << inputDevice.GetConnectedName() << " 实时目标=" << BoolText(liveTarget.has_value())
+             << " 当前目标=" << BoolText(activeTarget.has_value()) << "\n";
+        text << "枪口位置：有效=" << BoolText(fireport.valid) << " 瞄准数据新鲜=" << BoolText(IsFireportPoseFresh(fireport, kFireportAimMaxAge))
+             << " 视觉数据新鲜=" << BoolText(IsFireportPoseFresh(fireport, kFireportVisualMaxAge)) << " 数据年龄=" << fireportAgeMs
+             << " 毫秒 路径=" << (fireport.pathUsed ? fireport.pathUsed : "<none>") << " 姿态/摄像机版本=" << fireport.version << "/" << fireport.cameraVersion << "\n";
 
-        text << "\nFEATURES\n";
-        text << "Loot: " << loot.size() << " cached, " << lootPending << " pending, " << lootFailed << " failed, " << lootInvalidPosition << " invalid positions\n";
-        text << "Grenades: " << explosiveManager.getGrenadeCount() << " | Tripwires: " << explosiveManager.getTripwireCount()
-             << " | Active quests: " << quests.size() << "\n";
+        text << "\n功能状态\n";
+        text << "战利品：" << loot.size() << " 已缓存，" << lootPending << " 待处理，" << lootFailed << " 失败，" << lootInvalidPosition << " 个坐标无效\n";
+        text << "手雷：" << explosiveManager.getGrenadeCount() << " | 绊线：" << explosiveManager.getTripwireCount()
+             << " | 进行中任务：" << quests.size() << "\n";
 
-        text << "\nPERFORMANCE METRICS\n";
+        text << "\n性能指标\n";
         for (const PerfMetricSnapshot& metric : metrics)
         {
-            text << metric.name << " | last=" << metric.lastMs << " ms avg=" << metric.averageMs << " ms peak=" << metric.peakMs
-                 << " ms samples=" << metric.sampleCount;
+            text << metric.name << " | 最近耗时=" << metric.lastMs << " 毫秒 平均=" << metric.averageMs << " 毫秒 峰值=" << metric.peakMs
+                 << " 毫秒 样本数=" << metric.sampleCount;
             if (!metric.detail.empty())
                 text << " | " << metric.detail;
             text << "\n";
@@ -1146,7 +1146,7 @@ SupportReportResult ExportSupportReport(const SupportReportOptions& options)
 
         if (options.includeRecentLogs)
         {
-            text << "\nRECENT LOGS\n";
+            text << "\n近期日志\n";
             for (const Message& message : LOGS.getMessages())
                 text << std::fixed << std::setprecision(2) << message.timestamp << "s [" << MessageLevelText(message.level) << "] "
                      << RedactSensitive(message.text) << "\n";
