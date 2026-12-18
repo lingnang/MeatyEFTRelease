@@ -37,6 +37,10 @@ assert 'if (!freshVelocity)\n            return std::nullopt;' not in AIM
 assert 'if (aimGlobals::predictionEnabled && !prediction.enabled)' not in AIM
 assert 'm_targetVelocitySamples' in AIM
 assert 'elapsed >= 0.03f' in AIM
+BALLISTICS = (APP / "Tarkov/Features/Aim/Ballistics.h").read_text(encoding="utf-8-sig")
+assert 'std::floor(mach / 0.05f)' in BALLISTICS
+assert 'interpolated.z < shotDistance' in BALLISTICS
+assert 'lerpMax - lerpMin > 0.001f' in BALLISTICS
 assert 'activeAimTarget->player.instance == player.instance' in AIMVIEW
 assert 'IM_COL32(70, 145, 255, 245)' in AIMVIEW
 
@@ -132,7 +136,16 @@ int main() {
     assert(std::isfinite(normalShot.dropCompensation) && normalShot.dropCompensation >= 0.0f);
     assert(std::isfinite(normalShot.travelTime) && normalShot.travelTime > 0.0f);
 
-    std::cout << "PASS: legacy aim config migration, enum/bone mapping, clamps, and ballistic boundaries\n";
+    // Exercise short, medium and long-range trajectory boundaries.
+    for (const float distance : {25.0f, 100.0f, 300.0f, 800.0f}) {
+        const auto shot = BallisticsCalculator::Simulate(
+            {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, distance}, valid);
+        assert(shot.valid);
+        assert(std::isfinite(shot.dropCompensation));
+        assert(std::isfinite(shot.travelTime) && shot.travelTime > 0.0f);
+    }
+
+    std::cout << "PASS: nested legacy config migration, bone/enum conversion, clamps, and ballistic boundaries\n";
 }
 '''
 
