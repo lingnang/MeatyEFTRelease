@@ -1179,7 +1179,7 @@ static void RenderMarkerEditorPanel()
     const bool playerFuser = category == MarkerCategory::Player && viewMode == MarkerView::Fuser;
     const bool specializedMarker = playerFuser || category == MarkerCategory::Grenade || category == MarkerCategory::Tripwire ||
         category == MarkerCategory::GroupLine || category == MarkerCategory::FovCircle;
-    ImGui::SeparatorText(playerFuser ? "Player ESP" : (category == MarkerCategory::Crosshair ? "Crosshair" : "Marker"));
+    ImGui::SeparatorText(playerFuser ? "玩家 ESP" : (category == MarkerCategory::Crosshair ? "准星" : "标记"));
     if (!specializedMarker)
     {
         static constexpr MarkerShape StandardShapes[] = {MarkerShape::Circle, MarkerShape::Square, MarkerShape::Triangle, MarkerShape::Diamond, MarkerShape::Cross, MarkerShape::X};
@@ -1248,7 +1248,7 @@ static void RenderMarkerEditorPanel()
             beginRow("Model");
             ImGui::SetNextItemWidth(controlWidth);
             int model = static_cast<int>(silhouetteStyle.silhouetteModel);
-            if (ImGui::Combo("##silhouetteModel", &model, "Classic\0Human\0"))
+            if (ImGui::Combo("##silhouetteModel", &model, "经典\0人形\0"))
             {
                 silhouetteStyle.silhouetteModel = static_cast<SilhouetteModel>(model);
                 changed = true;
@@ -1282,7 +1282,7 @@ static void RenderMarkerEditorPanel()
     const bool hasLabel = category != MarkerCategory::Crosshair && category != MarkerCategory::FovCircle && category != MarkerCategory::GroupLine;
     if (hasLabel)
     {
-        ImGui::SeparatorText("Label");
+        ImGui::SeparatorText("标签");
         if (category == MarkerCategory::Corpse)
         {
             beginRow("Show corpse text");
@@ -2126,7 +2126,7 @@ static void renderMenuSettings()
         const auto drawStatus = [&]()
         {
             ImGui::TextColored(statusColour, "%s", status.c_str());
-            ImGui::TextWrapped("Next: %s", nextAction.c_str());
+            ImGui::TextWrapped("下一步：%s", nextAction.c_str());
         };
 
         if (ImGui::BeginTabBar("##hideoutTabs", ImGuiTabBarFlags_FittingPolicyResizeDown))
@@ -2141,7 +2141,7 @@ static void renderMenuSettings()
                         HIDEOUT_OVERVIEW.RequestScan();
                     ImGui::EndDisabled();
                     ImGui::TextColored(HideoutScanColour(overview.state), "%s", overview.message.c_str());
-                    if (!overview.diagnostics.empty() && ImGui::CollapsingHeader("Scanner diagnostics"))
+                    if (!overview.diagnostics.empty() && ImGui::CollapsingHeader("扫描器诊断"))
                     {
                         if (ImGui::SmallButton("复制诊断信息"))
                         {
@@ -2182,7 +2182,7 @@ static void renderMenuSettings()
                         : 1.0f;
                     const std::string progressText = std::to_string(overview.fulfilledRequirements) + " / " + std::to_string(overview.totalRequirements) + " next-level requirements ready";
                     ImGui::ProgressBar(requirementProgress, ImVec2(-FLT_MIN, 0.0f), progressText.c_str());
-                    ImGui::TextDisabled("Resolved through GameObjectManager and read %d area entries in %.1f ms.", overview.dictionaryCount, overview.scanMilliseconds);
+                    ImGui::TextDisabled("通过 GameObjectManager 解析，并在 %.1f 毫秒内读取了 %d 个区域条目。", overview.dictionaryCount, overview.scanMilliseconds);
 
                     if (ImGui::BeginTabBar("##hideoutOverviewZoneTabs", ImGuiTabBarFlags_FittingPolicyScroll))
                     {
@@ -2245,12 +2245,12 @@ static void renderMenuSettings()
                                 if (filterChanged)
                                     configManager.SaveConfig();
 
-                                ImGui::TextDisabled("Uses %zu item types from %zu selected areas.", selectedHideoutItems.size(), selectedHideoutAreaTypes.size());
+                                ImGui::TextDisabled("使用所选 %zu 个区域中的 %zu 种物品类型。", selectedHideoutItems.size(), selectedHideoutAreaTypes.size());
                                 if (overview.neededItems.empty())
                                     ImGui::TextDisabled("运行“扫描藏身处”以填充此筛选器。");
                             }
 
-                            ImGui::SeparatorText("Areas included in the parts filter");
+                            ImGui::SeparatorText("纳入材料筛选的区域");
                             ImGui::TextDisabled("仅勾选你希望收集材料的升级项目。区域选择会保留到程序关闭。");
                             if (ImGui::Button("全选缺少材料的项目"))
                             {
@@ -2302,20 +2302,20 @@ static void renderMenuSettings()
                                 ImGui::EndTable();
                             }
 
-                            ImGui::SeparatorText("Selected upgrade parts");
-                            ImGui::TextDisabled("Shared stash counts are de-duplicated by item ID. Need uses the largest shortage across the selected area upgrades.");
+                            ImGui::SeparatorText("所选升级材料");
+                            ImGui::TextDisabled("共享仓库数量按物品 ID 去重。“需求数量”取所选区域升级项目中的最大缺口。");
                             if (selectedHideoutAreaTypes.empty())
                             {
-                                ImGui::TextDisabled("Select one or more areas above to populate the parts filter.");
+                                ImGui::TextDisabled("请在上方选择一个或多个区域，以填充材料筛选列表。");
                             }
                             else if (selectedHideoutItems.empty())
                             {
-                                ImGui::TextColored(ImVec4(0.20f, 1.00f, 0.35f, 1.00f), "No missing item or tool requirements were found for the selected upgrades.");
+                                ImGui::TextColored(ImVec4(0.20f, 1.00f, 0.35f, 1.00f), "所选升级项目没有缺少的物品或工具。");
                             }
                             else if (ImGui::BeginTable("##hideoutNeededItems", 7, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV |
                                                                                    ImGuiTableFlags_SizingStretchProp | ImGuiTableFlags_ScrollY, ImVec2(0.0f, 360.0f)))
                             {
-                                ImGui::TableSetupColumn("Item", ImGuiTableColumnFlags_WidthStretch);
+                                ImGui::TableSetupColumn("物品", ImGuiTableColumnFlags_WidthStretch);
                                 ImGui::TableSetupColumn("已有", ImGuiTableColumnFlags_WidthFixed, 55.0f);
                                 ImGui::TableSetupColumn("需要", ImGuiTableColumnFlags_WidthFixed, 68.0f);
                                 ImGui::TableSetupColumn("还需", ImGuiTableColumnFlags_WidthFixed, 55.0f);
@@ -2400,10 +2400,10 @@ static void renderMenuSettings()
                 {
                     if (menuLayout::Section("What the scan collects"))
                     {
-                        ImGui::BulletText("All Hideout zones, current levels and construction / upgrade states");
-                        ImGui::BulletText("The next level for every zone and all readable requirements");
-                        ImGui::BulletText("Owned versus required item counts, with item names and flea estimates");
-                        ImGui::BulletText("A combined shopping list shared across every zone upgrade");
+                        ImGui::BulletText("所有藏身处区域、当前等级以及建造/升级状态");
+                        ImGui::BulletText("每个区域的下一级及所有可读取的需求");
+                        ImGui::BulletText("已拥有与所需物品数量、物品名称及跳蚤市场估价");
+                        ImGui::BulletText("汇总所有区域升级项目的统一采购清单");
                     }
                 }
                 ImGui::EndTabItem();
@@ -2484,7 +2484,7 @@ static void renderMenuSettings()
                                 GymAddressRow("Template action (diagnostic only)", state.templateCircle);
                                 GymAddressRow("Template native component", state.templateNative);
                                 GymValueLabel("Component link");
-                                ImGui::TextWrapped("%s", state.componentLinkStatus.empty() ? "Waiting for template" : state.componentLinkStatus.c_str());
+                                ImGui::TextWrapped("%s", state.componentLinkStatus.empty() ? "等待模板" : state.componentLinkStatus.c_str());
                                 GymValueLabel("Component link log");
                                 ImGui::TextWrapped("%s", state.componentLinkLog.empty() ? "-" : state.componentLinkLog.c_str());
                                 GymValueLabel("QTE data");
@@ -2521,7 +2521,7 @@ static void renderMenuSettings()
                                 GymBoolRow("Validated component reused", state.liveComponentCached);
                                 GymAddressRow("Live ShrinkingCircleQTE", state.shrinkingCircleValid ? state.shrinkingCircle : 0);
                                 GymValueLabel("Live selection");
-                                ImGui::TextUnformatted(state.workoutActive ? "Resolved from spawned list" : state.spawnedCount > 0 ? "Resolving spawned component" : "No spawned QTE");
+                                ImGui::TextUnformatted(state.workoutActive ? "已从生成列表解析" : state.spawnedCount > 0 ? "正在解析已生成组件" : "没有已生成的 QTE");
                                 GymValueLabel("Circle source");
                                 ImGui::TextUnformatted(state.circleResolver.empty() ? "-" : state.circleResolver.c_str());
                                 GymValueLabel("Scale source");
@@ -2530,12 +2530,12 @@ static void renderMenuSettings()
                                 if (state.circleScaleValid)
                                     ImGui::Text("%.6f", state.circleScale.x);
                                 else
-                                    ImGui::TextDisabled("N/A");
+                                    ImGui::TextDisabled("不适用");
                                 GymValueLabel("Dynamic outer scale");
                                 if (state.outerCircleScaleValid)
                                     ImGui::Text("%.6f, %.6f, %.6f", state.outerCircleScale.x, state.outerCircleScale.y, state.outerCircleScale.z);
                                 else
-                                    ImGui::TextUnformatted("unavailable");
+                                    ImGui::TextUnformatted("不可用");
                                 GymValueLabel("Initial outer scale");
                                 ImGui::Text("%.6f, %.6f, %.6f", state.initialDynamicOuterScale.x, state.initialDynamicOuterScale.y, state.initialDynamicOuterScale.z);
                                 GymBoolRow("Initial state cached", state.initialStateCached);
@@ -2552,7 +2552,7 @@ static void renderMenuSettings()
                             }
                         }
 
-                        if (ImGui::CollapsingHeader("Fallback diagnostics"))
+                        if (ImGui::CollapsingHeader("回退诊断"))
                         {
                             if (ImGui::BeginTable("##gymFallback", 2, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_SizingStretchProp))
                             {
@@ -2583,9 +2583,9 @@ static void renderMenuSettings()
                                 GymValueLabel("Last click event");
                                 ImGui::TextWrapped("%s", state.lastAutoClickEvent.empty() ? "-" : state.lastAutoClickEvent.c_str());
                                 GymValueLabel("Last completed circle");
-                                ImGui::TextWrapped("%s", state.lastCircleTiming.empty() ? "Waiting for a completed circle" : state.lastCircleTiming.c_str());
+                                ImGui::TextWrapped("%s", state.lastCircleTiming.empty() ? "等待圆环完成" : state.lastCircleTiming.c_str());
                                 GymValueLabel("Circle timing log");
-                                ImGui::TextWrapped("%s", state.circleTimingLog.empty() ? "Disabled" : state.circleTimingLog.c_str());
+                                ImGui::TextWrapped("%s", state.circleTimingLog.empty() ? "已禁用" : state.circleTimingLog.c_str());
                                 ImGui::EndTable();
                             }
                         }
@@ -2614,7 +2614,7 @@ static void renderMenuSettings()
             espGlobals::fuserFadeEndDistance = std::clamp(espGlobals::fuserFadeEndDistance, espGlobals::fuserFadeStartDistance + 1, 1000);
             espGlobals::fuserFadeMinimumOpacity = std::clamp(espGlobals::fuserFadeMinimumOpacity, 0, 100);
             saveIfChanged(fadeChanged);
-            ImGui::TextDisabled("Players, loot, quests, tripwires and extracts only.");
+            ImGui::TextDisabled("仅包含玩家、战利品、任务、绊线和撤离点。");
         }
     }
     else if (activePage == SettingsPage::Keybinds)
@@ -2822,7 +2822,7 @@ static void DebugMatrixSummary(const char* label, const glm::highp_mat4& m)
 {
     const bool valid = DebugMatrixLooksValid(m);
 
-    ImGui::Text("%s: %s  (hover)", label, valid ? "VALID" : "无效");
+    ImGui::Text("%s: %s  (hover)", label, valid ? "有效" : "无效");
 
     if (ImGui::IsItemHovered())
         ShowMatrixTooltip(m);
