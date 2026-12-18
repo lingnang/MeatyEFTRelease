@@ -459,7 +459,7 @@ std::string GetRadarEquipmentSlotLabel(const std::string& rawSlotName)
 	if (slotName == "ArmBand")
 		return "ARMBAND";
 
-	return slotName.empty() ? "EQUIPMENT" : slotName;
+	return slotName.empty() ? "装备" : slotName;
 }
 
 bool IsRadarPlayerEquipmentSlotVisible(const Player& player, const slots& slot)
@@ -641,7 +641,7 @@ void DrawRadarPlayerLoadoutPanel(const PlayerCollection& players)
 	bool panelHovered = false;
 	if (ImGui::Begin("##radar_player_loadout_panel", nullptr, panelFlags))
 	{
-		ImGui::TextColored(accentColour, ICON_FA_USER "  LOADOUT");
+		ImGui::TextColored(accentColour, ICON_FA_USER "  装备配置");
 
 		const int distance = selectedPlayer->distance > 0
 			? selectedPlayer->distance
@@ -696,13 +696,13 @@ void DrawRadarPlayerLoadoutPanel(const PlayerCollection& players)
 		const std::string heldItem = GetRadarHeldItemLabel(*selectedPlayer);
 		if (!heldItem.empty())
 		{
-			ImGui::TextColored(labelColour, "IN HAND");
+			ImGui::TextColored(labelColour, "手持物品");
 			ImGui::SameLine(0.0f, 7.0f);
 			ImGui::TextColored(ammoColour, "%s", heldItem.c_str());
 		}
 
 		ImGui::Separator();
-		ImGui::TextColored(labelColour, "EQUIPMENT");
+		ImGui::TextColored(labelColour, "装备");
 		const std::string slotCountText =
 			std::to_string(visibleSlots.size()) +
 			(visibleSlots.size() == 1 ? " SLOT" : " SLOTS");
@@ -714,7 +714,7 @@ void DrawRadarPlayerLoadoutPanel(const PlayerCollection& players)
 
 		if (visibleSlots.empty())
 		{
-			ImGui::TextColored(labelColour, "Equipment data not available yet");
+			ImGui::TextColored(labelColour, "装备数据暂不可用");
 		}
 		else
 		{
@@ -1003,7 +1003,7 @@ void DrawRadarCorpseTooltip(const LootEntity& lootList)
 	ImGui::SetNextWindowSizeConstraints(ImVec2(235.0f, 0.0f), ImVec2(310.0f, 360.0f));
 	if (ImGui::BeginTooltip())
 	{
-		ImGui::TextColored(accentColour, ICON_FA_CUBE "  CORPSE LOOT");
+		ImGui::TextColored(accentColour, ICON_FA_CUBE "  尸体战利品");
 
 		const std::string itemCountText =
 			std::to_string(lootableEquipment.size()) +
@@ -1024,12 +1024,12 @@ void DrawRadarCorpseTooltip(const LootEntity& lootList)
 
 			ImGui::TableNextRow();
 			ImGui::TableSetColumnIndex(0);
-			ImGui::TextColored(labelColour, "OWNER");
+			ImGui::TextColored(labelColour, "所有者");
 			ImGui::TableSetColumnIndex(1);
 			ImGui::SetCursorPosX(
 				ImGui::GetCursorPosX() +
-				std::max(0.0f, ImGui::GetContentRegionAvail().x - ImGui::CalcTextSize("EST. VALUE").x));
-			ImGui::TextColored(labelColour, "EST. VALUE");
+				std::max(0.0f, ImGui::GetContentRegionAvail().x - ImGui::CalcTextSize("预估价值").x));
+			ImGui::TextColored(labelColour, "预估价值");
 
 			ImGui::TableNextRow();
 			ImGui::TableSetColumnIndex(0);
@@ -1233,7 +1233,7 @@ void DrawRadarCorpseHoverPanel(
 
 	if (ImGui::Begin("##radar_corpse_hover_panel", nullptr, panelFlags))
 	{
-		ImGui::TextColored(accentColour, ICON_FA_CUBE "  CORPSE LOOT");
+		ImGui::TextColored(accentColour, ICON_FA_CUBE "  尸体战利品");
 
 		const std::string corpseCountText = state.corpses.size() == 1
 			? "1 corpse"
@@ -1336,7 +1336,7 @@ void DrawRadarCorpseHoverPanel(
 
 				if (lootableEquipment.empty())
 				{
-					ImGui::TextColored(labelColour, "No lootable equipment");
+					ImGui::TextColored(labelColour, "没有可拾取的装备");
 				}
 				else if (ImGui::BeginTable(
 					"##corpse_equipment",
@@ -1659,7 +1659,7 @@ void DrawRadarLootClusterPanel(
 	bool panelHovered = false;
 	if (ImGui::Begin("##radar_loot_cluster_panel", nullptr, panelFlags))
 	{
-		ImGui::TextColored(accentColour, ICON_FA_CUBES_STACKED "  NEARBY LOOT");
+		ImGui::TextColored(accentColour, ICON_FA_CUBES_STACKED "  附近战利品");
 		const int distance = static_cast<int>(glm::distance(registeredPlayers.getLocalStateSnapshot()->location, state.worldCenter));
 		const std::string entryCountText =
 			std::to_string(state.entries.size()) + " | 2 m | " +
@@ -1793,7 +1793,7 @@ void DrawRadarLootClusterPanel(
 				ImGui::Indent(16.0f);
 				if (lootableCorpseItems == 0)
 				{
-					ImGui::TextColored(labelColour, "No lootable equipment");
+					ImGui::TextColored(labelColour, "没有可拾取的装备");
 				}
 				else if (ImGui::BeginTable(
 					"##cluster_corpse_equipment",
