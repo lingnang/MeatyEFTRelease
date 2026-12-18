@@ -44,18 +44,19 @@ const std::vector<long long> LevelXpThresholds = {
 namespace {
     constexpr const char* MEATY_TASKS_URL = "https://meaty-tarkov-json.meatyradar.co.uk/pvp-season/tasks";
     constexpr const char* MEATY_ITEMS_URL = "https://meaty-tarkov-json.meatyradar.co.uk/pvp-season/items";
-    constexpr const char* MEATY_TASKS_EN_URL = "https://meaty-tarkov-json.meatyradar.co.uk/pvp-season/tasks_en";
-    constexpr const char* MEATY_ITEMS_EN_URL = "https://meaty-tarkov-json.meatyradar.co.uk/pvp-season/items_en";
-
     constexpr const char* TARKOV_DEV_TASKS_URL = "https://json.tarkov.dev/pvp-season/tasks";
     constexpr const char* TARKOV_DEV_ITEMS_URL = "https://json.tarkov.dev/pvp-season/items";
+    constexpr const char* TARKOV_DEV_TASKS_ZH_URL = "https://json.tarkov.dev/pvp-season/tasks_zh";
+    constexpr const char* TARKOV_DEV_ITEMS_ZH_URL = "https://json.tarkov.dev/pvp-season/items_zh";
     constexpr const char* TARKOV_DEV_TASKS_EN_URL = "https://json.tarkov.dev/pvp-season/tasks_en";
     constexpr const char* TARKOV_DEV_ITEMS_EN_URL = "https://json.tarkov.dev/pvp-season/items_en";
 
-    // Separate cache names prevent old regular-mode JSON from being reused after
-    // switching this client to the PvP-season feeds.
+    // Separate base, Chinese and English caches prevent cross-language or
+    // cross-game-mode data from being reused accidentally.
     constexpr const char* TASKS_CACHE_FILE = "tarkovdev_pvp_tasks_cache.json";
     constexpr const char* ITEMS_CACHE_FILE = "market_pvp_items_cache.json";
+    constexpr const char* TASKS_ZH_CACHE_FILE = "tarkovdev_pvp_tasks_zh_cache.json";
+    constexpr const char* ITEMS_ZH_CACHE_FILE = "market_pvp_items_zh_cache.json";
     constexpr const char* TASKS_EN_CACHE_FILE = "tarkovdev_pvp_tasks_en_cache.json";
     constexpr const char* ITEMS_EN_CACHE_FILE = "market_pvp_items_en_cache.json";
 
@@ -415,7 +416,7 @@ namespace {
         }
     }
 
-    std::string ApplyEnglishTranslations(const std::string& baseResponse, const std::string& translationResponse) {
+    std::string ApplyTranslationDictionary(const std::string& baseResponse, const std::string& translationResponse) {
         if (baseResponse.empty() || translationResponse.empty())
             return baseResponse;
 
@@ -828,13 +829,22 @@ std::string TarkovDev::loadJsonItems(bool forceRefresh) {
     return loadDataset(Dataset::Items, forceRefresh);
 }
 
-std::string TarkovDev::loadTranslationDataset(Dataset dataset, bool forceRefresh, bool pauseRefresh) {
+std::string TarkovDev::loadTranslationDataset(Dataset dataset, const char* language, bool forceRefresh, bool pauseRefresh) {
     const bool isTasks = dataset == Dataset::Tasks;
-    const char* label = isTasks ? "TASKS_EN" : "ITEMS_EN";
-    const char* url = globals::useMeatyJsonMirror
-        ? (isTasks ? MEATY_TASKS_EN_URL : MEATY_ITEMS_EN_URL)
+    const bool isChinese = language && std::string(language) == "zh";
+    const char* languageName = isChinese ? "中文" : "英文";
+    const char* label = isTasks
+        ? (isChinese ? "TASKS_ZH" : "TASKS_EN")
+        : (isChinese ? "ITEMS_ZH" : "ITEMS_EN");
+    const char* url = isChinese
+        ? (isTasks ? TARKOV_DEV_TASKS_ZH_URL : TARKOV_DEV_ITEMS_ZH_URL)
         : (isTasks ? TARKOV_DEV_TASKS_EN_URL : TARKOV_DEV_ITEMS_EN_URL);
-    const std::filesystem::path cacheFile = isTasks ? TASKS_EN_CACHE_FILE : ITEMS_EN_CACHE_FILE;
+    const std::filesystem::path cacheFile = isTasks
+        ? (isChinese ? TASKS_ZH_CACHE_FILE : TASKS_EN_CACHE_FILE)
+        : (isChinese ? ITEMS_ZH_CACHE_FILE : ITEMS_EN_CACHE_FILE);
+    const std::string errorFile = isTasks
+        ? (isChinese ? "tarkov_tasks_zh_api_error.txt" : "tarkov_tasks_en_api_error.txt")
+        : (isChinese ? "tarkov_items_zh_api_error.txt" : "tarkov_items_en_api_error.txt");
 
     const auto tryCache = [&](bool requireFresh) -> std::string {
         if (requireFresh && !IsCacheFresh(cacheFile, TRANSLATION_CACHE_MAX_AGE))
@@ -844,7 +854,7 @@ std::string TarkovDev::loadTranslationDataset(Dataset dataset, bool forceRefresh
         if (!IsTranslationDatasetValid(cached))
             return {};
 
-        LOGS.logInfo(std::string("[") + label + "][缓存] 已加载英文翻译缓存");
+        LOGS.logInfo(std::string("[") + label + "][缓存] 已加载" + languageName + "翻译缓存");
         return cached;
     };
 
@@ -857,11 +867,11 @@ std::string TarkovDev::loadTranslationDataset(Dataset dataset, bool forceRefresh
     if (pauseRefresh) {
         const std::string cached = tryCache(false);
         if (!cached.empty()) {
-            LOGS.logInfo(std::string("[") + label + "][缓存] 已暂停刷新；不论缓存时间均使用现有翻译缓存");
+            LOGS.logInfo(std::string("[") + label + "][缓存] 已暂停刷新；不论缓存时间均使用现有" + languageName + "翻译缓存");
             return cached;
         }
 
-        LOGS.logWarn(std::string("[") + label + "][缓存] 已暂停刷新，且没有可用的翻译缓存");
+        LOGS.logWarn(std::string("[") + label + "][缓存] 已暂停刷新，且没有可用的" + languageName + "翻译缓存");
         return {};
     }
 
@@ -880,17 +890,15 @@ std::string TarkovDev::loadTranslationDataset(Dataset dataset, bool forceRefresh
     if (curlResult == CURLE_OK && httpStatus >= 200 && httpStatus < 300) {
         if (IsTranslationDatasetValid(response)) {
             if (WriteTextFileAtomically(cacheFile, response))
-                LOGS.logInfo(std::string("[") + label + "][缓存] 已刷新英文翻译缓存");
+                LOGS.logInfo(std::string("[") + label + "][缓存] 已刷新" + languageName + "翻译缓存");
             else
-                LOGS.logError(std::string("[") + label + "][缓存] 写入英文翻译缓存失败");
+                LOGS.logError(std::string("[") + label + "][缓存] 写入" + languageName + "翻译缓存失败");
 
             return response;
         }
 
-        LOGS.logError(std::string("[") + label + "][JSON] 翻译响应中不包含 data 对象");
-        SaveErrorBody(
-            isTasks ? "tarkov_tasks_en_api_error.txt" : "tarkov_items_en_api_error.txt",
-            response);
+        LOGS.logError(std::string("[") + label + "][JSON] " + languageName + "翻译响应中不包含 data 对象");
+        SaveErrorBody(errorFile, response);
     }
     else {
         if (curlResult != CURLE_OK)
@@ -898,18 +906,16 @@ std::string TarkovDev::loadTranslationDataset(Dataset dataset, bool forceRefresh
         else
             LOGS.logError(std::string("[") + label + "][HTTP] 请求返回 HTTP 状态码 " + std::to_string(httpStatus));
 
-        SaveErrorBody(
-            isTasks ? "tarkov_tasks_en_api_error.txt" : "tarkov_items_en_api_error.txt",
-            response);
+        SaveErrorBody(errorFile, response);
     }
 
     const std::string staleCache = tryCache(false);
     if (!staleCache.empty()) {
-        LOGS.logWarn(std::string("[") + label + "][缓存] 刷新失败，正在使用过期的英文翻译缓存");
+        LOGS.logWarn(std::string("[") + label + "][缓存] 刷新失败，正在使用过期的" + languageName + "翻译缓存");
         return staleCache;
     }
 
-    LOGS.logWarn(std::string("[") + label + "][JSON] 没有可用的英文翻译响应或缓存");
+    LOGS.logWarn(std::string("[") + label + "][JSON] 没有可用的" + languageName + "翻译响应或缓存");
     return {};
 }
 
@@ -930,14 +936,18 @@ std::string TarkovDev::loadDataset(Dataset dataset, bool forceRefresh, bool paus
     if (loaded && !forceRefresh)
         return rawStorage;
 
-    // English text is a separate 7-day cache. The base cache stays exactly as
-    // downloaded so translations can refresh independently of the base dataset.
-    const std::string translationRaw = loadTranslationDataset(dataset, forceRefresh, pauseRefresh);
+    // Chinese translations are applied first; English is a fallback for keys
+    // that the Chinese dictionary does not yet contain. The base cache remains
+    // unchanged so each language dictionary can refresh independently.
+    const std::string chineseTranslationRaw = loadTranslationDataset(dataset, "zh", forceRefresh, pauseRefresh);
+    const std::string englishTranslationRaw = loadTranslationDataset(dataset, "en", forceRefresh, pauseRefresh);
 
     const auto parseDataset = [&](const std::string& baseRaw, const char* source, json& parsedArray, std::string& processedRaw) -> bool {
-        processedRaw = translationRaw.empty()
-            ? baseRaw
-            : ApplyEnglishTranslations(baseRaw, translationRaw);
+        processedRaw = baseRaw;
+        if (!chineseTranslationRaw.empty())
+            processedRaw = ApplyTranslationDictionary(processedRaw, chineseTranslationRaw);
+        if (!englishTranslationRaw.empty())
+            processedRaw = ApplyTranslationDictionary(processedRaw, englishTranslationRaw);
 
         TaskZonePatchStats zonePatchStats{};
         std::string patchedRaw = processedRaw;
