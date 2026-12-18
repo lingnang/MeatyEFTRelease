@@ -162,27 +162,30 @@ private:
         if (!std::isfinite(mach) || mach <= 0.0f)
             return 0.0f;
 
-        const G1Entry* upper = std::lower_bound(
-            std::begin(kG1Coefficients),
-            std::end(kG1Coefficients),
-            mach,
-            [](const G1Entry& entry, float targetMach)
-            {
-                return entry.mach < targetMach;
-            });
+        // Preserve the source project's lookup semantics exactly. It computes
+        // the table index using fixed 0.05-Mach buckets, then interpolates
+        // between adjacent entries. Some high-Mach table rows are irregular;
+        // replacing this with lower_bound changes legacy trajectory results.
+        const int index = static_cast<int>(std::floor(mach / 0.05f));
+        constexpr int coefficientCount = static_cast<int>(
+            sizeof(kG1Coefficients) / sizeof(kG1Coefficients[0]));
 
-        if (upper == std::begin(kG1Coefficients))
-            return upper->coefficient;
+        if (index <= 0)
+            return 0.0f;
 
-        if (upper == std::end(kG1Coefficients))
-            return std::prev(upper)->coefficient;
+        if (index > coefficientCount - 1)
+            return kG1Coefficients[coefficientCount - 1].coefficient;
 
-        const G1Entry& lower = *std::prev(upper);
-        const float range = upper->mach - lower.mach;
-        const float lerp = range > 0.0f
-            ? (mach - lower.mach) / range
-            : 0.0f;
+        const G1Entry& lower = kG1Coefficients[index - 1];
+        const G1Entry& upper = kG1Coefficients[index];
+        const float lowerVelocity = lower.mach * kSpeedOfSound;
+        const float upperVelocity = upper.mach * kSpeedOfSound;
+        const float velocityRange = upperVelocity - lowerVelocity;
 
-        return lower.coefficient + (upper->coefficient - lower.coefficient) * lerp;
+        if (velocityRange <= 0.0f)
+            return lower.coefficient;
+
+        return (upper.coefficient - lower.coefficient) / velocityRange *
+            (velocity - lowerVelocity) + lower.coefficient;
     }
 };
