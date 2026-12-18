@@ -41,7 +41,7 @@ static std::filesystem::path GetApplicationDirectory()
     const DWORD length = GetModuleFileNameW(nullptr, path.data(), static_cast<DWORD>(path.size()));
 
     if (length == 0 || length >= path.size())
-        throw std::runtime_error("Failed to obtain application directory");
+        throw std::runtime_error("无法获取应用程序目录");
 
     path.resize(length);
 
@@ -52,14 +52,14 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR pCmdLine, 
 {
     ::ShowWindow(::GetConsoleWindow(), SW_HIDE);
 
-    LOGS.logInfo("[MAIN] Loading application");
-    LOGS.logNotice(NoticeColour::GREEN, "Application loaded, waiting for connection...");
+    LOGS.logInfo("[MAIN] 正在加载应用程序");
+    LOGS.logNotice(NoticeColour::GREEN, "应用程序已加载，等待连接…");
 
     SplashWindow splash;
 
     if (!splash.Create(hInstance, IDR_MEATY_LOGO, 520, 600))
     {
-        std::wstring message = L"Failed to create the loading window.";
+        std::wstring message = L"无法创建加载窗口。";
 
         if (!splash.GetLastErrorMessage().empty())
         {
@@ -94,11 +94,11 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR pCmdLine, 
             {
                 const std::filesystem::path applicationDirectory = GetApplicationDirectory();
 
-                splash.SetStatus(L"Checking application files...");
+                splash.SetStatus(L"正在检查应用程序文件…");
 
                 if (enableFileUpdater)
                 {
-                    splash.SetStatus(L"Checking application files...");
+                    splash.SetStatus(L"正在检查应用程序文件…");
 
                     FileUpdater updater;
 
@@ -123,7 +123,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR pCmdLine, 
                         const RuntimeDependencies::ValidationResult dependencyValidation = RuntimeDependencies::Validate(applicationDirectory);
                         if (!dependencyValidation.success)
                             throw std::runtime_error(dependencyValidation.message + "\n\nAutomatic repair also failed: " + updateResult.error);
-                        throw std::runtime_error("File update check failed: " + updateResult.error);
+                        throw std::runtime_error("检查文件更新失败：" + updateResult.error);
                     }
 
                     globals::latestAppVersion = updateResult.appVersion;
@@ -170,12 +170,12 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR pCmdLine, 
                 }
                 else
                 {
-                    LOGS.logInfo("[MAIN][UPDATER] File updater disabled");
+                    LOGS.logInfo("[MAIN][UPDATER] 文件更新器已禁用");
 
                     splash.SetStatus(L"Skipping application file check...");
                 }
 
-                splash.SetStatus(L"Validating native dependencies...");
+                splash.SetStatus(L"正在验证原生依赖项…");
                 const RuntimeDependencies::ValidationResult dependencyValidation = RuntimeDependencies::Validate(applicationDirectory);
                 if (!dependencyValidation.success)
                     throw std::runtime_error(dependencyValidation.message);
@@ -186,42 +186,42 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR pCmdLine, 
 
                 LOGS.logInfo(std::string("[MAIN][DEPENDENCIES] ") + dependencyValidation.message);
 
-                splash.SetStatus(L"Loading configuration...");
+                splash.SetStatus(L"正在加载配置…");
 
                 if (!configManager.LoadConfig())
                 {
-                    LOGS.logWarn("[MAIN][CONFIG] Failed to load config.json");
+                    LOGS.logWarn("[MAIN][CONFIG] 加载 config.json 失败");
 
                     if (!configManager.RecoverConfigAfterLoadFailure())
                     {
-                        LOGS.logWarn("[MAIN][CONFIG] Failed to save config.json");
+                        LOGS.logWarn("[MAIN][CONFIG] 保存 config.json 失败");
                     }
                 }
 
                 if (!configManager.LoadLootFilterConfig())
                 {
-                    LOGS.logWarn("[MAIN][CONFIG] Failed to load lootFilters.json");
+                    LOGS.logWarn("[MAIN][CONFIG] 加载 lootFilters.json 失败");
                 }
 
-                splash.SetStatus(L"Loading EFT offsets...");
+                splash.SetStatus(L"正在加载 EFT 偏移量…");
                 if (!EftOffsetService::Instance().Load())
-                    throw std::runtime_error("Unable to load configs/offsets.json: " + EftOffsetService::Instance().LastError());
+                    throw std::runtime_error("无法加载 configs/offsets.json：" + EftOffsetService::Instance().LastError());
                 if (!UnityOffsetService::Instance().Load())
-                    throw std::runtime_error("Unable to load validated Unity offsets: " + UnityOffsetService::Instance().LastError());
+                    throw std::runtime_error("无法加载已验证的 Unity 偏移量：" + UnityOffsetService::Instance().LastError());
 
                 splash.SetStatus(L"Configuring services...");
 
                 g_DogTagAPI.setApiKey(globals::dogTagAPIKey);
 
-                splash.SetStatus(L"Loading Tarkov.dev data...");
+                splash.SetStatus(L"正在加载 Tarkov.dev 数据…");
 
                 constexpr bool forceTarkovDevJsonRefresh = false;
                 constexpr bool pauseTarkovDevRefresh = false;
 
                 if (!tarkovDev.Initialize(forceTarkovDevJsonRefresh, pauseTarkovDevRefresh))
-                    LOGS.logWarn("[MAIN][TARKOV.DEV] Failed to load one or more startup datasets");
+                    LOGS.logWarn("[MAIN][TARKOV.DEV] 一个或多个启动数据集加载失败");
 
-                splash.SetStatus(L"Starting application threads...");
+                splash.SetStatus(L"正在启动应用程序线程…");
 
                 mainGameThread = std::jthread(
                     [](std::stop_token stopToken)
@@ -229,7 +229,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR pCmdLine, 
                         mainGame.mainThread(stopToken);
                     });
 
-                splash.SetStatus(L"Ready");
+                splash.SetStatus(L"就绪");
 
                 startupSuccessful.store(true, std::memory_order_release);
             }
@@ -247,12 +247,12 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR pCmdLine, 
             }
             catch (...)
             {
-                LOGS.logError("[MAIN][STARTUP] Unknown startup exception");
+                LOGS.logError("[MAIN][STARTUP] 未知启动异常");
 
                 {
                     std::lock_guard<std::mutex> lock(startupErrorMutex);
 
-                    startupError = L"An unknown startup error occurred.";
+                    startupError = L"发生未知的启动错误。";
                 }
 
                 startupException = std::current_exception();
@@ -274,7 +274,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR pCmdLine, 
 
     if (!startupSuccessful.load(std::memory_order_acquire))
     {
-        splash.SetStatus(L"Application initialisation failed"
+        splash.SetStatus(L"应用程序初始化失败"
         );
 
         const DWORD failureStart = GetTickCount();
@@ -297,12 +297,12 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR pCmdLine, 
         }
 
         if (error.empty())
-            error = L"Application initialisation failed.";
+            error = L"应用程序初始化失败。";
 
         MessageBoxW(
             nullptr,
             error.c_str(),
-            L"MeatyEFT startup error",
+            L"MeatyEFT 启动错误",
             MB_OK | MB_ICONERROR
         );
 
@@ -335,7 +335,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR pCmdLine, 
         }
         catch (...)
         {
-            LOGS.logError("[MAIN][RENDER] Unknown rendering exception");
+            LOGS.logError("[MAIN][RENDER] 未知渲染异常");
 
             Sleep(1000);
         }
