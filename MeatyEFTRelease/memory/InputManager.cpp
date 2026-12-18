@@ -387,7 +387,7 @@ bool c_keys::InitKeyboard()
                         continue;
                     }
 
-                    Log(false, "[KEYS][WIN11] Found win32k.sys");
+                    Log(false, "[按键][WIN11] 已找到 win32k.sys");
                 }
 
                 if (!win32k_module_info)
@@ -404,7 +404,7 @@ bool c_keys::InitKeyboard()
 
                 Log(
                     false,
-                    "[KEYS][WIN11] win32k module=%s base=0x%llX size=0x%llX (%zu bytes)",
+                    "[按键][WIN11] win32k 模块=%s 基址=0x%llX 大小=0x%llX（%zu 字节）",
                     usingWin32ksgd ? "win32ksgd.sys" : "win32k.sys",
                     static_cast<unsigned long long>(win32k_base),
                     static_cast<unsigned long long>(win32k_size),
@@ -430,7 +430,7 @@ bool c_keys::InitKeyboard()
                         kWin32ksgdSessionSignature,
                         "xxx????xxxx",
                         std::size(kWin32ksgdSessionSignature),
-                        "win32ksgd signature scan"
+                        "win32ksgd 特征码扫描"
                     );
                 }
                 else
@@ -443,7 +443,7 @@ bool c_keys::InitKeyboard()
                         kWin32kSessionSignature,
                         "xxx????xx",
                         std::size(kWin32kSessionSignature),
-                        "win32k signature scan"
+                        "win32k 特征码扫描"
                     );
                 }
 
@@ -465,7 +465,7 @@ bool c_keys::InitKeyboard()
                     g_session_ptr,
                     gSessionBytes,
                     sizeof(gSessionBytes),
-                    "g_session signature bytes"))
+                    "g_session 特征码字节"))
                 {
                     Log(true, "[按键][WIN11] 无法读取 g_session 指令字节");
                     continue;
@@ -477,7 +477,7 @@ bool c_keys::InitKeyboard()
                     g_session_ptr + 3,
                     &relative,
                     sizeof(relative),
-                    "g_session RIP displacement"))
+                    "g_session RIP 相对位移"))
                 {
                     Log(true, "[按键][WIN11] 无法读取 g_session RIP 相对位移");
                     continue;
@@ -519,7 +519,7 @@ bool c_keys::InitKeyboard()
                     g_session_global_slots,
                     &sessionSlotsTable,
                     sizeof(sessionSlotsTable),
-                    "g_session_global_slots dereference"))
+                    "g_session_global_slots 解引用"))
                 {
                     Log(true, "[按键][WIN11] 读取 sessionSlotsTable 失败");
                     continue;
@@ -551,7 +551,7 @@ bool c_keys::InitKeyboard()
                         slotAddress,
                         &slotPointer,
                         sizeof(slotPointer),
-                        "session slot pointer"))
+                        "会话槽位指针"))
                     {
                         Log(true, "[按键][WIN11] 读取槽位 %d 指针失败", slot);
                         continue;
@@ -577,7 +577,7 @@ bool c_keys::InitKeyboard()
                         slotPointer,
                         &candidateSessionState,
                         sizeof(candidateSessionState),
-                        "user_session_state dereference"))
+                        "user_session_state 解引用"))
                     {
                         Log(true, "[按键][WIN11] 读取槽位 %d 的会话状态失败", slot);
                         continue;
@@ -640,7 +640,7 @@ bool c_keys::InitKeyboard()
 
                 Log(
                     false,
-                    "[KEYS][WIN11] win32kbase base=0x%llX size=0x%llX (%zu bytes)",
+                    "[按键][WIN11] win32kbase 基址=0x%llX 大小=0x%llX（%zu 字节）",
                     static_cast<unsigned long long>(win32kbase_base),
                     static_cast<unsigned long long>(win32kbase_size),
                     win32kbase_size
@@ -661,7 +661,7 @@ bool c_keys::InitKeyboard()
                     kGafAsyncKeyStateSignature,
                     "xxx????x????xxx",
                     std::size(kGafAsyncKeyStateSignature),
-                    "gafAsyncKeyState signature scan"
+                    "gafAsyncKeyState 特征码扫描"
                 );
 
                 Log(
@@ -682,7 +682,7 @@ bool c_keys::InitKeyboard()
                     ptr,
                     gafBytes,
                     sizeof(gafBytes),
-                    "gafAsyncKeyState signature bytes"))
+                    "gafAsyncKeyState 特征码字节"))
                 {
                     Log(true, "[按键][WIN11] 无法读取 gafAsyncKeyState 指令字节");
                     continue;
@@ -694,7 +694,7 @@ bool c_keys::InitKeyboard()
                     ptr + 3,
                     &session_offset,
                     sizeof(session_offset),
-                    "gafAsyncKeyState session offset"))
+                    "gafAsyncKeyState 会话偏移量"))
                 {
                     Log(true, "[按键][WIN11] 无法读取 gafAsyncKeyState 会话偏移量");
                     continue;
@@ -720,7 +720,7 @@ bool c_keys::InitKeyboard()
 
                 if (IsKernelPointer(gafAsyncKeyStateExport))
                 {
-                    outcome.MarkSuccess("Windows 11 session-state lookup");
+                    outcome.MarkSuccess("Windows 11 会话状态查找");
                     return true;
                 }
 
@@ -771,7 +771,7 @@ bool c_keys::InitKeyboard()
 
         Log(
             false,
-            "[KEYS][LEGACY] winlogon PID=%u kernelPid=0x%X",
+            "[按键][旧版] winlogon PID=%u 内核 PID=0x%X",
             static_cast<unsigned int>(this->win_logon_pid),
             winlogonKernelPid
         );
@@ -787,7 +787,7 @@ bool c_keys::InitKeyboard()
 
         Log(
             false,
-            "[KEYS][LEGACY] VMMDLL_Map_GetEATU result=%s map=0x%llX",
+            "[按键][旧版] VMMDLL_Map_GetEATU 结果=%s 映射=0x%llX",
             eatResult ? "true" : "false",
             static_cast<unsigned long long>(
                 reinterpret_cast<uintptr_t>(eat_map)
@@ -802,7 +802,7 @@ bool c_keys::InitKeyboard()
 
         Log(
             false,
-            "[KEYS][LEGACY] EAT version=%u expected=%u entries=%u",
+            "[按键][旧版] EAT 版本=%u 预期=%u 条目数=%u",
             eat_map->dwVersion,
             VMMDLL_MAP_EAT_VERSION,
             eat_map->cMap
@@ -852,7 +852,7 @@ bool c_keys::InitKeyboard()
 
         if (IsKernelPointer(gafAsyncKeyStateExport))
         {
-            outcome.MarkSuccess("legacy EAT lookup");
+            outcome.MarkSuccess("旧版 EAT 查找");
             return true;
         }
 
@@ -873,7 +873,7 @@ bool c_keys::InitKeyboard()
 
         Log(
             false,
-            "[KEYS][LEGACY] GetModuleFromNameW result=%s module=0x%llX",
+            "[按键][旧版] GetModuleFromNameW 结果=%s 模块=0x%llX",
             moduleResult ? "true" : "false",
             static_cast<unsigned long long>(
                 reinterpret_cast<uintptr_t>(module_info)
@@ -888,7 +888,7 @@ bool c_keys::InitKeyboard()
 
         Log(
             false,
-            "[KEYS][LEGACY] win32kbase base=0x%llX",
+            "[按键][旧版] win32kbase 基址=0x%llX",
             static_cast<unsigned long long>(module_info->vaBase)
         );
 
@@ -903,7 +903,7 @@ bool c_keys::InitKeyboard()
 
         Log(
             false,
-            "[KEYS][LEGACY] PDB load result=%s pdb='%s'",
+            "[按键][旧版] PDB 加载结果=%s PDB='%s'",
             pdbLoadResult ? "true" : "false",
             pdbName
         );
@@ -925,7 +925,7 @@ bool c_keys::InitKeyboard()
 
         Log(
             false,
-            "[KEYS][LEGACY] PDB symbol lookup result=%s address=0x%llX",
+            "[按键][旧版] PDB 符号查找结果=%s 地址=0x%llX",
             symbolResult ? "true" : "false",
             static_cast<unsigned long long>(gafAsyncKeyState)
         );
@@ -940,13 +940,13 @@ bool c_keys::InitKeyboard()
 
         if (IsKernelPointer(gafAsyncKeyStateExport))
         {
-            outcome.MarkSuccess("legacy PDB lookup");
+            outcome.MarkSuccess("旧版 PDB 查找");
             return true;
         }
 
         Log(
             true,
-            "[KEYS][LEGACY] ===== InitKeyboard failed: final address=0x%llX =====",
+            "[按键][旧版] ===== InitKeyboard 失败：最终地址=0x%llX =====",
             static_cast<unsigned long long>(gafAsyncKeyStateExport)
         );
 
