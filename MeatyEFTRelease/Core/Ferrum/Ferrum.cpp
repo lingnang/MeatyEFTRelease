@@ -154,7 +154,7 @@ bool FerrumController::Connect(const char* comPort)
     const std::string normalizedPort = NormalizeComPort(comPort ? comPort : "");
     if (normalizedPort.empty())
     {
-        SetErrorLocked("Select a valid COM port first");
+        SetErrorLocked("请先选择有效的 COM 端口");
         return false;
     }
 
@@ -178,7 +178,7 @@ bool FerrumController::Connect(const char* comPort)
     }
 
     ClosePortLocked();
-    SetErrorLocked("Ferrum did not respond at 115200, 3000000, or 4000000 baud");
+    SetErrorLocked("Ferrum 在 115200、3000000 或 4000000 波特率下均无响应");
     return false;
 }
 
@@ -268,7 +268,7 @@ bool FerrumController::RefreshDiagnostics()
     std::scoped_lock lock(mutex_);
     if (serialHandle_ == INVALID_HANDLE_VALUE)
     {
-        SetErrorLocked("Ferrum is not connected");
+        SetErrorLocked("Ferrum 尚未连接");
         return false;
     }
     return ProbeVersionLocked(500);
@@ -285,7 +285,7 @@ bool FerrumController::Move(int dx, int dy, std::uint32_t timeoutMs)
     if (dx < -32768 || dx > 32767 || dy < -32768 || dy > 32767)
     {
         std::scoped_lock lock(mutex_);
-        SetErrorLocked("Ferrum move coordinates are outside int16 range");
+        SetErrorLocked("Ferrum 移动坐标超出 int16 范围");
         return false;
     }
 
@@ -325,7 +325,7 @@ bool FerrumController::Wheel(int delta, std::uint32_t timeoutMs)
     if (delta < -32768 || delta > 32767)
     {
         std::scoped_lock lock(mutex_);
-        SetErrorLocked("Ferrum wheel delta is outside valid range");
+        SetErrorLocked("Ferrum 滚轮增量超出有效范围");
         return false;
     }
 
@@ -367,7 +367,7 @@ bool FerrumController::OpenPortLocked(const char* comPort, std::uint32_t baudRat
     const std::string normalizedPort = NormalizeComPort(comPort ? comPort : "");
     if (normalizedPort.empty())
     {
-        SetErrorLocked("Invalid COM port name");
+        SetErrorLocked("COM 端口名称无效");
         return false;
     }
 
@@ -375,7 +375,7 @@ bool FerrumController::OpenPortLocked(const char* comPort, std::uint32_t baudRat
     serialHandle_ = CreateFileA(portPath.c_str(), GENERIC_READ | GENERIC_WRITE, 0, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
     if (serialHandle_ == INVALID_HANDLE_VALUE)
     {
-        SetErrorLocked("Unable to open " + normalizedPort + ": " + GetWin32ErrorMessage(GetLastError()));
+        SetErrorLocked("无法打开 " + normalizedPort + ": " + GetWin32ErrorMessage(GetLastError()));
         return false;
     }
 
@@ -383,7 +383,7 @@ bool FerrumController::OpenPortLocked(const char* comPort, std::uint32_t baudRat
     {
         const DWORD error = GetLastError();
         ClosePortLocked();
-        SetErrorLocked("SetupComm failed: " + GetWin32ErrorMessage(error));
+        SetErrorLocked("SetupComm 调用失败：" + GetWin32ErrorMessage(error));
         return false;
     }
 
@@ -393,7 +393,7 @@ bool FerrumController::OpenPortLocked(const char* comPort, std::uint32_t baudRat
     {
         const DWORD error = GetLastError();
         ClosePortLocked();
-        SetErrorLocked("GetCommState failed: " + GetWin32ErrorMessage(error));
+        SetErrorLocked("GetCommState 调用失败：" + GetWin32ErrorMessage(error));
         return false;
     }
 
@@ -415,7 +415,7 @@ bool FerrumController::OpenPortLocked(const char* comPort, std::uint32_t baudRat
     {
         const DWORD error = GetLastError();
         ClosePortLocked();
-        SetErrorLocked("SetCommState failed: " + GetWin32ErrorMessage(error));
+        SetErrorLocked("SetCommState 调用失败：" + GetWin32ErrorMessage(error));
         return false;
     }
 
@@ -426,7 +426,7 @@ bool FerrumController::OpenPortLocked(const char* comPort, std::uint32_t baudRat
     {
         const DWORD error = GetLastError();
         ClosePortLocked();
-        SetErrorLocked("SetCommTimeouts failed: " + GetWin32ErrorMessage(error));
+        SetErrorLocked("SetCommTimeouts 调用失败：" + GetWin32ErrorMessage(error));
         return false;
     }
 
@@ -456,7 +456,7 @@ bool FerrumController::ProbeVersionLocked(std::uint32_t timeoutMs)
 
     if (!ContainsInsensitive(response, kVersionReply))
     {
-        SetErrorLocked("Unexpected Ferrum version response: " + response);
+        SetErrorLocked("Ferrum 版本响应异常：" + response);
         return false;
     }
 
@@ -469,7 +469,7 @@ bool FerrumController::ExecuteAsciiLocked(const std::string& command, std::strin
 {
     if (serialHandle_ == INVALID_HANDLE_VALUE)
     {
-        SetErrorLocked("Ferrum is not connected");
+        SetErrorLocked("Ferrum 尚未连接");
         return false;
     }
 
@@ -477,12 +477,12 @@ bool FerrumController::ExecuteAsciiLocked(const std::string& command, std::strin
     TrimInPlace(framedCommand);
     if (framedCommand.empty())
     {
-        SetErrorLocked("Ferrum command is empty");
+        SetErrorLocked("Ferrum 命令为空");
         return false;
     }
     if (framedCommand.rfind("km.", 0) != 0)
     {
-        SetErrorLocked("Ferrum commands must start with km.: " + framedCommand);
+        SetErrorLocked("Ferrum 命令必须以 km. 开头：" + framedCommand);
         return false;
     }
 
@@ -518,13 +518,13 @@ bool FerrumController::ReadLineLocked(std::string& reply, std::uint32_t timeoutM
         {
             const DWORD error = GetLastError();
             ClosePortLocked();
-            SetErrorLocked("ClearCommError failed: " + GetWin32ErrorMessage(error));
+            SetErrorLocked("ClearCommError 调用失败：" + GetWin32ErrorMessage(error));
             return false;
         }
         if (commErrors != 0)
         {
             ClosePortLocked();
-            SetErrorLocked("Ferrum serial communication error: " + std::to_string(commErrors));
+            SetErrorLocked("Ferrum 串口通信错误：" + std::to_string(commErrors));
             return false;
         }
         if (commStatus.cbInQue == 0)
@@ -540,7 +540,7 @@ bool FerrumController::ReadLineLocked(std::string& reply, std::uint32_t timeoutM
         {
             const DWORD error = GetLastError();
             ClosePortLocked();
-            SetErrorLocked("Serial read failed: " + GetWin32ErrorMessage(error));
+            SetErrorLocked("串口读取失败：" + GetWin32ErrorMessage(error));
             return false;
         }
 
@@ -557,7 +557,7 @@ bool FerrumController::ReadLineLocked(std::string& reply, std::uint32_t timeoutM
 
     TrimInPlace(rawReply);
     lastReply_ = rawReply;
-    SetErrorLocked("Timed out waiting for Ferrum response to: " + std::string(kVersionCommand));
+    SetErrorLocked("等待 Ferrum 响应超时，命令：" + std::string(kVersionCommand));
     return false;
 }
 
@@ -565,12 +565,12 @@ bool FerrumController::WriteAllLocked(const void* data, std::size_t size)
 {
     if (!data || size == 0)
     {
-        SetErrorLocked("Attempted to write an empty Ferrum command");
+        SetErrorLocked("尝试写入空的 Ferrum 命令");
         return false;
     }
     if (serialHandle_ == INVALID_HANDLE_VALUE)
     {
-        SetErrorLocked("Ferrum is not connected");
+        SetErrorLocked("Ferrum 尚未连接");
         return false;
     }
 
@@ -583,12 +583,12 @@ bool FerrumController::WriteAllLocked(const void* data, std::size_t size)
         {
             const DWORD error = GetLastError();
             ClosePortLocked();
-            SetErrorLocked("Serial write failed: " + GetWin32ErrorMessage(error));
+            SetErrorLocked("串口写入失败：" + GetWin32ErrorMessage(error));
             return false;
         }
         if (bytesWritten == 0)
         {
-            SetErrorLocked("Serial write returned zero bytes");
+            SetErrorLocked("串口写入返回 0 字节");
             return false;
         }
         totalWritten += bytesWritten;
@@ -601,12 +601,12 @@ bool FerrumController::SendButtonLocked(FerrumMouseButton button, int state, std
     const char* buttonName = GetButtonCommandName(button);
     if (!buttonName)
     {
-        SetErrorLocked("Invalid Ferrum mouse button");
+        SetErrorLocked("Ferrum 鼠标按键无效");
         return false;
     }
     if (state != 0 && state != 1)
     {
-        SetErrorLocked("Invalid Ferrum button state");
+        SetErrorLocked("Ferrum 按键状态无效");
         return false;
     }
 
