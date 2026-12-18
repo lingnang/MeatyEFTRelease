@@ -79,14 +79,14 @@ void TaskManager::RunTask(TimedTask& task)
     catch (const std::exception& exception)
     {
         LOGS.logError(
-            "[TaskManager] Task '" + task.name +
-            "' threw exception: " + exception.what());
+            "[任务管理器] 任务 '" + task.name +
+            "' 执行时发生异常：" + exception.what());
     }
     catch (...)
     {
         LOGS.logError(
-            "[TaskManager] Task '" + task.name +
-            "' threw an unknown exception.");
+            "[任务管理器] 任务 '" + task.name +
+            "' 执行时发生未知异常。");
     }
 
     const double durationMs =
