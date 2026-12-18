@@ -2497,7 +2497,7 @@ static void renderMenuSettings()
                             }
                         }
 
-                        if (menuLayout::Section("Live QTE"))
+                        if (menuLayout::Section("实时 QTE"))
                         {
                             if (ImGui::BeginTable("##gymLiveQte", 2, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_SizingStretchProp))
                             {
