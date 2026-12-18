@@ -711,7 +711,7 @@ void drawWidgetPlayers()
                 {
                     ImGui::BeginTooltip();
                     ImGui::TextUnformatted("编辑小队 ID");
-                    ImGui::TextUnformatted(NaN);
+                    ImGui::TextUnformatted("留空或输入 '-' 可清除小队 ID");
                     ImGui::EndTooltip();
                 }
 
