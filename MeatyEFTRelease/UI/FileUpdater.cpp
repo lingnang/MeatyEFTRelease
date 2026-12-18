@@ -105,7 +105,7 @@ namespace
         if (initialisationResult != CURLE_OK)
         {
             throw std::runtime_error(
-                std::string("curl_global_init failed: ") +
+                std::string("curl_global_init 失败：") +
                 curl_easy_strerror(initialisationResult)
             );
         }
@@ -166,7 +166,7 @@ namespace
             else
                 errorMessage = curl_easy_strerror(curlResult);
 
-            throw std::runtime_error("HTTP download failed: " + errorMessage);
+            throw std::runtime_error("HTTP 下载失败：" + errorMessage);
         }
 
         long responseCode = 0;
@@ -175,7 +175,7 @@ namespace
 
         if (responseCode < 200 || responseCode >= 300)
         {
-            throw std::runtime_error("Server returned HTTP status " + std::to_string(responseCode));
+            throw std::runtime_error("服务器返回 HTTP 状态码 " + std::to_string(responseCode));
         }
     }
 
@@ -186,7 +186,7 @@ namespace
         std::unique_ptr<CURL, decltype(&curl_easy_cleanup)> curl(curl_easy_init(), &curl_easy_cleanup);
 
         if (!curl)
-            throw std::runtime_error("curl_easy_init failed");
+            throw std::runtime_error("curl_easy_init 初始化失败");
 
         std::string response;
         std::array<char, CURL_ERROR_SIZE> errorBuffer{};
@@ -201,7 +201,7 @@ namespace
 
         if (response.empty())
         {
-            throw std::runtime_error("Downloaded manifest was empty");
+            throw std::runtime_error("下载的清单文件为空");
         }
 
         return response;
@@ -215,7 +215,7 @@ namespace
 
         if (!output.is_open())
         {
-            throw std::runtime_error("Failed to create temporary file: " + destination.string());
+            throw std::runtime_error("创建临时文件失败：" + destination.string());
         }
 
         std::unique_ptr<CURL, decltype(&curl_easy_cleanup)> curl(curl_easy_init(), &curl_easy_cleanup);
@@ -224,7 +224,7 @@ namespace
         {
             output.close();
 
-            throw std::runtime_error("curl_easy_init failed");
+            throw std::runtime_error("curl_easy_init 初始化失败");
         }
 
         std::array<char, CURL_ERROR_SIZE> errorBuffer{};
@@ -255,7 +255,7 @@ namespace
             std::error_code removeError;
             fs::remove(destination, removeError);
 
-            throw std::runtime_error("Failed while writing downloaded file: " + destination.string());
+            throw std::runtime_error("写入下载文件时失败：" + destination.string());
         }
     }
 
@@ -294,7 +294,7 @@ namespace
         {
             cleanup();
 
-            throw std::runtime_error("Could not start file verification. Status: " + std::to_string(status));
+            throw std::runtime_error("无法启动文件校验。状态码：" + std::to_string(status));
         }
 
         DWORD hashObjectSize = 0;
@@ -314,7 +314,7 @@ namespace
         {
             cleanup();
 
-            throw std::runtime_error("Could not prepare file verification. Status: " + std::to_string(status));
+            throw std::runtime_error("无法准备文件校验。状态码：" + std::to_string(status));
         }
 
         status = BCryptGetProperty(
@@ -330,7 +330,7 @@ namespace
         {
             cleanup();
 
-            throw std::runtime_error("Could not prepare file verification. Status: " + std::to_string(status));
+            throw std::runtime_error("无法准备文件校验。状态码：" + std::to_string(status));
         }
 
         std::vector<UCHAR> hashObject(hashObjectSize);
@@ -350,7 +350,7 @@ namespace
         {
             cleanup();
 
-            throw std::runtime_error("Could not start file verification. Status: " + std::to_string(status));
+            throw std::runtime_error("无法启动文件校验。状态码：" + std::to_string(status));
         }
 
         std::ifstream input(
@@ -362,7 +362,7 @@ namespace
         {
             cleanup();
 
-            throw std::runtime_error("Failed to open file for verification: " + filePath.string());
+            throw std::runtime_error("无法打开文件进行校验：" + filePath.string());
         }
 
         constexpr std::size_t bufferSize = 64 * 1024;
@@ -393,7 +393,7 @@ namespace
                 input.close();
                 cleanup();
 
-                throw std::runtime_error("File verification failed while reading: " + filePath.string() + ". Status: " + std::to_string(status));
+                throw std::runtime_error("读取时文件校验失败：" + filePath.string() + "。状态码：" + std::to_string(status));
             }
         }
 
@@ -402,7 +402,7 @@ namespace
             input.close();
             cleanup();
 
-            throw std::runtime_error("Failed while reading file for verification: " + filePath.string());
+            throw std::runtime_error("读取待校验文件时失败：" + filePath.string());
         }
 
         input.close();
@@ -418,7 +418,7 @@ namespace
         {
             cleanup();
 
-            throw std::runtime_error("Could not complete file verification for: " + filePath.string() + ". Status: " + std::to_string(status));
+            throw std::runtime_error("无法完成文件校验：" + filePath.string() + "。状态码：" + std::to_string(status));
         }
 
         cleanup();
@@ -443,7 +443,7 @@ namespace
     {
         if (manifestPath.empty())
         {
-            throw std::runtime_error("Manifest contains an empty file path");
+            throw std::runtime_error("更新清单包含空文件路径");
         }
 
         fs::path relativePath = fs::path(manifestPath).lexically_normal();
@@ -453,20 +453,20 @@ namespace
             relativePath.has_root_name() ||
             relativePath.has_root_directory())
         {
-            throw std::runtime_error("Manifest contains an invalid absolute path: " + manifestPath);
+            throw std::runtime_error("更新清单包含无效绝对路径：" + manifestPath);
         }
 
         for (const fs::path& component : relativePath)
         {
             if (component == L"..")
             {
-                throw std::runtime_error("Manifest path attempts to leave the application directory: " + manifestPath);
+                throw std::runtime_error("更新清单路径试图越出应用程序目录：" + manifestPath);
             }
         }
 
         if (relativePath.filename().empty())
         {
-            throw std::runtime_error("Manifest path does not identify a file: " + manifestPath);
+            throw std::runtime_error("更新清单路径未指向文件：" + manifestPath);
         }
 
         return relativePath;
@@ -508,7 +508,7 @@ void FileUpdater::ProcessEntry(const ManifestEntry& entry, const fs::path& appli
 
     if (mode != "replace" &&  mode != "missing_only")
     {
-        throw std::runtime_error("Unknown update mode for " + entry.path + ": " + entry.mode);
+        throw std::runtime_error("未知的更新模式：" + entry.path + ": " + entry.mode);
     }
 
     std::error_code fileError;
@@ -517,12 +517,12 @@ void FileUpdater::ProcessEntry(const ManifestEntry& entry, const fs::path& appli
 
     if (fileError)
     {
-        throw std::runtime_error("Failed to inspect local file: " + entry.path);
+        throw std::runtime_error("检查本地文件失败：" + entry.path);
     }
 
     if (localPathExists && !fs::is_regular_file(localPath, fileError))
     {
-        throw std::runtime_error("Manifest file path exists but is not a regular file: " + entry.path);
+        throw std::runtime_error("更新清单路径存在，但不是普通文件：" + entry.path);
     }
 
     if (mode == "missing_only" && localPathExists)
@@ -535,7 +535,7 @@ void FileUpdater::ProcessEntry(const ManifestEntry& entry, const fs::path& appli
 
     if (!IsValidSha256(expectedHash))
     {
-        throw std::runtime_error("Missing or invalid verification data for file: " + entry.path);
+        throw std::runtime_error("文件缺少校验数据或校验数据无效：" + entry.path);
     }
 
     
@@ -554,7 +554,7 @@ void FileUpdater::ProcessEntry(const ManifestEntry& entry, const fs::path& appli
 
     if (entry.url.empty())
     {
-        throw std::runtime_error("No download URL supplied for file: " + entry.path);
+        throw std::runtime_error("文件未提供下载 URL：" + entry.path);
     }
 
     const fs::path parentDirectory = localPath.parent_path();
@@ -565,7 +565,7 @@ void FileUpdater::ProcessEntry(const ManifestEntry& entry, const fs::path& appli
 
         if (fileError)
         {
-            throw std::runtime_error("Failed to create directory for file: " + entry.path);
+            throw std::runtime_error("无法为文件创建目录：" + entry.path);
         }
     }
 
@@ -586,7 +586,7 @@ void FileUpdater::ProcessEntry(const ManifestEntry& entry, const fs::path& appli
 
         if (downloadedHash != expectedHash)
         {
-            throw std::runtime_error("Downloaded file verification failed for: " + entry.path);
+            throw std::runtime_error("下载文件校验失败：" + entry.path);
         }
 
         ReportStatus(statusCallback, MakeStatus(L"Installing ", relativePath));
@@ -613,15 +613,15 @@ UpdateResult FileUpdater::Synchronise(const fs::path& applicationDirectory, cons
     {
         if (applicationDirectory.empty())
         {
-            throw std::runtime_error("Application directory is empty");
+            throw std::runtime_error("应用程序目录为空");
         }
 
         if (manifestUrl.empty())
         {
-            throw std::runtime_error("Manifest URL is empty");
+            throw std::runtime_error("更新清单 URL 为空");
         }
 
-        ReportStatus(statusCallback, L"Downloading update manifest...");
+        ReportStatus(statusCallback, L"正在下载更新清单…");
 
         const std::string manifestText = DownloadText(manifestUrl);
 
@@ -633,7 +633,7 @@ UpdateResult FileUpdater::Synchronise(const fs::path& applicationDirectory, cons
         }
         catch (const std::exception& exception)
         {
-            throw std::runtime_error(std::string("Failed to parse manifest.json: ") + exception.what());
+            throw std::runtime_error(std::string("解析 manifest.json 失败：") + exception.what());
         }
 
         const int manifestVersion = manifest.value("manifestVersion", 0);
@@ -641,7 +641,7 @@ UpdateResult FileUpdater::Synchronise(const fs::path& applicationDirectory, cons
         if (manifestVersion != 1)
         {
             throw std::runtime_error(
-                "Unsupported manifest version: " +
+                "不支持的清单版本：" +
                 std::to_string(manifestVersion)
             );
         }
@@ -651,7 +651,7 @@ UpdateResult FileUpdater::Synchronise(const fs::path& applicationDirectory, cons
         if (appVersionIt == manifest.end())
         {
             result.warnings.emplace_back(
-                "appVersion is missing; version notice disabled"
+                "缺少 appVersion，已禁用版本提示"
             );
         }
         else if (appVersionIt->is_string())
@@ -661,13 +661,13 @@ UpdateResult FileUpdater::Synchronise(const fs::path& applicationDirectory, cons
         else
         {
             result.warnings.emplace_back(
-                "appVersion must be a string; version notice disabled"
+                "appVersion 必须是字符串，已禁用版本提示"
             );
         }
 
         if (!manifest.contains("files") || !manifest["files"].is_array())
         {
-            throw std::runtime_error("Manifest does not contain a files array");
+            throw std::runtime_error("更新清单中不包含 files 数组");
         }
 
         std::unordered_set<std::string> processedPaths;
@@ -709,7 +709,7 @@ UpdateResult FileUpdater::Synchronise(const fs::path& applicationDirectory, cons
 
             if (!processedPaths.insert(duplicateKey).second)
             {
-                throw std::runtime_error("Manifest contains a duplicate path: " + entry.path);
+                throw std::runtime_error("更新清单包含重复路径：" + entry.path);
             }
 
             result.filesChecked++;
@@ -718,7 +718,7 @@ UpdateResult FileUpdater::Synchronise(const fs::path& applicationDirectory, cons
             if (!pinnedHash.empty() && NormaliseHash(entry.sha256) != pinnedHash)
             {
                 result.filesSkipped++;
-                result.warnings.emplace_back(entry.path + ": ignored an incompatible native dependency from the update manifest");
+                result.warnings.emplace_back(entry.path + "：已忽略更新清单中的不兼容原生依赖项");
                 continue;
             }
 
@@ -739,7 +739,7 @@ UpdateResult FileUpdater::Synchronise(const fs::path& applicationDirectory, cons
 
         result.success = true;
 
-        ReportStatus(statusCallback, L"Application files are ready");
+        ReportStatus(statusCallback, L"应用程序文件已就绪");
     }
     catch (const std::exception& exception)
     {
@@ -749,7 +749,7 @@ UpdateResult FileUpdater::Synchronise(const fs::path& applicationDirectory, cons
     catch (...)
     {
         result.success = false;
-        result.error = "Unknown file updater error";
+        result.error = "未知的文件更新器错误";
     }
 
     return result;
