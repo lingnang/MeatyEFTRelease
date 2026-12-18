@@ -462,9 +462,6 @@ namespace {
         if (root.is_discarded())
             return false;
 
-        if (!tasks)
-            CaptureItemCategories(root);
-
         json* collection = FindMutableCollection(root, tasks);
         if (!collection)
             return false;
@@ -943,6 +940,18 @@ std::string TarkovDev::loadDataset(Dataset dataset, bool forceRefresh, bool paus
     const std::string englishTranslationRaw = loadTranslationDataset(dataset, "en", forceRefresh, pauseRefresh);
 
     const auto parseDataset = [&](const std::string& baseRaw, const char* source, json& parsedArray, std::string& processedRaw) -> bool {
+        // Category identifiers stay in English for matching/filter persistence.
+        // The visible labels are localized separately by LootCategoryDisplayName.
+        if (!isTasks) {
+            std::string categorySource = baseRaw;
+            if (!englishTranslationRaw.empty())
+                categorySource = ApplyTranslationDictionary(categorySource, englishTranslationRaw);
+
+            json categoryRoot = json::parse(categorySource, nullptr, false);
+            if (!categoryRoot.is_discarded())
+                CaptureItemCategories(categoryRoot);
+        }
+
         processedRaw = baseRaw;
         if (!chineseTranslationRaw.empty())
             processedRaw = ApplyTranslationDictionary(processedRaw, chineseTranslationRaw);
