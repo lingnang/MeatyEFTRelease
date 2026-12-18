@@ -718,6 +718,8 @@ static void migrateLegacyAimbotConfig(const nlohmann::json& legacy, aimGlobals& 
     // The source predicts automatically when valid ammunition data is available.
     // The target gracefully falls back to an unpredicted target if ammo data is absent.
     target.predictionEnabled = true;
+    target.leadLatencyMs = std::clamp(legacy.value("leadLatencyMs", target.leadLatencyMs), 0.0f, 250.0f);
+    target.leadScale = std::clamp(legacy.value("leadScale", target.leadScale), 0.0f, 3.0f);
 }
 
 // Custom serialization for aimGlobals
@@ -725,6 +727,8 @@ void to_json(nlohmann::json& j, const aimGlobals& a) {
     j = nlohmann::json{
         {"aimEnabled", a.aimEnabled},
         {"predictionEnabled", a.predictionEnabled},
+        {"leadLatencyMs", a.leadLatencyMs},
+        {"leadScale", a.leadScale},
         {"aimFOV", a.aimFOV},
         {"aimDistance", a.aimDistance},
         {"aiBone", a.aiBone},
@@ -748,6 +752,8 @@ void to_json(nlohmann::json& j, const aimGlobals& a) {
 void from_json(const nlohmann::json& j, aimGlobals& a) {
     a.aimEnabled = j.value("aimEnabled", a.aimEnabled);
     a.predictionEnabled = j.value("predictionEnabled", a.predictionEnabled);
+    a.leadLatencyMs = std::clamp(j.value("leadLatencyMs", a.leadLatencyMs), 0.0f, 250.0f);
+    a.leadScale = std::clamp(j.value("leadScale", a.leadScale), 0.0f, 3.0f);
     a.aimFOV = std::clamp(j.value("aimFOV", a.aimFOV), 1.0f, 200.0f);
     a.aimDistance = std::clamp(j.value("aimDistance", a.aimDistance), 1, 2000);
     const int aiBone = j.value("aiBone", static_cast<int>(a.aiBone));
