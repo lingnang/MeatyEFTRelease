@@ -2057,15 +2057,15 @@ void DrawExfil(int x, int y, float zoomLevel, const exfilsMemory& exfil)
 	{
 		color = { 0.85f, 0.35f, 1.0f, 1.0f };
 	}
-	else if (exfil.status.find("开放") != std::string::npos)
+	else if (exfil.status.find("Open") != std::string::npos)
 	{
 		color = { 0,1,0,1 }; // green
 	}
-	else if (exfil.status.find("关闭") != std::string::npos)
+	else if (exfil.status.find("Closed") != std::string::npos)
 	{
 		color = { 1,0,0,1 }; // red
 	}
-	else if (exfil.status.find("待确认") != std::string::npos || exfil.status.find("Req") != std::string::npos)
+	else if (exfil.status.find("Pending") != std::string::npos || exfil.status.find("Req") != std::string::npos)
 	{
 		color = { 1,0.5,0,1 }; // orange
 	}
