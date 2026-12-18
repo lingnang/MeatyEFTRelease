@@ -313,7 +313,7 @@ void HideoutOverview::Configure(bool inRaid, bool dmaReady)
         if (snapshot_.state == HideoutScanState::Queued || snapshot_.state == HideoutScanState::Scanning)
         {
             snapshot_.state = HideoutScanState::Unavailable;
-            snapshot_.message = inRaid ? "Scan cancelled because a raid became active." : !dmaReady ? "Scan cancelled because DMA became unavailable." : "Scan context changed; press Scan Hideout to retry.";
+            snapshot_.message = inRaid ? "战局已开始，扫描已取消。" : !dmaReady ? "DMA 已不可用，扫描已取消。" : "扫描上下文已变化，请点击“扫描藏身处”重试。";
             GYM.SetOverviewScanActive(false);
         }
     }
@@ -326,7 +326,7 @@ void HideoutOverview::RequestScan()
     {
         std::lock_guard<std::mutex> lock(snapshotMutex_);
         snapshot_.state = HideoutScanState::Queued;
-        snapshot_.message = "Hideout scan queued...";
+        snapshot_.message = "藏身处扫描已加入队列…";
         snapshot_.scanSerial = request;
     }
 
@@ -515,22 +515,22 @@ void HideoutOverview::RunScan(std::uint64_t request, std::uint64_t context)
     };
 
     result.state = HideoutScanState::Scanning;
-    result.message = "Resolving HideoutController from IL2CPP metadata...";
+    result.message = "正在从 IL2CPP 元数据中解析藏身处控制器…";
     result.scanSerial = request;
-    diagnostic("Scan #" + std::to_string(request) + " started (uncached DMA reads).");
+    diagnostic("Scan #" + std::to_string(request) + " 已启动（使用未缓存的 DMA 读取）。");
     Publish(result, request);
 
     if (inRaid_.load(std::memory_order_acquire))
     {
         result.state = HideoutScanState::Unavailable;
-        result.message = "Hideout scanning is disabled while a raid is active.";
+        result.message = "战局进行期间无法扫描藏身处。";
         Publish(std::move(result), request);
         return;
     }
     if (!dmaReady_.load(std::memory_order_acquire))
     {
         result.state = HideoutScanState::Unavailable;
-        result.message = "DMA or the game process is not ready.";
+        result.message = "DMA 或游戏进程尚未就绪。";
         Publish(std::move(result), request);
         return;
     }
@@ -539,41 +539,41 @@ void HideoutOverview::RunScan(std::uint64_t request, std::uint64_t context)
     if (!CanRead(request, context))
         return;
 
-    result.message = "Refreshing DMA cache before IL2CPP scan...";
+    result.message = "正在 IL2CPP 扫描前刷新 DMA 缓存…";
     Publish(result, request);
     const bool cacheRefreshOk = mem.RefreshAllCaches();
-    diagnostic(std::string("DMA cache refresh: ") + (cacheRefreshOk ? "OK" : "FAILED"));
+    diagnostic(std::string("DMA 缓存刷新：") + (cacheRefreshOk ? "OK" : "失败"));
     if (!cacheRefreshOk)
     {
         result.state = HideoutScanState::Failed;
-        result.message = "Could not refresh the DMA cache before scanning the Hideout.";
+        result.message = "扫描藏身处前无法刷新 DMA 缓存。";
         Publish(std::move(result), request);
         return;
     }
     if (!CanRead(request, context))
         return;
 
-    result.message = "Resolving HideoutController from IL2CPP metadata...";
+    result.message = "正在从 IL2CPP 元数据中解析藏身处控制器…";
     Publish(result, request);
 
     std::string classResolution;
     std::size_t inspectedClasses = 0;
     const std::uint64_t hideoutControllerClass = FindHideoutControllerClass(classResolution, inspectedClasses);
-    il2cppLog << "Class resolution: " << classResolution << " inspected=" << inspectedClasses
-              << " class=" << addressText(hideoutControllerClass)
-              << " configuredTypeIndex=" << addressText(sdk::HideoutController::TypeIndex) << '\n';
-    diagnostic("HideoutController class: " + addressText(hideoutControllerClass) + " via " + classResolution);
+    il2cppLog << "类解析：" << classResolution << " 已检查=" << inspectedClasses
+              << " 类=" << addressText(hideoutControllerClass)
+              << " 配置类型索引=" << addressText(sdk::HideoutController::TypeIndex) << '\n';
+    diagnostic("藏身处控制器类：" + addressText(hideoutControllerClass) + " 方式：" + classResolution);
     if (!Utils::valid_pointer(hideoutControllerClass))
     {
-        il2cppLog << "Status: HideoutController class was not resolved.\n";
+        il2cppLog << "状态：未能解析藏身处控制器类。\n";
         writeIl2CppLog();
         result.state = HideoutScanState::Failed;
-        result.message = "Could not resolve the HideoutController IL2CPP class.";
+        result.message = "无法解析藏身处控制器的 IL2CPP 类。";
         Publish(std::move(result), request);
         return;
     }
 
-    result.message = "Searching for a live HideoutController instance...";
+    result.message = "正在搜索实时藏身处控制器实例…";
     Publish(result, request);
     std::size_t classHits = 0;
     std::size_t validDictionaries = 0;
@@ -581,18 +581,18 @@ void HideoutOverview::RunScan(std::uint64_t request, std::uint64_t context)
                                                            classHits, validDictionaries);
     if (!CanRead(request, context))
         return;
-    il2cppLog << "Instance search: classPointerHits=" << classHits
-              << " validatedDictionaries=" << validDictionaries
-              << " controller=" << addressText(result.hideoutController) << '\n';
-    diagnostic("IL2CPP instance search: hits=" + std::to_string(classHits) +
-               " validated=" + std::to_string(validDictionaries) +
-               " controller=" + addressText(result.hideoutController));
+    il2cppLog << "实例搜索：类指针命中=" << classHits
+              << " 已验证字典=" << validDictionaries
+              << " 控制器=" << addressText(result.hideoutController) << '\n';
+    diagnostic("IL2CPP 实例搜索：命中=" + std::to_string(classHits) +
+               " 已验证=" + std::to_string(validDictionaries) +
+               " 控制器=" + addressText(result.hideoutController));
     if (!Utils::valid_pointer(result.hideoutController))
     {
-        il2cppLog << "Status: no live HideoutController with a valid _areas dictionary.\n";
+        il2cppLog << "状态：未找到具有有效 _areas 字典的实时藏身处控制器。\n";
         writeIl2CppLog();
         result.state = HideoutScanState::Failed;
-        result.message = "No live HideoutController with a valid _areas dictionary was found.";
+        result.message = "未找到具有有效 _areas 字典的实时藏身处控制器。";
         Publish(std::move(result), request);
         return;
     }
@@ -613,33 +613,33 @@ void HideoutOverview::RunScan(std::uint64_t request, std::uint64_t context)
         entriesArrayRead = mem.TryRead(dictionary + 0x18, entriesArray, kReadMode);
     }
 
-    diagnostic("Controller validation: instance=" + addressText(result.hideoutController) +
-               " classRead=" + (controllerClassRead ? "yes" : "no") +
-               " observedClass=" + addressText(observedControllerClass) +
-               " className=" + (observedControllerName.empty() ? std::string("<unreadable>") : observedControllerName));
-    diagnostic("Areas field: offset=" + addressText(sdk::HideoutController::Areas) +
-               " address=" + addressText(areasFieldAddress) +
-               " read=" + (dictionaryRead ? "yes" : "no") +
-               " dictionary=" + addressText(dictionary));
-    diagnostic("Dictionary layout: countAddress=" + addressText(dictionary + 0x20) +
-               " countRead=" + (dictionaryCountRead ? "yes" : "no") +
-               " count=" + std::to_string(dictionaryCount) +
-               " entriesAddress=" + addressText(dictionary + 0x18) +
-               " entriesRead=" + (entriesArrayRead ? "yes" : "no") +
-               " entries=" + addressText(entriesArray));
+    diagnostic("控制器验证：实例=" + addressText(result.hideoutController) +
+               " 类读取=" + (controllerClassRead ? "是" : "no") +
+               " 观察到的类=" + addressText(observedControllerClass) +
+               " 类名=" + (observedControllerName.empty() ? std::string("<不可读>") : observedControllerName));
+    diagnostic("区域字段：偏移=" + addressText(sdk::HideoutController::Areas) +
+               " 地址=" + addressText(areasFieldAddress) +
+               " 读取=" + (dictionaryRead ? "是" : "no") +
+               " 字典=" + addressText(dictionary));
+    diagnostic("字典布局：数量地址=" + addressText(dictionary + 0x20) +
+               " 数量读取=" + (dictionaryCountRead ? "是" : "no") +
+               " 数量=" + std::to_string(dictionaryCount) +
+               " 条目地址=" + addressText(dictionary + 0x18) +
+               " 条目读取=" + (entriesArrayRead ? "是" : "no") +
+               " 条目=" + addressText(entriesArray));
 
     result.areasDictionary = dictionary;
-    il2cppLog << "Controller validation: instance=" << addressText(result.hideoutController)
-              << " observedClass=" << addressText(observedControllerClass)
-              << " classMatches=" << (observedControllerClass == hideoutControllerClass ? "yes" : "no") << '\n'
-              << "_areas field: offset=" << addressText(sdk::HideoutController::Areas)
-              << " address=" << addressText(areasFieldAddress)
-              << " dictionary=" << addressText(dictionary)
-              << " read=" << (dictionaryRead ? "yes" : "no") << '\n'
-              << "Dictionary: count=" << dictionaryCount
-              << " countRead=" << (dictionaryCountRead ? "yes" : "no")
-              << " entries=" << addressText(entriesArray)
-              << " entriesRead=" << (entriesArrayRead ? "yes" : "no") << '\n';
+    il2cppLog << "控制器验证：实例=" << addressText(result.hideoutController)
+              << " 观察到的类=" << addressText(observedControllerClass)
+              << " 类匹配=" << (observedControllerClass == hideoutControllerClass ? "是" : "no") << '\n'
+              << "_areas 字段：偏移=" << addressText(sdk::HideoutController::Areas)
+              << " 地址=" << addressText(areasFieldAddress)
+              << " 字典=" << addressText(dictionary)
+              << " 读取=" << (dictionaryRead ? "是" : "no") << '\n'
+              << "字典：数量=" << dictionaryCount
+              << " 数量读取=" << (dictionaryCountRead ? "是" : "no")
+              << " 条目=" << addressText(entriesArray)
+              << " 条目读取=" << (entriesArrayRead ? "是" : "no") << '\n';
     writeIl2CppLog();
     const bool controllerIdentityValid = Utils::valid_pointer(hideoutControllerClass) &&
         observedControllerClass == hideoutControllerClass;
@@ -648,13 +648,13 @@ void HideoutOverview::RunScan(std::uint64_t request, std::uint64_t context)
         !dictionaryCountRead || dictionaryCount <= 0 || dictionaryCount > kMaxAreas || !entriesArrayRead || !Utils::valid_pointer(entriesArray))
     {
         result.state = HideoutScanState::Failed;
-        result.message = "HideoutController was found, but its area dictionary was not valid.";
+        result.message = "已找到藏身处控制器，但其区域字典无效。";
         Publish(std::move(result), request);
         return;
     }
 
     result.dictionaryCount = dictionaryCount;
-    result.message = "Reading zones and next-level requirements...";
+    result.message = "正在读取区域及下一级需求…";
     Publish(result, request);
 
     std::vector<DictionaryEntry> areaEntries(static_cast<std::size_t>(dictionaryCount));
@@ -663,11 +663,11 @@ void HideoutOverview::RunScan(std::uint64_t request, std::uint64_t context)
     const bool entriesDataRead = mem.Read(entriesDataAddress, areaEntries.data(), entriesDataSize, kReadMode, "Hideout area dictionary");
     diagnostic("Dictionary data: address=" + addressText(entriesDataAddress) +
                " bytes=" + std::to_string(entriesDataSize) +
-               " read=" + (entriesDataRead ? "yes" : "no"));
+               " 读取=" + (entriesDataRead ? "是" : "no"));
     if (!entriesDataRead)
     {
         result.state = HideoutScanState::Failed;
-        result.message = "Could not read the Hideout area dictionary entries.";
+        result.message = "无法读取藏身处区域字典条目。";
         Publish(std::move(result), request);
         return;
     }
@@ -868,7 +868,7 @@ void HideoutOverview::RunScan(std::uint64_t request, std::uint64_t context)
 
     result.scanMilliseconds = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - started).count();
     result.state = result.zones.empty() ? HideoutScanState::Failed : HideoutScanState::Complete;
-    result.message = result.zones.empty() ? "HideoutController was found, but no valid zones were read." : "Hideout scan complete.";
+    result.message = result.zones.empty() ? "已找到藏身处控制器，但未能读取有效区域。" : "藏身处扫描完成。";
     Publish(std::move(result), request);
 }
 
