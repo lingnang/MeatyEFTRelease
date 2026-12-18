@@ -2170,17 +2170,17 @@ static void renderMenuSettings()
                     const float cardWidth = (ImGui::GetContentRegionAvail().x - cardSpacing * 3.0f) * 0.25f;
                     HideoutMetricCard("##zonesCard", "发现区域数", HideoutNumber(overview.zones.size()), ImVec4(0.35f, 0.82f, 1.00f, 1.00f), cardWidth);
                     ImGui::SameLine();
-                    HideoutMetricCard("##readyCard", "READY / MAX", HideoutNumber(overview.readyZones) + " / " + HideoutNumber(overview.maxLevelZones),
+                    HideoutMetricCard("##readyCard", "就绪 / 满级", HideoutNumber(overview.readyZones) + " / " + HideoutNumber(overview.maxLevelZones),
                                       ImVec4(0.20f, 1.00f, 0.35f, 1.00f), cardWidth);
                     ImGui::SameLine();
-                    HideoutMetricCard("##missingCard", "MISSING ITEMS", HideoutNumber(overview.missingItemCount), ImVec4(1.00f, 0.56f, 0.22f, 1.00f), cardWidth);
+                    HideoutMetricCard("##missingCard", "缺少物品", HideoutNumber(overview.missingItemCount), ImVec4(1.00f, 0.56f, 0.22f, 1.00f), cardWidth);
                     ImGui::SameLine();
-                    HideoutMetricCard("##valueCard", "EST. FLEA VALUE", HideoutNumber(overview.estimatedMissingValue) + " RUB", ImVec4(0.92f, 0.72f, 0.22f, 1.00f), cardWidth);
+                    HideoutMetricCard("##valueCard", "跳蚤市场估值", HideoutNumber(overview.estimatedMissingValue) + " 卢布", ImVec4(0.92f, 0.72f, 0.22f, 1.00f), cardWidth);
 
                     const float requirementProgress = overview.totalRequirements > 0
                         ? static_cast<float>(overview.fulfilledRequirements) / static_cast<float>(overview.totalRequirements)
                         : 1.0f;
-                    const std::string progressText = std::to_string(overview.fulfilledRequirements) + " / " + std::to_string(overview.totalRequirements) + " next-level requirements ready";
+                    const std::string progressText = std::to_string(overview.fulfilledRequirements) + " / " + std::to_string(overview.totalRequirements) + " 项下一级需求已满足";
                     ImGui::ProgressBar(requirementProgress, ImVec2(-FLT_MIN, 0.0f), progressText.c_str());
                     ImGui::TextDisabled("通过 GameObjectManager 解析，并在 %.1f 毫秒内读取了 %d 个区域条目。", overview.dictionaryCount, overview.scanMilliseconds);
 
@@ -2225,9 +2225,9 @@ static void renderMenuSettings()
                             {
                                 if (ImGui::BeginTable("##hideoutResolverDetails", 2, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_SizingStretchProp))
                                 {
-                                    GymAddressRow("HideoutController", overview.hideoutController);
-                                    GymAddressRow("Area dictionary", overview.areasDictionary);
-                                    GymValueLabel("Area entries");
+                                    GymAddressRow("藏身处控制器", overview.hideoutController);
+                                    GymAddressRow("区域字典", overview.areasDictionary);
+                                    GymValueLabel("区域条目数");
                                     ImGui::Text("%d", overview.dictionaryCount);
                                     ImGui::EndTable();
                                 }
@@ -2238,10 +2238,10 @@ static void renderMenuSettings()
 
                         if (ImGui::BeginTabItem("所需物品"))
                         {
-                            if (menuLayout::Section("Loot Scan Filter"))
+                            if (menuLayout::Section("战利品扫描筛选"))
                             {
-                                bool filterChanged = menuLayout::ToggleRow("Mark needed items as wanted", "hideoutNeededLootFilter", &hideoutGlobals::neededLootFilterEnabled);
-                                filterChanged |= menuLayout::ColourRow("Wanted colour", "hideoutNeededLootColour", (float*)&hideoutGlobals::neededLootFilterColour);
+                                bool filterChanged = menuLayout::ToggleRow("将所需物品标记为愿望物品", "hideoutNeededLootFilter", &hideoutGlobals::neededLootFilterEnabled);
+                                filterChanged |= menuLayout::ColourRow("愿望物品颜色", "hideoutNeededLootColour", (float*)&hideoutGlobals::neededLootFilterColour);
                                 if (filterChanged)
                                     configManager.SaveConfig();
 
@@ -2330,7 +2330,7 @@ static void renderMenuSettings()
                                     ImGui::TableSetColumnIndex(0);
                                     ImGui::TextUnformatted(item.itemName.c_str());
                                     if (ImGui::IsItemHovered())
-                                        ImGui::SetTooltip("Template ID: %s", item.itemTemplateId.c_str());
+                                        ImGui::SetTooltip("模板 ID：%s", item.itemTemplateId.c_str());
                                     ImGui::TableSetColumnIndex(1);
                                     ImGui::Text("%d", item.currentCount);
                                     ImGui::TableSetColumnIndex(2);
@@ -2367,8 +2367,8 @@ static void renderMenuSettings()
                                 [](const HideoutRequirementInfo& requirement) { return requirement.fulfilled; }));
                             const float zoneProgress = zone.requirements.empty() ? (zone.maxLevel ? 1.0f : 0.0f)
                                 : static_cast<float>(fulfilled) / static_cast<float>(zone.requirements.size());
-                            const std::string zoneProgressText = zone.maxLevel ? "Maximum level" : std::to_string(fulfilled) + " / " +
-                                std::to_string(zone.requirements.size()) + " requirements ready";
+                            const std::string zoneProgressText = zone.maxLevel ? "已达到最高等级" : std::to_string(fulfilled) + " / " +
+                                std::to_string(zone.requirements.size()) + " 项需求已满足";
                             ImGui::ProgressBar(zoneProgress, ImVec2(-FLT_MIN, 0.0f), zoneProgressText.c_str());
 
                             DrawHideoutRequirements(zone);
@@ -2456,7 +2456,7 @@ static void renderMenuSettings()
                             {
                                 GymStageRow("DMA / game process", dmaReady, true);
                                 GymStageRow("Input device", inputDeviceReady, dmaReady);
-                                GymStageRow("HideoutController", Utils::valid_pointer(state.hideoutController), hideoutGlobals::gymAutoClick && dmaReady);
+                                GymStageRow("藏身处控制器", Utils::valid_pointer(state.hideoutController), hideoutGlobals::gymAutoClick && dmaReady);
                                 GymStageRow("Gym area", state.hideoutAreaValid && Utils::valid_pointer(state.hideoutController), true);
                                 GymStageRow("QTEController", state.controllerValid, true);
                                 GymStageRow("Circle class", state.shrinkingCircleClassValid, state.typeInfoValid);
@@ -2472,7 +2472,7 @@ static void renderMenuSettings()
                         {
                             if (ImGui::BeginTable("##gymControllerChain", 2, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_SizingStretchProp))
                             {
-                                GymAddressRow("HideoutController", state.hideoutController);
+                                GymAddressRow("藏身处控制器", state.hideoutController);
                                 GymAddressRow("Gym area", state.hideoutArea);
                                 GymAddressRow("WorkoutBehaviour", state.workoutBehaviour);
                                 GymAddressRow("QTEController", state.qteController);
