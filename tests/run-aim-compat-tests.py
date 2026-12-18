@@ -53,6 +53,8 @@ assert 'std::floor(mach / 0.05f)' in BALLISTICS
 assert 'interpolated.z < shotDistance' in BALLISTICS
 assert 'lerpMax - lerpMin > 0.001f' in BALLISTICS
 assert 'activeAimTarget->player.instance == player.instance' in AIMVIEW
+assert AIMVIEW.count('readOnlyAim.getActiveTarget()') == 1
+assert 'getCorpseState().ownerName' in AIMVIEW
 assert 'IM_COL32(70, 145, 255, 245)' in AIMVIEW
 
 # Compile the actual production conversion functions and ballistic calculator.
