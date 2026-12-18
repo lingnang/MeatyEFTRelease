@@ -171,7 +171,7 @@ glm::vec3 get_transform_position1(ULONG64 pMatrix, ULONG64 index)
 	ScatterReadBatch metadataBatch(
 		mem,
 		DmaCacheMode::Uncached,
-		"Transform metadata"
+		"变换元数据"
 	);
 
 	if (!metadataBatch.Add(pMatrix + UnityOffsets::Hierarchy_VerticesOffset, matrix_list_base) ||
@@ -216,7 +216,7 @@ glm::vec3 get_transform_position1(ULONG64 pMatrix, ULONG64 index)
 			ScatterReadBatch matrixBatch(
 				mem,
 				DmaCacheMode::Uncached,
-				"Transform matrix"
+				"变换矩阵"
 			);
 
 			if (!matrixBatch.Valid())
@@ -309,7 +309,7 @@ glm::vec3 Utils::transform::position::getPositionFromTransform(uint64_t transfor
 		transform + UnityOffsets::TransformChain_Step1Offset);
 	if (transform_internal == 0)
 	{
-		std::cout << "Error in transform_internal read" << std::endl;
+		std::cout << "读取 transform_internal 时出错" << std::endl;
 		return  glm::vec3();
 	}
 
@@ -317,7 +317,7 @@ glm::vec3 Utils::transform::position::getPositionFromTransform(uint64_t transfor
 		transform_internal + UnityOffsets::TransformAccess_HierarchyOffset);
 	if (matrices == 0)
 	{
-		std::cout << "Error in matrices read" << std::endl;
+		std::cout << "读取 matrices 时出错" << std::endl;
 		return glm::vec3();
 	}
 
@@ -325,7 +325,7 @@ glm::vec3 Utils::transform::position::getPositionFromTransform(uint64_t transfor
 		transform_internal + UnityOffsets::TransformAccess_IndexOffset);
 	if (!matrices || index < 0)
 	{
-		std::cout << "Error in index read" << std::endl;
+		std::cout << "读取索引时出错" << std::endl;
 		return  glm::vec3();
 	}
 
