@@ -878,15 +878,15 @@ void RenderInputDeviceWindow(bool* pOpen, float backgroundAlpha, const std::func
             ImGui::Text(
                 "瞄准已启用：%s",
                 aimGlobals::aimEnabled
-                ? "true"
-                : "false"
+                ? "是"
+                : "否"
             );
 
             ImGui::Text(
                 "目标锁定：%s",
                 aimGlobals::targetLock
-                ? "true"
-                : "false"
+                ? "是"
+                : "否"
             );
 
             ImGui::Text(
