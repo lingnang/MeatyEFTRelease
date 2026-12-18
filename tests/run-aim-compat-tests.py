@@ -1,0 +1,157 @@
+"""Regression tests for the source-to-target aim compatibility layer.
+
+Run on Windows with Visual Studio C++ Build Tools installed:
+    python tests/run-aim-compat-tests.py
+The test compiles the production config migration helpers and Ballistics.h,
+then checks source-level integration guards for prediction fallback and Aimview.
+"""
+from pathlib import Path
+import os
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+APP = ROOT / "MeatyEFTRelease"
+CONFIG = (APP / "UI/config.cpp").read_text(encoding="utf-8-sig")
+AIM = (APP / "Tarkov/Features/Aim/ReadOnlyAim.cpp").read_text(encoding="utf-8-sig")
+AIMVIEW = (APP / "UI/aimview.cpp").read_text(encoding="utf-8-sig")
+
+def extract_function(source: str, signature: str) -> str:
+    start = source.index(signature)
+    brace = source.index("{", start)
+    depth = 1
+    end = brace + 1
+    while depth:
+        depth += (source[end] == "{") - (source[end] == "}")
+        end += 1
+    return source[start:end]
+
+# Guard the integration behavior which depends on player snapshots and UI state.
+assert 'else if (j.contains("aimbot") && j["aimbot"].is_object())' in CONFIG
+assert 'migrateLegacyAimbotConfig(j.at("aimbot"), aim_)' in CONFIG
+assert 'if (!freshVelocity)\n            return std::nullopt;' not in AIM
+assert 'if (aimGlobals::predictionEnabled && !prediction.enabled)' not in AIM
+assert 'm_targetVelocitySamples' in AIM
+assert 'elapsed >= 0.03f' in AIM
+assert 'activeAimTarget->player.instance == player.instance' in AIMVIEW
+assert 'IM_COL32(70, 145, 255, 245)' in AIMVIEW
+
+# Compile the actual production conversion functions and ballistic calculator.
+migration = (
+    extract_function(CONFIG, "static boneListIndexes mapLegacyAimbotBone(")
+    + "\n"
+    + extract_function(CONFIG, "static void migrateLegacyAimbotConfig(")
+)
+cpp = r'''
+#include <algorithm>
+#include <cassert>
+#include <cmath>
+#include <cstdint>
+#include <limits>
+#include <iostream>
+#include "nlohmann/json.hpp"
+#include "Tarkov/Features/Aim/Ballistics.h"
+
+enum boneListIndexes {
+    Pelvis, Head, Neck, Spine, LForearm, LPalm, RForearm, RPalm,
+    LThigh, LFoot, RThigh, RFoot, Base, LShoulder, RShoulder,
+    LElbow, RElbow, LKnee, RKnee, LToe, RToe
+};
+enum class TargetMode { FOV, CQB };
+struct aimGlobals {
+    bool aimEnabled = false;
+    bool predictionEnabled = false;
+    float aimFOV = 50.0f;
+    int aimDistance = 100;
+    boneListIndexes aiBone = Head;
+    boneListIndexes pmcBone = Head;
+    TargetMode targetMode = TargetMode::FOV;
+};
+'''
+cpp += migration
+cpp += r'''
+int main() {
+    // Legacy source bone IDs are Unity transform indices, not target enum slots.
+    assert(mapLegacyAimbotBone(14) == Pelvis);
+    assert(mapLegacyAimbotBone(133) == Head);
+    assert(mapLegacyAimbotBone(132) == Neck);
+    assert(mapLegacyAimbotBone(29) == Spine);
+    assert(mapLegacyAimbotBone(36) == Spine);
+    assert(mapLegacyAimbotBone(37) == Spine);
+    assert(mapLegacyAimbotBone(92) == LForearm);
+    assert(mapLegacyAimbotBone(94) == LPalm);
+    assert(mapLegacyAimbotBone(113) == RForearm);
+    assert(mapLegacyAimbotBone(115) == RPalm);
+    assert(mapLegacyAimbotBone(16) == LThigh);
+    assert(mapLegacyAimbotBone(18) == LFoot);
+    assert(mapLegacyAimbotBone(21) == RThigh);
+    assert(mapLegacyAimbotBone(23) == RFoot);
+    assert(mapLegacyAimbotBone(9999) == Spine);
+
+    aimGlobals cfg;
+    migrateLegacyAimbotConfig(nlohmann::json{
+        {"enabled", true}, {"targetingMode", 2}, {"fov", 150.0},
+        {"distance", 500.0}, {"bone", 37}, {"headshotAI", true}
+    }, cfg);
+    assert(cfg.aimEnabled && cfg.predictionEnabled);
+    assert(cfg.targetMode == TargetMode::CQB);
+    assert(cfg.aimFOV == 150.0f && cfg.aimDistance == 500);
+    assert(cfg.aiBone == Head && cfg.pmcBone == Spine);
+
+    aimGlobals cqbOff;
+    migrateLegacyAimbotConfig(nlohmann::json{
+        {"targetingMode", 1}, {"fov", 999.0}, {"distance", 9000.0},
+        {"bone", 92}, {"headshotAI", false}
+    }, cqbOff);
+    assert(cqbOff.targetMode == TargetMode::FOV);
+    assert(cqbOff.aimFOV == 200.0f && cqbOff.aimDistance == 2000);
+    assert(cqbOff.aiBone == LForearm && cqbOff.pmcBone == LForearm);
+
+    // Ballistics boundary contract: reject invalid/degenerate inputs, but solve a
+    // representative valid shot and return finite non-negative compensation.
+    BallisticsInfo valid{800.0f, 8.0f, 7.62f, 0.3f};
+    assert(valid.IsValid());
+    BallisticsInfo zeroBc{800.0f, 8.0f, 7.62f, 0.0f};
+    assert(!zeroBc.IsValid());
+    BallisticsInfo nanSpeed{std::numeric_limits<float>::quiet_NaN(), 8.0f, 7.62f, 0.3f};
+    assert(!nanSpeed.IsValid());
+    auto zeroDistance = BallisticsCalculator::Simulate({0,0,0}, {0,0,0}, valid);
+    assert(!zeroDistance.valid);
+    auto shortDistance = BallisticsCalculator::Simulate({0,0,0}, {0,0,0.005f}, valid);
+    assert(!shortDistance.valid);
+    auto normalShot = BallisticsCalculator::Simulate({10,20,30}, {10,20,130}, valid);
+    assert(normalShot.valid);
+    assert(std::isfinite(normalShot.dropCompensation) && normalShot.dropCompensation >= 0.0f);
+    assert(std::isfinite(normalShot.travelTime) && normalShot.travelTime > 0.0f);
+
+    std::cout << "PASS: legacy aim config migration, enum/bone mapping, clamps, and ballistic boundaries\n";
+}
+'''
+
+with tempfile.TemporaryDirectory(prefix="meaty-aim-compat-") as temporary:
+    temp = Path(temporary)
+    source = temp / "aim-compat-test.cpp"
+    exe = temp / "aim-compat-test.exe"
+    source.write_text(cpp, encoding="utf-8")
+
+    # Prefer an already initialized VS developer shell; otherwise initialize
+    # the installed x64 toolchain explicitly for GitHub-hosted Windows runners.
+    command = f'cl /nologo /std:c++20 /EHsc /I"{APP}" "{source}" /Fe:"{exe}"'
+    try:
+        subprocess.run(command, cwd=temp, shell=True, check=True)
+    except (FileNotFoundError, subprocess.CalledProcessError):
+        vswhere = Path(os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")) / "Microsoft Visual Studio/Installer/vswhere.exe"
+        if not vswhere.exists():
+            raise
+        install = subprocess.check_output([
+            str(vswhere), "-latest", "-products", "*",
+            "-requires", "Microsoft.VisualStudio.Component.VC.Tools.x86.x64",
+            "-property", "installationPath"
+        ], text=True).strip()
+        if not install:
+            raise RuntimeError("Visual Studio C++ Build Tools were not found")
+        vcvars = Path(install) / "VC/Auxiliary/Build/vcvars64.bat"
+        command = f'call "{vcvars}" >nul && cl /nologo /std:c++20 /EHsc /I"{APP}" "{source}" /Fe:"{exe}"'
+        subprocess.run(["cmd", "/c", command], cwd=temp, check=True)
+    subprocess.run([str(exe)], cwd=temp, check=True)
+print("PASS: Aim compatibility source integration guards")
