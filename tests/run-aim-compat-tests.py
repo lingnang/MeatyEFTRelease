@@ -55,7 +55,7 @@ BALLISTICS = (APP / "Tarkov/Features/Aim/Ballistics.h").read_text(encoding="utf-
 assert 'std::floor(mach / 0.05f)' in BALLISTICS
 assert 'interpolated.z < shotDistance' in BALLISTICS
 assert 'lerpMax - lerpMin > 0.001f' in BALLISTICS
-g1_rows = re.findall(r"\\{\\s*([-\\d.]+)f,\\s*([-\\d.]+)f\\s*\\}", BALLISTICS)
+g1_rows = re.findall(r"\{\s*([-\d.]+)f,\s*([-\d.]+)f\s*\}", BALLISTICS)
 assert len(g1_rows) == 79
 assert tuple(map(float, g1_rows[0])) == (0.0, 0.2629)
 assert tuple(map(float, g1_rows[-1])) == (5.0, 0.4988)
