@@ -1,4 +1,4 @@
-#include "融合器Widget.h"
+#include "FuserWidget.h"
 
 #include "../includes.h"
 #include "../config.h"
@@ -157,16 +157,16 @@ static const char* GetFontPreviewName(int index)
     return fonts[index];
 }
 
-static void RestartDx融合器Window(DxWindowConfig& cfg)
+static void RestartDxFuserWindow(DxWindowConfig& cfg)
 {
     if (g_DxWindow.IsRunning())
-        g_DxWindow.停止();
+        g_DxWindow.Stop();
 
     g_DxWindow.Init(cfg);
     g_DxWindow.Start();
 }
 
-static void ApplyAndSave融合器Config(DxWindowConfig& cfg)
+static void ApplyAndSaveFuserConfig(DxWindowConfig& cfg)
 {
     cfg.defaultFont.italic = false;
 
@@ -174,20 +174,20 @@ static void ApplyAndSave融合器Config(DxWindowConfig& cfg)
     configManager.SaveConfig();
 }
 
-static void RestartAndSave融合器Window(DxWindowConfig& cfg)
+static void RestartAndSaveFuserWindow(DxWindowConfig& cfg)
 {
     cfg.defaultFont.italic = false;
 
     g_DxWindow.SetConfig(cfg);
     configManager.SaveConfig();
 
-    RestartDx融合器Window(cfg);
+    RestartDxFuserWindow(cfg);
 }
 
-void render融合器Window()
+void renderFuserWindow()
 {
-    enum class 融合器Page : int { Control, Window, Render, Diagnostics };
-    static 融合器Page activePage = 融合器Page::Control;
+    enum class FuserPage : int { Control, Window, Render, Diagnostics };
+    static FuserPage activePage = FuserPage::Control;
     static bool firstLoad = true;
 
     if (firstLoad)
@@ -202,7 +202,7 @@ void render融合器Window()
     ImGui::SetNextWindowSizeConstraints(ImVec2(620.0f, 450.0f), ImVec2(viewport->Size.x - 40.0f, viewport->Size.y - 40.0f));
 
     const ImGuiWindowFlags windowFlags = ImGuiWindowFlags_NoCollapse | menuLayout::WidgetMovementFlags(globals::fuserSettingsWindow);
-    if (!ImGui::Begin("融合器", &appMenu::app融合器, windowFlags))
+    if (!ImGui::Begin("融合器", &appMenu::appFuser, windowFlags))
     {
         ImGui::End();
         return;
@@ -213,28 +213,28 @@ void render融合器Window()
 
     DxWindowConfig editorConfig = g_DxWindow.GetConfig();
     ImGui::BeginChild("##fuserNavigation", ImVec2(0.0f, 42.0f), false);
-    const auto nav = [&](const char* icon, const char* label, 融合器Page page)
+    const auto nav = [&](const char* icon, const char* label, FuserPage page)
     {
         if (menuLayout::TopTabButton(icon, label, activePage == page))
             activePage = page;
         ImGui::SameLine();
     };
-    nav(ICON_FA_DISPLAY, "Control", 融合器Page::Control);
-    nav(ICON_FA_DESKTOP, "Window", 融合器Page::Window);
-    nav(ICON_FA_EYE, "Render", 融合器Page::Render);
-    nav(ICON_FA_BUG, "Diagnostics", 融合器Page::Diagnostics);
+    nav(ICON_FA_DISPLAY, "Control", FuserPage::Control);
+    nav(ICON_FA_DESKTOP, "Window", FuserPage::Window);
+    nav(ICON_FA_EYE, "Render", FuserPage::Render);
+    nav(ICON_FA_BUG, "Diagnostics", FuserPage::Diagnostics);
     ImGui::EndChild();
     ImGui::BeginChild("##fuserContent", ImVec2(0.0f, 0.0f), false);
     menuLayout::PushContentInset();
-    if (activePage == 融合器Page::Control)
+    if (activePage == FuserPage::Control)
     {
         const bool running = g_DxWindow.IsRunning();
-        if (menuLayout::Section("融合器 window"))
+        if (menuLayout::Section("Fuser window"))
         {
             if (ImGui::Button(running ? "停止" : "启动", ImVec2(130.0f, 30.0f)))
             {
                 if (running)
-                    g_DxWindow.停止();
+                    g_DxWindow.Stop();
                 else
                 {
                     g_DxWindow.Init(editorConfig);
@@ -244,11 +244,11 @@ void render融合器Window()
             ImGui::SameLine();
             ImGui::TextColored(
                 running ? ImVec4(0.2f, 1.0f, 0.35f, 1.0f) : ImVec4(1.0f, 0.35f, 0.35f, 1.0f),
-                running ? "Running" : "停止ped"
+                running ? "Running" : "Stopped"
             );
         }
     }
-    else if (activePage == 融合器Page::Window)
+    else if (activePage == FuserPage::Window)
     {
         bool changed = false;
         if (menuLayout::Section("Monitor"))
@@ -348,16 +348,16 @@ void render融合器Window()
                 }
 
                 ImGui::TextDisabled(
-                    "Moves every 融合器 draw in physical pixels. Aim is unchanged.");
+                    "Moves every Fuser draw in physical pixels. Aim is unchanged.");
             }
             menuLayout::EndTwoColumns();
         }
         if (changed)
-            ApplyAndSave融合器Config(editorConfig);
+            ApplyAndSaveFuserConfig(editorConfig);
         if (ImGui::Button("重启窗口", ImVec2(150.0f, 28.0f)))
-            RestartAndSave融合器Window(editorConfig);
+            RestartAndSaveFuserWindow(editorConfig);
     }
-    else if (activePage == 融合器Page::Render)
+    else if (activePage == FuserPage::Render)
     {
         bool changed = false;
         if (menuLayout::BeginTwoColumns("##fuserRenderColumns"))
@@ -402,12 +402,12 @@ void render融合器Window()
             changed |= menuLayout::ToggleRow("Bold", "fuserBold", &editorConfig.defaultFont.bold);
         }
         if (changed)
-            ApplyAndSave融合器Config(editorConfig);
+            ApplyAndSaveFuserConfig(editorConfig);
         if (ImGui::Button("立即应用", ImVec2(120.0f, 28.0f)))
-            ApplyAndSave融合器Config(editorConfig);
+            ApplyAndSaveFuserConfig(editorConfig);
         ImGui::SameLine();
         if (ImGui::Button("重启窗口", ImVec2(150.0f, 28.0f)))
-            RestartAndSave融合器Window(editorConfig);
+            RestartAndSaveFuserWindow(editorConfig);
     }
     else
     {
