@@ -139,13 +139,13 @@ namespace
         {
             if (!mem.IsDmaOperational())
             {
-                error = "Connect DMA and wait for EscapeFromTarkov.exe before resolving offsets";
+                error = "解析偏移量前，请连接 DMA 并等待 EscapeFromTarkov.exe 启动";
                 return false;
             }
 
             if (!RefreshAll())
             {
-                error = "The shared DMA session could not complete its initial full cache refresh";
+                error = "共享 DMA 会话无法完成首次完整缓存刷新";
                 return false;
             }
 
@@ -157,31 +157,31 @@ namespace
             }
             if (!pid_)
             {
-                error = "EscapeFromTarkov.exe was not found. Open the game before resolving";
+                error = "未找到 EscapeFromTarkov.exe。请先启动游戏再解析偏移量";
                 return false;
             }
 
             if (!RefreshAll())
             {
-                error = "The shared DMA session could not refresh memory, translations and process information";
+                error = "共享 DMA 会话无法刷新内存、地址转换和进程信息";
                 return false;
             }
             pid_ = 0;
             pid_ = mem.GetPidFromName(kProcessName);
             if (!pid_)
             {
-                error = "EscapeFromTarkov.exe disappeared during the full refresh";
+                error = "完整刷新期间 EscapeFromTarkov.exe 已退出";
                 return false;
             }
 
             if (!mem.GetModuleInfo(kModuleName, moduleBase_, moduleSize_))
             {
-                error = "GameAssembly.dll was not available in the target process";
+                error = "目标进程中不存在 GameAssembly.dll";
                 return false;
             }
             if (!IsPointer(moduleBase_) || !moduleSize_)
             {
-                error = "GameAssembly.dll returned invalid module information";
+                error = "GameAssembly.dll 返回了无效的模块信息";
                 return false;
             }
             return true;
@@ -677,7 +677,7 @@ namespace
         {
             const auto& entries = missingClasses.at(className);
             std::ostringstream detail;
-            detail << "Class not found: " << className << " (used by ";
+            detail << "未找到类：" << className << " (used by ";
             for (std::size_t i = 0; i < entries.size(); ++i)
                 detail << (i ? ", " : "") << entries[i];
             detail << ")";
@@ -704,7 +704,7 @@ namespace
         });
         for (const std::uint64_t address : fieldClasses)
         {
-            diagnostics.push_back("Fields missing from " + missingFieldClasses.at(address) + ":");
+            diagnostics.push_back("以下字段缺失：" + missingFieldClasses.at(address) + ":");
             for (const auto& requested : missingFields.at(address))
                 diagnostics.push_back("  " + requested);
 
@@ -767,7 +767,7 @@ namespace
         std::filesystem::create_directories(path.parent_path(), fileError);
         if (fileError)
         {
-            error = "Could not create the configs folder: " + fileError.message();
+            error = "无法创建 configs 文件夹：" + fileError.message();
             return false;
         }
         auto temporary = path;
@@ -778,13 +778,13 @@ namespace
             output.flush();
             if (!output.good())
             {
-                error = "Could not write the temporary offsets file";
+                error = "无法写入临时偏移量文件";
                 return false;
             }
         }
         if (!MoveFileExW(temporary.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
         {
-            error = "Could not replace offsets.json (Windows error " + std::to_string(GetLastError()) + ")";
+            error = "无法替换 offsets.json（Windows 错误码 " + std::to_string(GetLastError()) + ")";
             std::filesystem::remove(temporary, fileError);
             return false;
         }
@@ -817,7 +817,7 @@ bool EftOffsetService::Load()
     std::ifstream input(path, std::ios::binary);
     if (!input.is_open())
     {
-        SetStatus("Offsets unavailable", "configs/offsets.json was not found");
+        SetStatus("偏移量不可用", "未找到 configs/offsets.json");
         return false;
     }
 
@@ -829,12 +829,12 @@ bool EftOffsetService::Load()
             !document.contains("target") || document.at("target").value("process", std::string{}) != "EscapeFromTarkov.exe" ||
             document.at("target").value("module", std::string{}) != "GameAssembly.dll" ||
             !document.contains("generatedAtUtc") || !document.at("generatedAtUtc").is_string() || document.at("generatedAtUtc").get<std::string>().empty())
-            throw std::runtime_error("unsupported or incomplete schema");
+            throw std::runtime_error("不支持的架构版本或架构不完整");
 
         std::uint64_t tableRva = 0, staticFields = 0;
         if (!ParseValue(document.at("bootstrap").at("typeInfoTableRva"), tableRva) ||
             !ParseValue(document.at("bootstrap").at("il2CppClassStaticFields"), staticFields) || !tableRva || !staticFields)
-            throw std::runtime_error("invalid bootstrap values");
+            throw std::runtime_error("引导参数无效");
 
         const auto& descriptors = Descriptors();
         std::vector<std::uint64_t> values(descriptors.size());
@@ -844,7 +844,7 @@ bool EftOffsetService::Load()
             const auto& value = document.at("offsets").at(descriptor.group).at(descriptor.name);
             if (!ParseValue(value, values[i]) || (descriptor.kind == OffsetKind::TypeIndex && !values[i]) ||
                 (!descriptor.staticField && descriptor.kind == OffsetKind::Field && !values[i]))
-                throw std::runtime_error(std::string("invalid value for ") + descriptor.group + "." + descriptor.name);
+                throw std::runtime_error(std::string("以下参数值无效：") + descriptor.group + "." + descriptor.name);
         }
 
         const auto normalized = nlohmann::ordered_json(document).dump(2) + "\n";
@@ -856,12 +856,12 @@ bool EftOffsetService::Load()
             sdk::Runtime::Il2CppClassStaticFields = staticFields;
             jsonText_ = normalized;
         }
-        SetStatus("Loaded configs/offsets.json");
+        SetStatus("已加载 configs/offsets.json");
         return true;
     }
     catch (const std::exception& exception)
     {
-        SetStatus("Offsets unavailable", std::string("offsets.json was rejected: ") + exception.what());
+        SetStatus("偏移量不可用", std::string("offsets.json 未通过验证：") + exception.what());
         return false;
     }
 }
@@ -886,12 +886,12 @@ bool EftOffsetService::StartResolve()
 {
     if (UnityOffsetService::Instance().IsResolving())
     {
-        SetStatus("Resolver unavailable", "Wait for the active-raid resolver to finish");
+        SetStatus("解析器不可用", "请等待战局内偏移量解析完成");
         return false;
     }
     if (!mem.IsDmaOperational())
     {
-        SetStatus("Resolver unavailable", "Connect DMA and wait for EscapeFromTarkov.exe before resolving offsets");
+        SetStatus("解析器不可用", "解析偏移量前，请连接 DMA 并等待 EscapeFromTarkov.exe 启动");
         return false;
     }
 
@@ -901,7 +901,7 @@ bool EftOffsetService::StartResolve()
     if (worker_.joinable())
         worker_.join();
     BeginResolveLog();
-    SetStatus("Starting full offset scan with the Unity stage...");
+    SetStatus("正在启动完整偏移量扫描（包含 Unity 阶段）…");
     worker_ = std::thread([this] { ResolveWorker(); });
     return true;
 }
@@ -921,44 +921,44 @@ void EftOffsetService::ResolveWorker()
         }
     } finish{*this, resolving_};
 
-    SetStatus("Stage 1/2: resolving and validating active-raid Unity offsets...");
+    SetStatus("阶段 1/2：正在解析并验证战局内 Unity 偏移量…");
     auto& unityService = UnityOffsetService::Instance();
     if (!unityService.ResolveForFullScan())
     {
         std::string unityError = unityService.LastError();
         if (unityError.empty())
             unityError = unityService.Status();
-        SetStatus("Full scan failed during the Unity stage; existing managed offsets were kept", unityError);
+        SetStatus("Unity 阶段扫描失败；已保留现有托管偏移量", unityError);
         return;
     }
-    AppendResolveLog("Unity stage: " + unityService.Status());
+    AppendResolveLog("Unity 阶段：" + unityService.Status());
 
-    SetStatus("Stage 2/2: using the shared managed DMA session...");
+    SetStatus("阶段 2/2：正在使用共享托管 DMA 会话…");
     ResolverSession session;
     std::string error;
     if (!session.Open(error))
     {
-        SetStatus("Full scan failed during the managed stage", error);
+        SetStatus("托管阶段扫描失败", error);
         return;
     }
 
-    SetStatus("Stage 2/2: signature-scanning the IL2CPP type table...");
+    SetStatus("阶段 2/2：正在通过特征码扫描 IL2CPP 类型表…");
     const auto tableRva = ResolveTypeInfoTable(session);
     if (!tableRva)
     {
-        SetStatus("Full scan failed during the managed stage", "The GameAssembly type information table could not be located or validated by signatures or the stored fallback");
+        SetStatus("托管阶段扫描失败", "无法通过特征码或已保存的备用信息定位并验证 GameAssembly 类型信息表");
         return;
     }
-    AppendResolveLog("Resolved TypeInfoTable RVA: " + Hex(tableRva));
+    AppendResolveLog("已解析 TypeInfoTable RVA：" + Hex(tableRva));
 
     std::uint64_t table = 0;
     if (!session.Read(session.ModuleBase() + tableRva, table) || !IsPointer(table))
     {
-        SetStatus("Full scan failed during the managed stage", "The resolved type table pointer could not be read");
+        SetStatus("托管阶段扫描失败", "无法读取已解析的类型表指针");
         return;
     }
 
-    SetStatus("Stage 2/2: reading target IL2CPP classes and fields...");
+    SetStatus("阶段 2/2：正在读取目标 IL2CPP 类和字段…");
     const auto classes = ReadTargetClasses(session, table);
     std::vector<std::uint64_t> values;
     std::vector<std::string> requiredMissing;
@@ -966,36 +966,36 @@ void EftOffsetService::ResolveWorker()
     std::vector<std::string> diagnostics;
     if (!ResolveValues(session, classes, values, requiredMissing, optionalMissing, diagnostics))
     {
-        AppendResolveLog("Unresolved required offsets (" + std::to_string(requiredMissing.size()) + "):");
+        AppendResolveLog("未解析的必需偏移量（" + std::to_string(requiredMissing.size()) + "):");
         for (const auto& item : requiredMissing)
             AppendResolveLog("  - " + item);
         if (!optionalMissing.empty())
         {
-            AppendResolveLog("Unresolved optional offsets retained at their previous values (" + std::to_string(optionalMissing.size()) + "):");
+            AppendResolveLog("未解析的可选偏移量已保留原值（" + std::to_string(optionalMissing.size()) + "):");
             for (const auto& item : optionalMissing)
                 AppendResolveLog("  - " + item);
         }
-        AppendResolveLog("Resolver diagnostics:");
+        AppendResolveLog("解析器诊断信息：");
         for (const auto& detail : diagnostics)
             AppendResolveLog(detail);
 
         std::ostringstream message;
-        message << "Required offsets were not resolved (" << requiredMissing.size() << "): ";
+        message << "必需偏移量未能解析（" << requiredMissing.size() << "): ";
         const auto shown = (std::min)(requiredMissing.size(), static_cast<std::size_t>(8));
         for (std::size_t i = 0; i < shown; ++i)
             message << (i ? ", " : "") << requiredMissing[i];
         if (requiredMissing.size() > shown)
             message << ", ...";
-        SetStatus("Full scan failed during the managed stage; existing managed offsets were kept", message.str());
+        SetStatus("托管阶段扫描失败；已保留现有托管偏移量", message.str());
         return;
     }
 
     if (!optionalMissing.empty())
     {
-        AppendResolveLog("Optional offsets not resolved; previous values were retained (" + std::to_string(optionalMissing.size()) + "):");
+        AppendResolveLog("可选偏移量未解析；已保留原值（" + std::to_string(optionalMissing.size()) + "):");
         for (const auto& item : optionalMissing)
             AppendResolveLog("  - " + item);
-        AppendResolveLog("Resolver diagnostics:");
+        AppendResolveLog("解析器诊断信息：");
         for (const auto& detail : diagnostics)
             AppendResolveLog(detail);
     }
@@ -1011,7 +1011,7 @@ void EftOffsetService::ResolveWorker()
     const std::string jsonText = document.dump(2) + "\n";
     if (!WriteAtomically(FilePath(), jsonText, error))
     {
-        SetStatus("Full scan failed while saving; existing managed offsets were kept", error);
+        SetStatus("保存期间完整扫描失败；已保留现有托管偏移量", error);
         return;
     }
 
@@ -1023,7 +1023,7 @@ void EftOffsetService::ResolveWorker()
         sdk::Runtime::TypeInfoTableRva = tableRva;
         jsonText_ = jsonText;
     }
-    SetStatus("Full scan complete: loaded 7 Unity and " + std::to_string(values.size()) + " EFT offsets");
+    SetStatus("完整扫描完成：已加载 7 个 Unity 偏移量和 " + std::to_string(values.size()) + " 个 EFT 偏移量");
 }
 
 bool EftOffsetService::IsResolving() const noexcept
@@ -1038,7 +1038,7 @@ void EftOffsetService::SetStatus(std::string status, std::string error)
     {
         resolveLog_ += "[" + LogTime() + "] " + status + "\n";
         if (!error.empty())
-            resolveLog_ += "[" + LogTime() + "] ERROR: " + error + "\n";
+            resolveLog_ += "[" + LogTime() + "] 错误：" + error + "\n";
     }
     status_ = std::move(status);
     lastError_ = std::move(error);
