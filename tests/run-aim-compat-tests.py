@@ -37,6 +37,8 @@ assert '{"leadLatencyMs", a.leadLatencyMs}' in CONFIG
 assert '{"leadScale", a.leadScale}' in CONFIG
 assert 'a.leadLatencyMs = std::clamp' in CONFIG
 assert 'a.leadScale = std::clamp' in CONFIG
+assert 'std::isfinite(leadLatencyMs)' in CONFIG
+assert 'std::isfinite(aimGlobals::leadLatencyMs)' in AIM
 assert 'target.safeLock = silentAim.value("safeLock"' in CONFIG
 assert 'target.disableReLock = legacy.value("disableReLock"' in CONFIG
 assert 'm_relockBlocked' in AIM
