@@ -179,14 +179,14 @@ bool WebRadar::Start(std::uint16_t port) {
     m_viewerToken = MakeToken();
 
     if (m_sessionId.empty() || m_hostSecret.empty() || m_viewerToken.empty()) {
-        m_error = "Could not generate WebRadar session credentials";
+        m_error = "无法生成 WebRadar 会话凭据";
         m_sessionId.clear();
         m_hostSecret.clear();
         m_viewerToken.clear();
         return false;
     }
 
-    m_status = "Connecting to Cloudflare...";
+    m_status = "正在连接 Cloudflare…";
     m_connected.store(false, std::memory_order_release);
     m_frame.store(std::make_shared<const std::string>(R"({"type":"state","raid":false,"map":"","players":[],"exfils":[]})"), std::memory_order_release);
     m_lootFrame.store(std::make_shared<const std::string>(R"({"type":"loot","items":[]})"), std::memory_order_release);
@@ -480,8 +480,8 @@ void WebRadar::WebSocketLoop(std::stop_token stop) {
         m_connected.store(false, std::memory_order_release);
         {
             std::lock_guard<std::mutex> lock(m_mutex);
-            m_status = "Cloudflare disconnected - reconnecting...";
-            m_error = "WebSocket send failed (" + std::to_string(result) + ")";
+            m_status = "Cloudflare 已断开，正在重新连接…";
+            m_error = "WebSocket 发送失败（" + std::to_string(result) + ")";
         }
         client.Reset();
     };
@@ -496,7 +496,7 @@ void WebRadar::WebSocketLoop(std::stop_token stop) {
                 sessionId = m_sessionId;
                 hostSecret = m_hostSecret;
                 viewerToken = m_viewerToken;
-                m_status = "Connecting to Cloudflare...";
+                m_status = "正在连接 Cloudflare…";
             }
 
             std::string error;
@@ -504,7 +504,7 @@ void WebRadar::WebSocketLoop(std::stop_token stop) {
                 m_connected.store(false, std::memory_order_release);
                 {
                     std::lock_guard<std::mutex> lock(m_mutex);
-                    m_status = "Cloudflare connection failed";
+                    m_status = "Cloudflare 连接失败";
                     m_error = error;
                 }
 
@@ -516,7 +516,7 @@ void WebRadar::WebSocketLoop(std::stop_token stop) {
             m_connected.store(true, std::memory_order_release);
             {
                 std::lock_guard<std::mutex> lock(m_mutex);
-                m_status = "Cloudflare connected";
+                m_status = "Cloudflare 已连接";
                 m_error.clear();
             }
 
