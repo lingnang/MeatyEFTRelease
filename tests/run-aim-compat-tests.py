@@ -7,6 +7,7 @@ then checks source-level integration guards for prediction fallback and Aimview.
 """
 from pathlib import Path
 import os
+import shutil
 import subprocess
 import tempfile
 
@@ -140,20 +141,22 @@ with tempfile.TemporaryDirectory(prefix="meaty-aim-compat-") as temporary:
     try:
         subprocess.run(command, cwd=temp, shell=True, check=True)
     except (FileNotFoundError, subprocess.CalledProcessError):
-        vswhere = Path(os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")) / "Microsoft Visual Studio/Installer/vswhere.exe"
-        if not vswhere.exists():
-            raise
-        install = subprocess.check_output([
-            str(vswhere), "-latest", "-products", "*",
+        vswhere = shutil.which("vswhere")
+        if not vswhere:
+            candidate = Path(os.environ.get("ProgramFiles(x86)", r"C:\\Program Files (x86)")) / "Microsoft Visual Studio/Installer/vswhere.exe"
+            if candidate.exists():
+                vswhere = str(candidate)
+        if not vswhere:
+            raise RuntimeError("vswhere.exe was not found; cannot initialize the Visual Studio C++ toolchain")
+        dev_scripts = subprocess.check_output([
+            vswhere, "-latest", "-products", "*",
             "-requires", "Microsoft.VisualStudio.Component.VC.Tools.x86.x64",
-            "-property", "installationPath"
-        ], text=True).strip()
-        if not install:
-            raise RuntimeError("Visual Studio C++ Build Tools were not found")
-        vsdevcmd = Path(install) / "Common7/Tools/VsDevCmd.bat"
-        if not vsdevcmd.exists():
-            raise RuntimeError(f"Visual Studio developer command script not found: {vsdevcmd}")
+            "-find", r"Common7\\Tools\\VsDevCmd.bat"
+        ], text=True).splitlines()
+        if not dev_scripts:
+            raise RuntimeError("Visual Studio C++ Build Tools or VsDevCmd.bat were not found")
+        vsdevcmd = dev_scripts[0].strip()
         command = f'call "{vsdevcmd}" -arch=x64 -host_arch=x64 >nul && cl /nologo /std:c++20 /EHsc /I"{APP}" "{source}" /Fe:"{exe}"'
-        subprocess.run(["cmd", "/c", command], cwd=temp, check=True)
+        subprocess.run(command, cwd=temp, shell=True, check=True)
     subprocess.run([str(exe)], cwd=temp, check=True)
 print("PASS: Aim compatibility source integration guards")
