@@ -29,7 +29,9 @@ def extract_function(source: str, signature: str) -> str:
     return source[start:end]
 
 # Guard the integration behavior which depends on player snapshots and UI state.
-assert 'else if (j.contains("aimbot") && j["aimbot"].is_object())' in CONFIG
+assert 'j.contains("dmaToolkit")' in CONFIG
+assert 'j["dmaToolkit"].contains("aimbot")' in CONFIG
+assert 'migrateLegacyAimbotConfig(j["dmaToolkit"].at("aimbot"), aim_)' in CONFIG
 assert 'migrateLegacyAimbotConfig(j.at("aimbot"), aim_)' in CONFIG
 assert 'if (!freshVelocity)\n            return std::nullopt;' not in AIM
 assert 'if (aimGlobals::predictionEnabled && !prediction.enabled)' not in AIM
@@ -90,11 +92,15 @@ int main() {
     assert(mapLegacyAimbotBone(23) == RFoot);
     assert(mapLegacyAimbotBone(9999) == Spine);
 
+    // Exercise the exact legacy file nesting: dmaToolkit.aimbot.
+    const nlohmann::json legacyRoot = {
+        {"dmaToolkit", {{"aimbot", {
+            {"enabled", true}, {"targetingMode", 2}, {"fov", 150.0},
+            {"distance", 500.0}, {"bone", 37}, {"headshotAI", true}
+        }}}}
+    };
     aimGlobals cfg;
-    migrateLegacyAimbotConfig(nlohmann::json{
-        {"enabled", true}, {"targetingMode", 2}, {"fov", 150.0},
-        {"distance", 500.0}, {"bone", 37}, {"headshotAI", true}
-    }, cfg);
+    migrateLegacyAimbotConfig(legacyRoot.at("dmaToolkit").at("aimbot"), cfg);
     assert(cfg.aimEnabled && cfg.predictionEnabled);
     assert(cfg.targetMode == TargetMode::CQB);
     assert(cfg.aimFOV == 150.0f && cfg.aimDistance == 500);
