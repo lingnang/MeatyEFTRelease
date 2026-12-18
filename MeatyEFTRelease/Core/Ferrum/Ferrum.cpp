@@ -623,7 +623,7 @@ std::string FerrumController::GetWin32ErrorMessage(DWORD errorCode)
     char* messageBuffer = nullptr;
     const DWORD length = FormatMessageA(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS, nullptr, errorCode,
                                         MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), reinterpret_cast<LPSTR>(&messageBuffer), 0, nullptr);
-    std::string message = length && messageBuffer ? std::string(messageBuffer, length) : "Win32 error " + std::to_string(errorCode);
+    std::string message = length && messageBuffer ? std::string(messageBuffer, length) : "Win32 错误码 " + std::to_string(errorCode);
     if (messageBuffer)
         LocalFree(messageBuffer);
     TrimInPlace(message);
