@@ -1,0 +1,33 @@
+name: Windows Release Build
+
+on:
+  push:
+    branches:
+      - feature/chinese-i18n
+  pull_request:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release-x64:
+    name: Build Release x64
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Set up NuGet
+        uses: NuGet/setup-nuget@v2
+
+      - name: Restore native NuGet packages
+        run: nuget restore MeatyEFTRelease/packages.config -PackagesDirectory packages
+
+      - name: Build Release x64
+        run: msbuild MeatyEFTRelease/MeatyEFTRelease.vcxproj /m /p:Configuration=Release /p:Platform=x64 /p:RestorePackagesConfig=true /verbosity:minimal
