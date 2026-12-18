@@ -1026,7 +1026,7 @@ std::string MakcuController::GetWin32ErrorMessage(DWORD errorCode)
     );
 
     if (length == 0 || !messageBuffer)
-        return "Win32 error " + std::to_string(errorCode);
+        return "Win32 错误码 " + std::to_string(errorCode);
 
     std::string message(
         messageBuffer,
