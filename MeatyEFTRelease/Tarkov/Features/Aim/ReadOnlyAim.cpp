@@ -133,17 +133,36 @@ std::optional<TargetResult> ReadOnlyAim::buildTargetResult(const Player& entity,
     if (prediction.enabled)
     {
         const auto now = std::chrono::steady_clock::now();
-        const bool freshVelocity = entity.worldVelocityValid && entity.lastWorldVelocityUpdate != std::chrono::steady_clock::time_point{} &&
-            now >= entity.lastWorldVelocityUpdate && now - entity.lastWorldVelocityUpdate <= std::chrono::milliseconds(250);
-        if (!freshVelocity)
-            return std::nullopt;
+        const bool freshVelocity = entity.worldVelocityValid &&
+            entity.lastWorldVelocityUpdate != std::chrono::steady_clock::time_point{} &&
+            now >= entity.lastWorldVelocityUpdate &&
+            now - entity.lastWorldVelocityUpdate <= std::chrono::milliseconds(250);
 
-        const BallisticSimulationResult simulation = BallisticsCalculator::Simulate(prediction.sourcePosition, selectedBoneWorldPos, prediction.ballistics);
-        if (!simulation.valid)
-            return std::nullopt;
+        const glm::vec3 velocity = entity.worldVelocity;
+        const float velocityLengthSq = glm::dot(velocity, velocity);
+        const bool usableVelocity = freshVelocity &&
+            std::isfinite(velocity.x) &&
+            std::isfinite(velocity.y) &&
+            std::isfinite(velocity.z) &&
+            std::isfinite(velocityLengthSq) &&
+            velocityLengthSq >= 0.01f &&
+            velocityLengthSq <= 400.0f;
 
-        selectedBoneWorldPos += entity.worldVelocity * simulation.travelTime;
-        selectedBoneWorldPos.y += simulation.dropCompensation;
+        const BallisticSimulationResult simulation = BallisticsCalculator::Simulate(
+            prediction.sourcePosition,
+            selectedBoneWorldPos,
+            prediction.ballistics);
+
+        // Prediction is an enhancement, not a target-availability gate. If velocity
+        // is stale, retain ballistic drop only; if the trajectory cannot be solved,
+        // retain the unadjusted bone position just as the source does with zero output.
+        if (simulation.valid)
+        {
+            if (usableVelocity)
+                selectedBoneWorldPos += velocity * simulation.travelTime;
+
+            selectedBoneWorldPos.y += simulation.dropCompensation;
+        }
     }
 
     glm::vec2 selectedBoneScreenPos{};
@@ -486,11 +505,8 @@ void ReadOnlyAim::aimTask()
         }
     }
 
-    if (aimGlobals::predictionEnabled && !prediction.enabled)
-    {
-        pauseTargetState(keyIsHeld);
-        return;
-    }
+    // Missing or temporarily invalid ammo data disables prediction only; it must not
+    // suppress ordinary target selection and read-only screen-space assistance.
 
     const auto liveTarget = findBestTarget(
         snapshot,
