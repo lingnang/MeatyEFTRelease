@@ -307,7 +307,7 @@ void drawWidgetTopLoot()
         return;
 
     const PlayerLocalStateSnapshot localState = registeredPlayers.getLocalStateSnapshot();
-    const std::string windowNameMain = "Top Loot";
+    const std::string windowNameMain = "高价值战利品";
     const ImGuiWindowFlags flags =
         ImGuiWindowFlags_NoCollapse |
         ImGuiWindowFlags_NoResize |
@@ -1270,7 +1270,7 @@ void drawWidgetExfils()
     if ((radarGlobals::minimalView && appGlobals::runRadar.load()) || !appMenu::widgetExfil)
         return;
 
-    std::string windowNameMain = "Raid Extracts";
+    std::string windowNameMain = "战局撤离点";
     const ImGuiWindowFlags flagss =
         ImGuiWindowFlags_NoCollapse |
         ImGuiWindowFlags_NoResize |
@@ -1311,7 +1311,7 @@ void drawWidgetExfils()
                 ImGui::Text("%s", cache.extractName.c_str());
 
                 ImGui::TableSetColumnIndex(1);
-                ImGui::Text("%s", cache.status.c_str());
+                ImGui::Text("%s", cache.status == "Open" ? "开放" : cache.status == "Closed" ? "关闭" : cache.status.find("Pending") != std::string::npos ? "待确认" : cache.status.c_str());
 
                 ImGui::TableSetColumnIndex(2);
                 ImGui::Text("%sm", std::to_string(cache.distance).c_str());
