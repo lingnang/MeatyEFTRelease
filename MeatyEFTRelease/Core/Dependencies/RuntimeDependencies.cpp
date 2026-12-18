@@ -28,7 +28,7 @@ namespace
         LPSTR message = nullptr;
         const DWORD length = FormatMessageA(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS, nullptr, error,
                                             MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), reinterpret_cast<LPSTR>(&message), 0, nullptr);
-        std::string result = length && message ? std::string(message, length) : "Windows error " + std::to_string(error);
+        std::string result = length && message ? std::string(message, length) : "Windows 错误码 " + std::to_string(error);
         if (message)
             LocalFree(message);
         while (!result.empty() && (result.back() == '\r' || result.back() == '\n'))
@@ -106,24 +106,24 @@ namespace
     std::string RecoveryInstructions()
     {
         std::ostringstream message;
-        message << "How to get the correct files:\n"
-                << " 1. Recommended: visit the MeatyEFT Discord for the current ready-to-use application files:\n"
+        message << "如何获取正确的依赖文件：\n"
+                << " 1. 推荐方式：访问 MeatyEFT Discord，获取当前可直接使用的应用程序文件：\n"
                 << "    " << kDiscordUrl << "\n\n"
-                << " 2. Manual option: download the Windows x64 bundle for the required MemProcFS release from:\n"
+                << " 2. 手动方式：从以下地址下载对应 MemProcFS 版本的 Windows x64 依赖包：\n"
                 << "    " << kMemProcFsReleaseUrl << MemProcFSBundle::Tag << "\n\n"
-                << "Replace vmm.dll, leechcore.dll, FTD3XX.dll, FTD3XXWU.dll and info.db together, then restart MeatyEFT. "
-                << "Do not mix files from different releases.";
+                << "请同时替换 vmm.dll、leechcore.dll、FTD3XX.dll、FTD3XXWU.dll 和 info.db，然后重新启动 MeatyEFT。"
+                << "请勿混用不同版本发布包中的文件。";
         return message.str();
     }
 
     std::string RecoveryMessage(const std::vector<std::string>& problems)
     {
         std::ostringstream message;
-        message << "The required native memory files are missing, outdated or incompatible.\n\n"
-                << "Required bundle: " << RuntimeDependencies::BundleName << "\n\nProblems:\n";
+        message << "缺少必需的原生内存依赖文件，或文件已过期、不兼容。\n\n"
+                << "所需依赖包：" << RuntimeDependencies::BundleName << "\n\n问题列表：\n";
         for (const auto& problem : problems)
             message << " - " << problem << "\n";
-        message << "\nStartup has been stopped before DMA was loaded.\n\n"
+        message << "\nDMA 加载前已中止程序启动。\n\n"
                 << RecoveryInstructions();
         return message.str();
     }
@@ -133,7 +133,7 @@ RuntimeDependencies::ValidationResult RuntimeDependencies::Validate(const std::f
 {
     std::vector<std::string> problems;
     if (applicationDirectory.empty())
-        problems.emplace_back("The application directory could not be resolved");
+        problems.emplace_back("无法确定应用程序目录");
 
     for (const auto& expected : MemProcFSBundle::Files)
     {
@@ -141,7 +141,7 @@ RuntimeDependencies::ValidationResult RuntimeDependencies::Validate(const std::f
         std::error_code error;
         if (!std::filesystem::is_regular_file(path, error) || error)
         {
-            problems.emplace_back(path.filename().string() + " is missing");
+            problems.emplace_back(path.filename().string() + " 缺失");
             continue;
         }
 
@@ -149,17 +149,17 @@ RuntimeDependencies::ValidationResult RuntimeDependencies::Validate(const std::f
         {
             const std::string actualHash = CalculateSha256(path);
             if (actualHash != expected.sha256)
-                problems.emplace_back(path.filename().string() + " does not match the required release");
+                problems.emplace_back(path.filename().string() + " 与所需发布版本不匹配");
         }
         catch (const std::exception&)
         {
-            problems.emplace_back(path.filename().string() + " could not be verified");
+            problems.emplace_back(path.filename().string() + " 无法通过完整性校验");
         }
     }
 
     if (!problems.empty())
         return {false, RecoveryMessage(problems)};
-    return {true, std::string("Validated ") + BundleName};
+    return {true, std::string("已验证 ") + BundleName};
 }
 
 bool RuntimeDependencies::Load(const std::filesystem::path& applicationDirectory, std::string& error)
@@ -179,8 +179,8 @@ bool RuntimeDependencies::Load(const std::filesystem::path& applicationDirectory
         if (!module)
         {
             const DWORD lastError = GetLastError();
-            error = "Could not load " + path.filename().string() + ": " + WindowsError(lastError) +
-                    "\n\nA missing Microsoft Visual C++ runtime may also cause this error.\n\n" + RecoveryInstructions();
+            error = "无法加载 " + path.filename().string() + ": " + WindowsError(lastError) +
+                    "\n\n缺少 Microsoft Visual C++ 运行库也可能导致此错误。\n\n" + RecoveryInstructions();
             for (auto iterator = gModules.rbegin(); iterator != gModules.rend(); ++iterator)
                 FreeLibrary(*iterator);
             gModules.clear();
@@ -205,14 +205,14 @@ bool RuntimeDependencies::ValidateVmmHandle(VMM_HANDLE handle, std::string& erro
         !VMMDLL_ConfigGet(handle, VMMDLL_OPT_CONFIG_VMM_VERSION_MINOR, &minor) ||
         !VMMDLL_ConfigGet(handle, VMMDLL_OPT_CONFIG_VMM_VERSION_REVISION, &revision))
     {
-        error = "The loaded vmm.dll did not report its runtime version";
+        error = "已加载的 vmm.dll 未能报告运行时版本";
         return false;
     }
 
     if (major != MemProcFSBundle::VmmMajor || minor != MemProcFSBundle::VmmMinor || revision != MemProcFSBundle::VmmRevision)
     {
-        error = "Loaded VMM runtime " + std::to_string(major) + "." + std::to_string(minor) + "." + std::to_string(revision) +
-                " does not match the required runtime " + std::to_string(MemProcFSBundle::VmmMajor) + "." +
+        error = "已加载的 VMM 运行时版本 " + std::to_string(major) + "." + std::to_string(minor) + "." + std::to_string(revision) +
+                " 与所需运行时版本不匹配 " + std::to_string(MemProcFSBundle::VmmMajor) + "." +
                 std::to_string(MemProcFSBundle::VmmMinor) + "." + std::to_string(MemProcFSBundle::VmmRevision);
         return false;
     }
