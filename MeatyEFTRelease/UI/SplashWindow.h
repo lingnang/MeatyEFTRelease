@@ -58,7 +58,7 @@ public:
 
         if (startupStatus != Gdiplus::Ok)
         {
-            lastError_ = L"GdiplusStartup failed. GDI+ status: " + std::to_wstring(static_cast<int>(startupStatus));
+            lastError_ = L"GDI+ 初始化失败。状态码：" + std::to_wstring(static_cast<int>(startupStatus));
 
             return false;
         }
@@ -68,7 +68,7 @@ public:
         if (!LoadPngResource(resourceId))
         {
             if (lastError_.empty())
-                lastError_ = L"LoadPngResource failed.";
+                lastError_ = L"加载 PNG 资源失败。";
 
             return false;
         }
@@ -92,7 +92,7 @@ public:
 
             if (error != ERROR_CLASS_ALREADY_EXISTS)
             {
-                lastError_ = L"RegisterClassExW failed. Win32 error: " + std::to_wstring(error);
+                lastError_ = L"注册窗口类失败。Win32 错误：" + std::to_wstring(error);
 
                 return false;
             }
@@ -139,7 +139,7 @@ public:
         {
             const DWORD error = GetLastError();
 
-            lastError_ = L"CreateWindowExW failed. Win32 error: " + std::to_wstring(error);
+            lastError_ = L"创建窗口失败。Win32 错误：" + std::to_wstring(error);
 
             return false;
         }
@@ -169,7 +169,7 @@ public:
         {
             const DWORD error = GetLastError();
 
-            lastError_ = L"SetLayeredWindowAttributes failed. Win32 error: " + std::to_wstring(error);
+            lastError_ = L"设置分层窗口属性失败。Win32 错误：" + std::to_wstring(error);
 
             DestroyWindow(hwnd_);
             hwnd_ = nullptr;
@@ -435,7 +435,7 @@ private:
 
         if (!moduleHandle)
         {
-            lastError_ = L"GetModuleHandleW failed. Win32 error: " + std::to_wstring(GetLastError());
+            lastError_ = L"获取模块句柄失败。Win32 错误：" + std::to_wstring(GetLastError());
 
             return false;
         }
@@ -453,12 +453,12 @@ private:
                 const DWORD pngError = GetLastError();
 
                 lastError_ =
-                    L"Embedded logo resource was not found.\n\n"
-                    L"Resource ID: " +
+                    L"未找到内嵌的徽标资源。\n\n"
+                    L"资源 ID：" +
                     std::to_wstring(resourceId) +
-                    L"\nRCDATA error: " +
+                    L"\nRCDATA 错误：" +
                     std::to_wstring(rcDataError) +
-                    L"\nPNG error: " +
+                    L"\nPNG 错误：" +
                     std::to_wstring(pngError);
 
                 return false;
@@ -469,7 +469,7 @@ private:
 
         if (!loadedResource)
         {
-            lastError_ = L"LoadResource failed. Win32 error: " + std::to_wstring(GetLastError());
+            lastError_ = L"加载资源失败。Win32 错误：" + std::to_wstring(GetLastError());
 
             return false;
         }
@@ -478,7 +478,7 @@ private:
 
         if (resourceSize == 0)
         {
-            lastError_ = L"SizeofResource returned zero for the logo.";
+            lastError_ = L"徽标资源大小为零。";
 
             return false;
         }
@@ -487,7 +487,7 @@ private:
 
         if (!resourceData)
         {
-            lastError_ = L"LockResource returned null.";
+            lastError_ = L"锁定资源失败，返回空指针。";
 
             return false;
         }
@@ -496,7 +496,7 @@ private:
 
         if (!imageMemory)
         {
-            lastError_ = L"GlobalAlloc failed. Win32 error: " + std::to_wstring(GetLastError());
+            lastError_ = L"全局内存分配失败。Win32 错误：" + std::to_wstring(GetLastError());
 
             return false;
         }
@@ -509,7 +509,7 @@ private:
 
             GlobalFree(imageMemory);
 
-            lastError_ = L"GlobalLock failed. Win32 error: " + std::to_wstring(error);
+            lastError_ = L"锁定全局内存失败。Win32 错误：" + std::to_wstring(error);
 
             return false;
         }
@@ -526,7 +526,7 @@ private:
         {
             GlobalFree(imageMemory);
 
-            lastError_ = L"CreateStreamOnHGlobal failed. HRESULT: " + std::to_wstring(static_cast<long>(streamResult));
+            lastError_ = L"创建内存流失败。HRESULT：" + std::to_wstring(static_cast<long>(streamResult));
 
             return false;
         }
@@ -537,7 +537,7 @@ private:
         {
             stream->Release();
 
-            lastError_ = L"GDI+ Image::FromStream returned null.";
+            lastError_ = L"GDI+ 无法从数据流创建图像。";
 
             return false;
         }
@@ -548,7 +548,7 @@ private:
         {
             stream->Release();
 
-            lastError_ = L"GDI+ failed to decode the embedded PNG. Status: " +
+            lastError_ = L"GDI+ 解码内嵌 PNG 失败。状态码：" +
                 std::to_wstring(static_cast<int>(decodeStatus));
 
             return false;
@@ -560,7 +560,7 @@ private:
         {
             stream->Release();
 
-            lastError_ = L"GDI+ Image::Clone returned null.";
+            lastError_ = L"GDI+ 图像克隆失败。";
 
             return false;
         }
@@ -571,7 +571,7 @@ private:
 
         if (image_->GetLastStatus() != Gdiplus::Ok)
         {
-            lastError_ = L"The cloned GDI+ image is invalid. Status: " +
+            lastError_ = L"克隆后的 GDI+ 图像无效。状态码：" +
                 std::to_wstring(
                     static_cast<int>(
                         image_->GetLastStatus()
@@ -631,5 +631,5 @@ private:
     std::unique_ptr<Gdiplus::Image> image_;
 
     std::mutex statusMutex_;
-    std::wstring status_ = L"Starting application...";
+    std::wstring status_ = L"正在启动程序…";
 };
