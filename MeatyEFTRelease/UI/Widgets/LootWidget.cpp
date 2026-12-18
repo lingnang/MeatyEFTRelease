@@ -270,13 +270,13 @@ static void DrawLootListInfoTooltip(const LootEntity& loot)
 
     ImGui::Separator();
 
-    ImGui::Text("isItem: %s", loot.isItem() ? "true" : "false");
-    ImGui::Text("isContainer: %s", loot.isContainer() ? "true" : "false");
-    ImGui::Text("isQuestItem: %s", loot.isQuestItem() ? "true" : "false");
-    ImGui::Text("isCorpse: %s", loot.isCorpse() ? "true" : "false");
-    ImGui::Text("wanted: %s", loot.wanted ? "true" : "false");
-    ImGui::Text("filterWanted: %s", loot.filterWanted ? "true" : "false");
-    ImGui::Text("forceWanted: %s", loot.forceWanted ? "true" : "false");
+    ImGui::Text("isItem: %s", loot.isItem() ? "是" : "否");
+    ImGui::Text("isContainer: %s", loot.isContainer() ? "是" : "否");
+    ImGui::Text("isQuestItem: %s", loot.isQuestItem() ? "是" : "否");
+    ImGui::Text("isCorpse: %s", loot.isCorpse() ? "是" : "否");
+    ImGui::Text("wanted: %s", loot.wanted ? "是" : "否");
+    ImGui::Text("filterWanted: %s", loot.filterWanted ? "是" : "否");
+    ImGui::Text("forceWanted: %s", loot.forceWanted ? "是" : "否");
 
     ImGui::Text("color: %.2f, %.2f, %.2f, %.2f",
         loot.color.x, loot.color.y, loot.color.z, loot.color.w);
@@ -1689,7 +1689,7 @@ void renderLootFiltersMenu()
                 {
                     ImGui::SetCursorPos(ImVec2(panelMargin + 10.0f, bottomPanelY + 10.0f));
                     ImGui::SetNextItemWidth(220.0f);
-                    if (ImGui::SliderInt(("Fuser distance##" + std::to_string(selectedFilterIt->id)).c_str(), &selectedFilterIt->fuserDistance, 5, 1000, "%d m"))
+                    if (ImGui::SliderInt(("融合器显示距离##" + std::to_string(selectedFilterIt->id)).c_str(), &selectedFilterIt->fuserDistance, 5, 1000, "%d m"))
                         configManager.SaveLootFilterConfig();
                 }
 
