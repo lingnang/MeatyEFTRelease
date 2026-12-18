@@ -33,6 +33,10 @@ assert 'j.contains("dmaToolkit")' in CONFIG
 assert 'j["dmaToolkit"].contains("aimbot")' in CONFIG
 assert 'migrateLegacyAimbotConfig(j["dmaToolkit"].at("aimbot"), aim_)' in CONFIG
 assert 'migrateLegacyAimbotConfig(j.at("aimbot"), aim_)' in CONFIG
+assert '{"leadLatencyMs", a.leadLatencyMs}' in CONFIG
+assert '{"leadScale", a.leadScale}' in CONFIG
+assert 'a.leadLatencyMs = std::clamp' in CONFIG
+assert 'a.leadScale = std::clamp' in CONFIG
 assert 'if (!freshVelocity)\n            return std::nullopt;' not in AIM
 assert 'if (aimGlobals::predictionEnabled && !prediction.enabled)' not in AIM
 assert 'm_targetVelocitySamples' in AIM
@@ -69,6 +73,8 @@ enum class TargetMode { FOV, CQB };
 struct aimGlobals {
     bool aimEnabled = false;
     bool predictionEnabled = false;
+    float leadLatencyMs = 30.0f;
+    float leadScale = 1.0f;
     float aimFOV = 50.0f;
     int aimDistance = 100;
     boneListIndexes aiBone = Head;
@@ -100,7 +106,8 @@ int main() {
     const nlohmann::json legacyRoot = {
         {"dmaToolkit", {{"aimbot", {
             {"enabled", true}, {"targetingMode", 2}, {"fov", 150.0},
-            {"distance", 500.0}, {"bone", 37}, {"headshotAI", true}
+            {"distance", 500.0}, {"bone", 37}, {"headshotAI", true},
+            {"leadLatencyMs", 45.0}, {"leadScale", 1.25}
         }}}}
     };
     aimGlobals cfg;
@@ -109,15 +116,18 @@ int main() {
     assert(cfg.targetMode == TargetMode::CQB);
     assert(cfg.aimFOV == 150.0f && cfg.aimDistance == 500);
     assert(cfg.aiBone == Head && cfg.pmcBone == Spine);
+    assert(cfg.leadLatencyMs == 45.0f && cfg.leadScale == 1.25f);
 
     aimGlobals cqbOff;
     migrateLegacyAimbotConfig(nlohmann::json{
         {"targetingMode", 1}, {"fov", 999.0}, {"distance", 9000.0},
-        {"bone", 92}, {"headshotAI", false}
+        {"bone", 92}, {"headshotAI", false},
+        {"leadLatencyMs", 900.0}, {"leadScale", -1.0}
     }, cqbOff);
     assert(cqbOff.targetMode == TargetMode::FOV);
     assert(cqbOff.aimFOV == 200.0f && cqbOff.aimDistance == 2000);
     assert(cqbOff.aiBone == LForearm && cqbOff.pmcBone == LForearm);
+    assert(cqbOff.leadLatencyMs == 250.0f && cqbOff.leadScale == 0.0f);
 
     // Ballistics boundary contract: reject invalid/degenerate inputs, but solve a
     // representative valid shot and return finite non-negative compensation.
