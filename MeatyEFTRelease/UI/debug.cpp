@@ -406,14 +406,14 @@ const char* Debug::levelToString(MessageLevel level)
     switch (level)
     {
     case MessageLevel::INFO:
-        return "INFO";
+        return "信息";
     case MessageLevel::NOTICE:
-        return "NOTICE";
+        return "提示";
     case MessageLevel::WARN:
-        return "WARN";
+        return "警告";
     case MessageLevel::ERR:
-        return "ERROR";
+        return "错误";
     default:
-        return "UNKNOWN";
+        return "未知";
     }
 }
