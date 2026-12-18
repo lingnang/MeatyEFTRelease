@@ -3850,46 +3850,46 @@ static void renderDebugWindow()
                     ImGui::TextDisabled("|");
 
                     ImGui::SameLine();
-                    ImGui::Text("Local: %zu", localCount);
+                    ImGui::Text("本地：%zu", localCount);
 
                     ImGui::SameLine();
-                    ImGui::Text("PMC: %zu", pmcCount);
+                    ImGui::Text("PMC：%zu", pmcCount);
 
                     ImGui::SameLine();
-                    ImGui::Text("AI: %zu", aiCount);
+                    ImGui::Text("AI：%zu", aiCount);
 
                     ImGui::SameLine();
-                    ImGui::Text("Boss: %zu", bossCount);
+                    ImGui::Text("首领：%zu", bossCount);
 
                     ImGui::SameLine();
-                    ImGui::Text("PScav: %zu", scavCount);
+                    ImGui::Text("Scav：%zu", scavCount);
 
                     ImGui::SameLine();
-                    ImGui::Text("Dead: %zu", deadCount);
+                    ImGui::Text("阵亡：%zu", deadCount);
 
                     ImGui::SameLine();
-                    ImGui::Text("BTR: %zu", btrCount);
+                    ImGui::Text("装甲运输车：%zu", btrCount);
 
                     ImGui::Separator();
 
-                    playerFilter.Draw("Search", 260.0f);
+                    playerFilter.Draw("搜索", 260.0f);
 
                     ImGui::SameLine();
-                    ImGui::Checkbox("Show Dead", &showDead);
+                    ImGui::Checkbox("显示阵亡目标", &showDead);
 
                     ImGui::SameLine();
-                    ImGui::Checkbox("Show AI", &showAi);
+                    ImGui::Checkbox("显示 AI", &showAi);
 
                     ImGui::SameLine();
-                    ImGui::Checkbox("Show PMC/PScav", &showPlayers);
+                    ImGui::Checkbox("显示 PMC/Scav 玩家", &showPlayers);
 
                     ImGui::SameLine();
-                    ImGui::Checkbox("Show BTR", &showBtr);
+                    ImGui::Checkbox("显示装甲运输车", &showBtr);
 
                     ImGui::SameLine();
-                    ImGui::Checkbox("Only Missing Bones", &onlyMissingBones);
+                    ImGui::Checkbox("仅显示缺少骨骼的目标", &onlyMissingBones);
 
-                    ImGui::TextDisabled("Equipment Ready: %zu | Missing Base/LFoot/RFoot: %zu", equipmentReadyCount, missingBonesCount);
+                    ImGui::TextDisabled("装备数据就绪：%zu | 缺少基点/左脚/右脚骨骼：%zu", equipmentReadyCount, missingBonesCount);
 
                     ImGui::Separator();
 
@@ -3905,21 +3905,21 @@ static void renderDebugWindow()
 
                         ImGui::TableSetupColumn("类型", ImGuiTableColumnFlags_WidthFixed, 62.0f);
 
-                        ImGui::TableSetupColumn("Name", ImGuiTableColumnFlags_WidthStretch, 1.40f);
+                        ImGui::TableSetupColumn("名称", ImGuiTableColumnFlags_WidthStretch, 1.40f);
 
-                        ImGui::TableSetupColumn("Distance", ImGuiTableColumnFlags_WidthFixed, 70.0f);
+                        ImGui::TableSetupColumn("距离", ImGuiTableColumnFlags_WidthFixed, 70.0f);
 
-                        ImGui::TableSetupColumn("Position", ImGuiTableColumnFlags_WidthStretch, 1.20f);
+                        ImGui::TableSetupColumn("位置", ImGuiTableColumnFlags_WidthStretch, 1.20f);
 
-                        ImGui::TableSetupColumn("Rotation", ImGuiTableColumnFlags_WidthFixed, 95.0f);
+                        ImGui::TableSetupColumn("旋转", ImGuiTableColumnFlags_WidthFixed, 95.0f);
 
-                        ImGui::TableSetupColumn("Health", ImGuiTableColumnFlags_WidthFixed, 62.0f);
+                        ImGui::TableSetupColumn("生命值", ImGuiTableColumnFlags_WidthFixed, 62.0f);
 
-                        ImGui::TableSetupColumn("Equipment", ImGuiTableColumnFlags_WidthStretch, 1.00f);
+                        ImGui::TableSetupColumn("装备", ImGuiTableColumnFlags_WidthStretch, 1.00f);
 
-                        ImGui::TableSetupColumn("Bones", ImGuiTableColumnFlags_WidthFixed, 88.0f);
+                        ImGui::TableSetupColumn("骨骼", ImGuiTableColumnFlags_WidthFixed, 88.0f);
 
-                        ImGui::TableSetupColumn("Group", ImGuiTableColumnFlags_WidthStretch, 0.90f);
+                        ImGui::TableSetupColumn("小队", ImGuiTableColumnFlags_WidthStretch, 0.90f);
 
                         ImGui::TableHeadersRow();
 
@@ -4029,7 +4029,7 @@ static void renderDebugWindow()
 
                                 if (!player.equipInited)
                                 {
-                                    ImGui::TextColored(ImVec4(1.0f, 0.75f, 0.20f, 1.0f), "INIT");
+                                    ImGui::TextColored(ImVec4(1.0f, 0.75f, 0.20f, 1.0f), "初始化中");
                                 }
                                 else
                                 {
@@ -4076,13 +4076,13 @@ static void renderDebugWindow()
 
                     ImGui::Spacing();
                     ImGui::Separator();
-                    ImGui::TextUnformatted("Selected Player Inspector");
+                    ImGui::TextUnformatted("所选玩家检查器");
 
                     ImGui::BeginChild("##PlayerInspector", ImVec2(0.0f, 220.0f), true);
 
                     if (!selectedPlayer)
                     {
-                        ImGui::TextDisabled("Select a player row to inspect its cached state.");
+                        ImGui::TextDisabled("选择一名玩家以检查其缓存状态。");
                     }
                     else
                     {
@@ -4091,27 +4091,27 @@ static void renderDebugWindow()
                         ImGui::TextColored(GetStateColour(player), "%s | %s | %s", player.name.empty() ? "<unnamed>" : player.name.c_str(),
                                            GetPlayerType(player), GetStateText(player));
 
-                        ImGui::Text("Class: %s", player.className.c_str());
+                        ImGui::Text("类名：%s", player.className.c_str());
 
                         ImGui::Text("Instance: 0x%016llX", static_cast<unsigned long long>(player.instance));
 
                         ImGui::Separator();
 
-                        if (ImGui::CollapsingHeader("Runtime Cache", ImGuiTreeNodeFlags_DefaultOpen))
+                        if (ImGui::CollapsingHeader("运行时缓存", ImGuiTreeNodeFlags_DefaultOpen))
                         {
-                            ImGui::Text("Location: %.3f, %.3f, %.3f", player.location.x, player.location.y, player.location.z);
+                            ImGui::Text("坐标：%.3f, %.3f, %.3f", player.location.x, player.location.y, player.location.z);
 
                             ImGui::Text("Distance: %dm", player.distance);
 
                             ImGui::Text("Rotation Raw: %.3f, %.3f", player.rotationRAW.x, player.rotationRAW.y);
 
-                            ImGui::Text("Rotation Corrected: %.3f, %.3f", player.rotation.x, player.rotation.y);
+                            ImGui::Text("修正旋转：%.3f, %.3f", player.rotation.x, player.rotation.y);
 
-                            ImGui::Text("Health ETag: %d", player.healthETAG);
+                            ImGui::Text("生命状态标记：%d", player.healthETAG);
 
-                            ImGui::Text("Aiming: %s", player.isAiming ? "YES" : "NO");
+                            ImGui::Text("瞄准状态：%s", player.isAiming ? "YES" : "NO");
 
-                            ImGui::Text("Dead: %s | Exfil: %s", player.isDead ? "YES" : "NO", player.hasExfiled ? "YES" : "NO");
+                            ImGui::Text("阵亡：%s | 已撤离：%s", player.isDead ? "YES" : "NO", player.hasExfiled ? "YES" : "NO");
                         }
 
                         if (ImGui::CollapsingHeader("Equipment Cache"))
