@@ -142,7 +142,7 @@ namespace menuLayout
             radius,
             settings.useAppOpacity ? ICON_FA_DROPLET : ICON_FA_DROPLET_SLASH,
             settings.useAppOpacity,
-            settings.useAppOpacity ? "App opacity: on (click for fully opaque)" : "App opacity: off (click to follow app opacity)"))
+            settings.useAppOpacity ? "应用透明度：开启（点击切换为完全不透明）" : "应用透明度：关闭（点击以跟随应用透明度）"))
         {
             settings.useAppOpacity = !settings.useAppOpacity;
             saveRequested = true;
@@ -154,7 +154,7 @@ namespace menuLayout
             radius,
             settings.fixedPosition ? ICON_FA_LINK : ICON_FA_LINK_SLASH,
             settings.fixedPosition,
-            settings.fixedPosition ? "Fixed to toolbar (click to detach)" : "Detached (click to fix to toolbar)"))
+            settings.fixedPosition ? "固定到工具栏（点击可分离窗口）" : "独立窗口（点击可固定到工具栏）"))
         {
             settings.fixedPosition = !settings.fixedPosition;
             settings.positionSavePending = false;
@@ -427,7 +427,7 @@ namespace menuLayout
         const float controlX = ControlColumnX(rowStartX, rowWidth);
         const float rowEndX = ControlRightX(rowStartX, rowWidth);
         const float inlineLabelX = controlX + ImGui::GetFrameHeight() + 12.0f;
-        const float sliderX = inlineLabelX + ImGui::CalcTextSize("Range").x + 6.0f;
+        const float sliderX = inlineLabelX + ImGui::CalcTextSize("范围").x + 6.0f;
         const float labelWidth = ImGui::CalcTextSize(label).x;
 
         ImGui::AlignTextToFramePadding();
@@ -464,7 +464,7 @@ namespace menuLayout
         const float controlX = ControlColumnX(rowStartX, rowWidth);
         const float rowEndX = ControlRightX(rowStartX, rowWidth);
         const float inlineLabelX = controlX + ImGui::GetFrameHeight() + 12.0f;
-        const float sliderX = inlineLabelX + ImGui::CalcTextSize("Range").x + 6.0f;
+        const float sliderX = inlineLabelX + ImGui::CalcTextSize("范围").x + 6.0f;
         ImGui::AlignTextToFramePadding();
         ImGui::TextUnformatted(leftLabel);
         ImGui::SameLine(0.0f, 6.0f);
@@ -501,8 +501,8 @@ namespace menuLayout
         const float controlX = ControlColumnX(rowStartX, rowWidth);
         const float rowEndX = ControlRightX(rowStartX, rowWidth);
         const float inlineLabelWidth = (std::max)(
-            ImGui::CalcTextSize("Range").x,
-            ImGui::CalcTextSize("Loose").x);
+            ImGui::CalcTextSize("范围").x,
+            ImGui::CalcTextSize("散落物品").x);
         const float sliderX = controlX + ImGui::GetFrameHeight() + 12.0f +
             inlineLabelWidth + 6.0f;
         ImGui::AlignTextToFramePadding();
@@ -540,7 +540,7 @@ namespace menuLayout
         const float controlX = ControlColumnX(rowStartX, rowWidth);
         const float rowEndX = ControlRightX(rowStartX, rowWidth);
         const float inlineLabelWidth = alignSliderToRange
-            ? ImGui::CalcTextSize("Range").x
+            ? ImGui::CalcTextSize("范围").x
             : ImGui::CalcTextSize(valueLabel).x;
         const float sliderX = controlX + ImGui::GetFrameHeight() + 12.0f +
             inlineLabelWidth + 6.0f;
