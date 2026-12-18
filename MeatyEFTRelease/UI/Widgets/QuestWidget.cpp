@@ -382,7 +382,7 @@ void render任务sWindow() {
             ImGui::TextDisabled("%s", details.c_str());
         };
 
-    const auto renderStaticObjectives = [&](const TarkovDevTasks& quest) {
+    const auto renderStatic目标 = [&](const TarkovDevTasks& quest) {
         for (std::size_t index = 0; index < quest.objectives.size(); ++index) {
             const auto& objective = quest.objectives[index];
             ImGui::PushID(static_cast<int>(index));
@@ -421,7 +421,7 @@ void render任务sWindow() {
         }
         };
 
-    const auto render进行中Objectives = [&](const 任务Data& quest) {
+    const auto render进行中目标 = [&](const 任务Data& quest) {
         for (std::size_t index = 0; index < quest.objectives.size(); ++index) {
             const auto& objective = quest.objectives[index];
             const TarkovObjective* staticObjective = findStaticObjective(quest.questId, objective.objectiveId);
@@ -488,7 +488,7 @@ void render任务sWindow() {
 
     if (ImGui::BeginTable("##任务Database", 3, tableFlags, ImGui::GetContentRegionAvail())) {
         ImGui::TableSetupColumn("任务", ImGuiTableColumnFlags_WidthStretch, 0.30f);
-        ImGui::TableSetupColumn("Objectives", ImGuiTableColumnFlags_WidthStretch, 0.70f);
+        ImGui::TableSetupColumn("目标", ImGuiTableColumnFlags_WidthStretch, 0.70f);
         ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, 92.0f);
         ImGui::TableSetupScrollFreeze(0, 1);
         ImGui::TableHeadersRow();
@@ -522,7 +522,7 @@ void render任务sWindow() {
 
             if (ImGui::TreeNodeEx("##任务Details", ImGuiTreeNodeFlags_SpanAvailWidth, "%s", summary.c_str())) {
                 ImGui::Spacing();
-                renderStaticObjectives(quest);
+                renderStatic目标(quest);
                 ImGui::TreePop();
             }
 
@@ -531,7 +531,7 @@ void render任务sWindow() {
                 ImGui::TextColored(ImVec4(0.32f, 0.85f, 0.48f, 1.0f), "进行中");
 
             if (is已选择) {
-                if (ImGui::SmallButton("Remove"))
+                if (ImGui::SmallButton("移除"))
                     questManager.set任务已选择(quest.qID, false);
             }
             else if (ImGui::SmallButton("启用")) {
@@ -583,7 +583,7 @@ void render任务sWindow() {
 
                 if (ImGui::TreeNodeEx("##进行中任务Details", ImGuiTreeNodeFlags_SpanAvailWidth, "%s", summary.c_str())) {
                     ImGui::Spacing();
-                    render进行中Objectives(*quest);
+                    render进行中目标(*quest);
                     ImGui::TreePop();
                 }
 
