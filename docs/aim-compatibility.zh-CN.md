@@ -1,0 +1,83 @@
+# Aim compatibility acceptance matrix
+
+This document records the source-to-target port status between
+`lingnang/eft-dma-radar` and `lingnang/MeatyEFTRelease`. It distinguishes
+code-level compatibility from runtime validation; a successful Windows build
+does not prove live-game behavior.
+
+## Compatibility matrix
+
+| Area | Source behavior | Target behavior | Status |
+|---|---|---|---|
+| Target filtering | Active hostile players; excludes BTR operators | Excludes local, friend, dead, exfiltrated, BTR and same-group players | Partial: hostile/friend semantics need runtime comparison |
+| Target lock | Clears lock when target dies or becomes invalid; can relock | Clears stale instance and falls back to the current best candidate | Code fix applied; runtime lifecycle test pending |
+| Bone selection | Source Unity transform IDs | Compact `boneListIndexes` slots | Explicit legacy mapping added for supported bones |
+| Velocity | Multiple memory probes, then >=30 ms bone-position delta fallback | Tracked world velocity plus per-instance >=30 ms bone-position delta fallback | Partial: source-specific probe paths and latency compensation are not equivalent |
+| Velocity freshness | Source uses cached/probed values and sampled fallback | World velocity accepted for at most 250 ms; sampled velocity used when direct value is stale/invalid | Code path aligned in principle; live velocity validation pending |
+| Ballistic constants | 10 ms step, 1300 iterations, gravity -9.81, G1 table | Same constants and G1 coefficient table | Matched |
+| Ballistic interpolation | Finds impact fraction by binary search on Z | Finds impact fraction by radial-distance interpolation | Intentional implementation difference; numerical parity not established |
+| BC boundary | Source accepts BC = 0 in `IsAmmoValid` although its drag scale divides by BC | Target rejects BC <= 0 and non-finite values | Target guard retained; safer, not bit-for-bit compatible |
+| No ballistic solution | Source output defaults to zero drop/time | Target result marks simulation invalid | Caller now falls back to unadjusted bone position instead of dropping the target |
+| Aim movement refresh | Source updates on its own loop | Camera and Fireport publish independently | Gate corrected to skip only when both versions are unchanged |
+| Aimview locked target | Source uses a dedicated locked-player paint | Target now highlights active locked target in blue and adds a head ring | Code restored; visual runtime check pending |
+| Aimview loot/containers | Skia-specific visibility/filtering and geometry | Target RadarStyled markers and target loot filters/distances | Functional overlap, not pixel-identical |
+| Corpse owner label | Source displays corpse owner | Target now appends corpse owner name | Restored |
+
+## Legacy configuration import
+
+When a config has no native `aimGlobals` object but has the source project's
+`aimbot` object, the loader imports these fields:
+
+| Source key | Target key | Conversion |
+|---|---|---|
+| `enabled` | `aimEnabled` | Boolean copy |
+| `fov` | `aimFOV` | Clamp to 1–200 |
+| `distance` | `aimDistance` | Clamp to 1–2000 |
+| `targetingMode` | `targetMode` | Source FOV=1/CQB=2 becomes target FOV=0/CQB=1 |
+| `bone` | `pmcBone` | Unity transform ID mapped to target compact bone slot |
+| `headshotAI` | `aiBone` | Head when true; mapped source bone when false |
+
+Supported source bone IDs: pelvis 14, head 133, neck 132, spine 29/36/37,
+left forearm 92, left palm 94, right forearm 113, right palm 115,
+left thigh 16, left foot 18, right thigh 21, right foot 23. Unknown IDs fall
+back to Spine rather than being cast into an unrelated target enum.
+
+The native `aimGlobals` block takes precedence if both formats are present.
+The following source settings do not yet have equivalent target settings and
+are intentionally not copied: `disableReLock`, `leadLatencyMs`,
+`leadScale`, `silentAimCfg.autoBone`, `silentAimCfg.safeLock`, and
+`randomBone`. Source `headshotAI` is represented by selecting Head for AI;
+this does not reproduce the source's full dynamic/random bone behavior.
+
+The import enables target prediction to match the source's automatic
+prediction behavior when valid ammunition data is available. If ammunition
+data is missing or the trajectory solver cannot produce a result, ordinary
+target selection remains available without ballistic adjustment.
+
+## Regression coverage
+
+`tests/run-aim-compat-tests.py` compiles the production legacy conversion
+helpers and `Ballistics.h`, then checks:
+- supported and unknown source bone IDs;
+- source/target FOV and CQB enum conversion;
+- AI headshot mapping and numeric clamps;
+- zero/near-zero distance, zero BC, non-finite speed and a valid trajectory;
+- prediction fallback, sampled velocity wiring and Aimview lock-highlight
+  integration guards.
+
+The Windows Release workflow runs this regression test before MSBuild.
+
+## Remaining acceptance work
+
+- Verify source and target ammunition/attachment velocity calculations with
+  representative weapon and ammo snapshots.
+- Compare target velocity tracker output against source observed movement
+  velocity and bone-delta samples in a controlled test environment.
+- Quantify radial interpolation versus source Z-axis binary interpolation
+  across short, medium and long distances.
+- Decide whether `leadLatencyMs` and `leadScale` should receive target-side
+  equivalents; they are not silently mapped to unrelated smoothing settings.
+- Validate friend/hostile classification, lock reacquisition, Aimview markers,
+  loot filtering and container visibility against runtime captures.
+- Run the complete Windows Release build and the new regression job on the
+  latest branch head.
