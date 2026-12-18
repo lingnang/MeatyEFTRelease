@@ -125,8 +125,10 @@ private:
 
 extern AppearanceManager appearanceManager;
 
+const char* MarkerCategoryKey(MarkerCategory category);
 const char* MarkerCategoryName(MarkerCategory category);
 const char* MarkerShapeName(MarkerShape shape);
+const char* PlayerMarkerTypeKey(PlayerMarkerType type);
 const char* PlayerMarkerTypeName(PlayerMarkerType type);
 const MarkerViewStyle& GetMarkerViewStyle(const MarkerStyle& style, MarkerView view);
 MarkerViewStyle& GetMarkerViewStyle(MarkerStyle& style, MarkerView view);
