@@ -195,7 +195,7 @@ namespace
         {
             if (!pid_ || !IsPointer(address) || !buffer || !size || size > MAXDWORD)
                 return false;
-            return mem.Read(address, buffer, size, static_cast<int>(pid_), DmaCacheMode::Uncached, "Unity offset resolver");
+            return mem.Read(address, buffer, size, static_cast<int>(pid_), DmaCacheMode::Uncached, "Unity 偏移量解析器");
         }
 
         template <typename T> bool Read(std::uint64_t address, T& value) const
@@ -418,16 +418,16 @@ namespace
     std::optional<GlobalResult> ResolveGom(const ResolverSession& session)
     {
         constexpr Signature direct[] = {
-            {"GOM init store", "48 89 05 ? ? ? ? 48 83 C4 ? C3 33 C9", 3, 7},
-            {"GOM rbp store", "48 89 2D ? ? ? ? 48 8B 6C 24 ? 48 83 C4 ? 5E C3 33 ED", 3, 7},
-            {"GOM rsi read", "48 8B 35 ? ? ? ? 48 85 F6 0F 84 ? ? ? ? 8B 46", 3, 7},
-            {"GOM rdx read", "48 8B 15 ? ? ? ? 48 83 C2 ? 48 3B DA", 3, 7},
-            {"GOM rcx read", "48 8B 0D ? ? ? ? 4C 8D 4C 24 ? 4C 8D 44 24 ? 89 44 24", 3, 7}
+            {"GOM 初始化存储", "48 89 05 ? ? ? ? 48 83 C4 ? C3 33 C9", 3, 7},
+            {"GOM RBP 存储", "48 89 2D ? ? ? ? 48 8B 6C 24 ? 48 83 C4 ? 5E C3 33 ED", 3, 7},
+            {"GOM RSI 读取", "48 8B 35 ? ? ? ? 48 85 F6 0F 84 ? ? ? ? 8B 46", 3, 7},
+            {"GOM RDX 读取", "48 8B 15 ? ? ? ? 48 83 C2 ? 48 3B DA", 3, 7},
+            {"GOM RCX 读取", "48 8B 0D ? ? ? ? 4C 8D 4C 24 ? 4C 8D 44 24 ? 89 44 24", 3, 7}
         };
         constexpr Signature callSites[] = {
-            {"GOM getter call 1", "E8 ? ? ? ? 4C 8D 45 ? 89 5D ? 48 8D 55", 1, 5},
-            {"GOM getter call 2", "E8 ? ? ? ? 8B 48 ? ? ? ? ? ? ? ? 48 8D 77", 1, 5},
-            {"GOM getter call 3", "E8 ? ? ? ? 48 8B 58 ? 48 8D 78 ? 48 3B DF 74 ? ? ? ? 48 8B 53", 1, 5}
+            {"GOM 读取函数调用 1", "E8 ? ? ? ? 4C 8D 45 ? 89 5D ? 48 8D 55", 1, 5},
+            {"GOM 读取函数调用 2", "E8 ? ? ? ? 8B 48 ? ? ? ? ? ? ? ? 48 8D 77", 1, 5},
+            {"GOM 读取函数调用 3", "E8 ? ? ? ? 48 8B 58 ? 48 8D 78 ? 48 3B DF 74 ? ? ? ? 48 8B 53", 1, 5}
         };
 
         struct Candidate { std::set<std::string> families; GomValidation validation; };
@@ -472,16 +472,16 @@ namespace
         }
         if (!best || ambiguous)
             return std::nullopt;
-        return GlobalResult{bestSlot - session.ModuleBase(), *best->families.begin() + " + live GOM validation", best->validation, {}};
+        return GlobalResult{bestSlot - session.ModuleBase(), *best->families.begin() + " + 实时 GOM 验证", best->validation, {}};
     }
 
     std::optional<GlobalResult> ResolveAllCameras(const ResolverSession& session)
     {
         constexpr Signature signatures[] = {
-            {"AllCameras iterator", "4C 8B 05 ? ? ? ? 33 D2 49 8B 48 10 48 85 C9 74 ? 4D 8B 08", 3, 7},
-            {"AllCameras indexed lookup", "48 8B 05 ? ? ? ? 48 8B 38 48 8B 3C 3E 8B 87 74 03 00 00", 3, 7},
-            {"AllCameras count check", "48 8B 05 ? ? ? ? 49 C7 C6 FF FF FF FF 8B 48 10 85 C9 0F 84 ? ? ? ?", 3, 7},
-            {"AllCameras rbx iterator", "48 8B 1D ? ? ? ? 48 8B 73 ? 48 8B 43 ? 48 FF C6", 3, 7}
+            {"AllCameras 迭代器", "4C 8B 05 ? ? ? ? 33 D2 49 8B 48 10 48 85 C9 74 ? 4D 8B 08", 3, 7},
+            {"AllCameras 索引查找", "48 8B 05 ? ? ? ? 48 8B 38 48 8B 3C 3E 8B 87 74 03 00 00", 3, 7},
+            {"AllCameras 数量检查", "48 8B 05 ? ? ? ? 49 C7 C6 FF FF FF FF 8B 48 10 85 C9 0F 84 ? ? ? ?", 3, 7},
+            {"AllCameras RBX 迭代器", "48 8B 1D ? ? ? ? 48 8B 73 ? 48 8B 43 ? 48 FF C6", 3, 7}
         };
         struct Candidate { std::set<std::string> families; CameraContainer validation; };
         std::map<std::uint64_t, Candidate> candidates;
@@ -512,7 +512,7 @@ namespace
         }
         if (!best || ambiguous)
             return std::nullopt;
-        return GlobalResult{bestSlot - session.ModuleBase(), *best->families.begin() + " + live camera-list validation", {}, best->validation};
+        return GlobalResult{bestSlot - session.ModuleBase(), *best->families.begin() + " + 实时摄像机列表验证", {}, best->validation};
     }
 
     bool ValidateMatrix(const ResolverSession& session, std::uint64_t camera, std::uint64_t offset)
@@ -597,7 +597,7 @@ namespace
         });
         if (std::count_if(candidates.begin(), candidates.end(), [&](const auto& candidate) { return candidate.second.matches == best->second.matches; }) != 1)
             return std::nullopt;
-        return MemberResult{best->first, std::string(pattern.name) + " signature extraction + live camera validation"};
+        return MemberResult{best->first, std::string(pattern.name) + " 特征码提取 + 实时摄像机验证"};
     }
 
     bool WriteAtomically(const std::filesystem::path& path, const std::string& contents, std::string& error)
