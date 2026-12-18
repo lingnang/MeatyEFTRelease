@@ -95,24 +95,24 @@ namespace
                 return BuildPortLabel(port);
         }
 
-        return normalizedPort.empty() ? "请选择 COM 端口" : normalizedPort + "  -  saved selection";
+        return normalizedPort.empty() ? "请选择 COM 端口" : normalizedPort + "  -  已保存的选择";
     }
 
     const char* BoneToString(boneListIndexes key) {
         switch (key) {
-        case boneListIndexes::Head: return "Head";
-        case boneListIndexes::Pelvis: return "Pelvis";
-        case boneListIndexes::Neck: return "Neck";
-        case boneListIndexes::Spine: return "Spine";
-        case boneListIndexes::LForearm: return "LForearm";
-        case boneListIndexes::LPalm: return "LPalm";
-        case boneListIndexes::RForearm: return "RForearm";
-        case boneListIndexes::RPalm: return "RPalm";
-        case boneListIndexes::LThigh: return "LThigh";
-        case boneListIndexes::LFoot: return "LFoot";
-        case boneListIndexes::RThigh: return "RThigh";
-        case boneListIndexes::RFoot: return "RFoot";
-        default: return "Unknown";
+        case boneListIndexes::Head: return "头部";
+        case boneListIndexes::Pelvis: return "骨盆";
+        case boneListIndexes::Neck: return "颈部";
+        case boneListIndexes::Spine: return "脊柱";
+        case boneListIndexes::LForearm: return "左前臂";
+        case boneListIndexes::LPalm: return "左手掌";
+        case boneListIndexes::RForearm: return "右前臂";
+        case boneListIndexes::RPalm: return "右手掌";
+        case boneListIndexes::LThigh: return "左大腿";
+        case boneListIndexes::LFoot: return "左脚";
+        case boneListIndexes::RThigh: return "右大腿";
+        case boneListIndexes::RFoot: return "右脚";
+        default: return "未知";
         }
     }
 
@@ -132,47 +132,47 @@ namespace
         const float errorY = target->screenPos.y - aimRef.y;
 
         ImGui::Text(
-            "Instance: 0x%llX",
+            "实例：0x%llX",
             static_cast<unsigned long long>(target->player.instance)
         );
 
         ImGui::Text(
-            "Target type: %s",
-            target->player.isAi ? "AI" : "PMC / Player"
+            "目标类型：%s",
+            target->player.isAi ? "AI" : "PMC / 玩家"
         );
 
         ImGui::Text(
-            "Selected bone: %s (%d)",
+            "所选骨骼：%s（%d）",
             BoneToString(target->selectedBone),
             static_cast<int>(target->selectedBone)
         );
 
         ImGui::Text(
-            "Bone world: %.2f, %.2f, %.2f",
+            "骨骼世界坐标：%.2f, %.2f, %.2f",
             target->boneWorldPos.x,
             target->boneWorldPos.y,
             target->boneWorldPos.z
         );
 
         ImGui::Text(
-            "Bone screen: %.1f, %.1f",
+            "骨骼屏幕坐标：%.1f, %.1f",
             target->screenPos.x,
             target->screenPos.y
         );
 
         ImGui::Text(
-            "Screen error: X %.1f | Y %.1f px",
+            "屏幕误差：X %.1f | Y %.1f 像素",
             errorX,
             errorY
         );
 
         ImGui::Text(
-            "Screen distance: %.1f px",
+            "屏幕距离：%.1f 像素",
             std::sqrt(target->screenDistanceSq)
         );
 
         ImGui::Text(
-            "World distance: %.1f m",
+            "世界距离：%.1f 米",
             std::sqrt(target->worldDistanceSq)
         );
     }
@@ -1025,7 +1025,7 @@ void RenderInputDeviceWindow(bool* pOpen, float backgroundAlpha, const std::func
 
             if (!mouseTestResult.empty())
             {
-                const ImVec4 resultColour = mouseTestResult.ends_with("completed")
+                const ImVec4 resultColour = mouseTestResult.ends_with("完成")
                     ? ImVec4(0.20f, 1.00f, 0.20f, 1.0f)
                     : ImVec4(1.00f, 0.35f, 0.35f, 1.0f);
 
@@ -1044,14 +1044,14 @@ void RenderInputDeviceWindow(bool* pOpen, float backgroundAlpha, const std::func
             }
 
             if (ImGui::CollapsingHeader(
-                "Last Device Reply",
+                "设备最近回复",
                 ImGuiTreeNodeFlags_DefaultOpen
             ))
             {
                 ImGui::TextWrapped(
                     "%s",
                     lastReply.empty()
-                    ? "No device reply yet"
+                    ? "尚未收到设备回复"
                     : lastReply.c_str()
                 );
             }
