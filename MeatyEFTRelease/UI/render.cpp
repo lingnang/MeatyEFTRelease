@@ -993,7 +993,7 @@ static void DrawMarkerEditorPlayerPreview(ImDrawList* drawList, const ImVec2& ce
             drawList->AddCircleFilled(passenger, 3.5f, IM_COL32(0, 0, 0, 245), 12);
             drawList->AddCircleFilled(passenger, 2.4f, playerColour, 12);
         }
-        DrawMarkerEditorPreviewText(drawList, ImVec2(centre.x, centre.y - 28.0f), view, style, colour, "BTR");
+        DrawMarkerEditorPreviewText(drawList, ImVec2(centre.x, centre.y - 28.0f), view, style, colour, "装甲运输车");
         return;
     }
 
@@ -1410,7 +1410,7 @@ static void RenderMarkerEditorPanel()
     }
     else if (category == MarkerCategory::Exfil)
     {
-        static constexpr const char* ExfilPreviewLabels[] = {"EXFIL", "EXFIL [Open]", "EXFIL [Closed]", "EXFIL [Pending]", "SECRET EXFIL", "TRANSIT"};
+        static constexpr const char* ExfilPreviewLabels[] = {"已撤离", "EXFIL [Open]", "EXFIL [Closed]", "EXFIL [Pending]", "SECRET EXFIL", "TRANSIT"};
         DrawMarkerEditorPreviewShape(drawList, centre, view, style, *markerColour);
         DrawMarkerEditorPreviewText(drawList, ImVec2(centre.x, centre.y + view.size + 8.0f), view, style, *markerColour,
             ExfilPreviewLabels[std::clamp(exfilPreviewStatus, 0, IM_ARRAYSIZE(ExfilPreviewLabels) - 1)]);
@@ -1947,7 +1947,7 @@ static void renderMenuSettings()
                 ImGui::BeginDisabled(!radarGlobals::drawAimLineTargets);
                 saveIfChanged(menuLayout::SliderIntRow("Looking at you range", "aimTargetRange", &radarGlobals::aimLineTargetMaxDistance, 10, 2000, "%d m"));
 
-                static const char* const aimOverlayAlertOptions[] = {"Off", "All", "Players"};
+                static const char* const aimOverlayAlertOptions[] = {"Off", "All", "玩家列表"};
 
                 saveIfChanged(menuLayout::ComboRow("Fuser edge alert", "aimOverlayAlert", &espGlobals::aimOverlayAlert, aimOverlayAlertOptions,
                                                    IM_ARRAYSIZE(aimOverlayAlertOptions)));
@@ -2726,7 +2726,7 @@ std::string messageLevelToString(MessageLevel level)
     case MessageLevel::ERR:
         return "ERROR";
     default:
-        return "UNKNOWN";
+        return "未知";
     }
 }
 
@@ -2822,7 +2822,7 @@ static void DebugMatrixSummary(const char* label, const glm::highp_mat4& m)
 {
     const bool valid = DebugMatrixLooksValid(m);
 
-    ImGui::Text("%s: %s  (hover)", label, valid ? "VALID" : "INVALID");
+    ImGui::Text("%s: %s  (hover)", label, valid ? "VALID" : "无效");
 
     if (ImGui::IsItemHovered())
         ShowMatrixTooltip(m);
@@ -3507,7 +3507,7 @@ static void renderDebugWindow()
                                     connection.vmmHandleValid ? "VALID" : "INVALID");
 
                         ImGui::Text("依赖库：VMM %s | LeechCore %s | FTD3XX %s", connection.vmmLibraryLoaded ? "正常" : "缺失",
-                                    connection.leechCoreLibraryLoaded ? "正常" : "MISSING", connection.ftd3xxLibraryLoaded ? "正常" : "MISSING");
+                                    connection.leechCoreLibraryLoaded ? "正常" : "缺失", connection.ftd3xxLibraryLoaded ? "正常" : "MISSING");
 
                         ImGui::Text("目标进程大小：%llu 字节", static_cast<unsigned long long>(connection.targetBaseSize));
 
@@ -3533,7 +3533,7 @@ static void renderDebugWindow()
 
                     ImGui::EndTabItem();
                 }
-                if (ImGui::BeginTabItem("Local"))
+                if (ImGui::BeginTabItem("本地玩家"))
                 {
                     const PlayerSnapshot snapshot = registeredPlayers.getCacheSnapshot();
                     const PlayerLocalStateSnapshot localState = registeredPlayers.getLocalStateSnapshot();
@@ -3553,62 +3553,62 @@ static void renderDebugWindow()
 
                     ImGui::SeparatorText("状态");
 
-                    ImGui::TextColored(localPointerReady ? ImVec4(0.35f, 0.90f, 0.45f, 1.0f) : ImVec4(0.95f, 0.35f, 0.35f, 1.0f), "Player pointer: %s",
+                    ImGui::TextColored(localPointerReady ? ImVec4(0.35f, 0.90f, 0.45f, 1.0f) : ImVec4(0.95f, 0.35f, 0.35f, 1.0f), "玩家指针：%s",
                                        localPointerReady ? "已满足" : "MISSING");
 
                     ImGui::SameLine();
-                    ImGui::TextColored(handsReady ? ImVec4(0.35f, 0.90f, 0.45f, 1.0f) : ImVec4(0.95f, 0.55f, 0.25f, 1.0f), "| Hands: %s",
+                    ImGui::TextColored(handsReady ? ImVec4(0.35f, 0.90f, 0.45f, 1.0f) : ImVec4(0.95f, 0.55f, 0.25f, 1.0f), "| 手部控制器：%s",
                                        handsReady ? "已满足" : "等待中");
 
                     ImGui::SameLine();
-                    ImGui::Text("| Scoped: %s", localState->isScoped ? "YES" : "NO");
+                    ImGui::Text("| 是否瞄准：%s", localState->isScoped ? "YES" : "NO");
 
                     if (localPlayer)
                     {
-                        ImGui::SeparatorText("Published Player State");
+                        ImGui::SeparatorText("已发布的玩家状态");
 
-                        ImGui::Text("%s | %s | Group %s", localPlayer->name.empty() ? "Local Player" : localPlayer->name.c_str(),
-                                    localPlayer->side.empty() ? "unknown side" : localPlayer->side.c_str(),
+                        ImGui::Text("%s | %s | Group %s", localPlayer->name.empty() ? "本地玩家" : localPlayer->name.c_str(),
+                                    localPlayer->side.empty() ? "未知阵营" : localPlayer->side.c_str(),
                                     localPlayer->groupId.empty() ? "-" : localPlayer->groupId.c_str());
 
-                        ImGui::Text("Position: %.2f, %.2f, %.2f", localPlayer->location.x, localPlayer->location.y, localPlayer->location.z);
+                        ImGui::Text("位置：%.2f, %.2f, %.2f", localPlayer->location.x, localPlayer->location.y, localPlayer->location.z);
 
-                        ImGui::Text("Rotation: %.2f, %.2f | Health tag: %d", localPlayer->rotation.x, localPlayer->rotation.y, localPlayer->healthETAG);
+                        ImGui::Text("旋转：%.2f, %.2f | 生命状态标记：%d", localPlayer->rotation.x, localPlayer->rotation.y, localPlayer->healthETAG);
 
-                        ImGui::Text("Hands: %s | Ammo: %s (%d/%d)",
+                        ImGui::Text("手持物品：%s | 弹药：%s（%d/%d）",
                                     localPlayer->observedHandsInfo.itemName.empty() ? "-" : localPlayer->observedHandsInfo.itemName.c_str(),
                                     localPlayer->observedHandsInfo.ammoName.empty() ? "-" : localPlayer->observedHandsInfo.ammoName.c_str(),
                                     localPlayer->observedHandsInfo.chamberCount, localPlayer->observedHandsInfo.magazineCount);
                     }
                     else
                     {
-                        ImGui::TextDisabled("The local player has not been published to the player snapshot yet.");
+                        ImGui::TextDisabled("本地玩家尚未写入玩家快照。");
                     }
 
-                    if (ImGui::CollapsingHeader("MainGame local values", ImGuiTreeNodeFlags_DefaultOpen))
+                    if (ImGui::CollapsingHeader("MainGame 本地状态值", ImGuiTreeNodeFlags_DefaultOpen))
                     {
                         const PlayerLocalStateSnapshot localState = registeredPlayers.getLocalStateSnapshot();
                         ImGui::Text("Position: %.3f, %.3f, %.3f", localState->location.x, localState->location.y, localState->location.z);
 
                         ImGui::Text("Rotation: %.3f, %.3f", localState->rotation.x, localState->rotation.y);
 
-                        ImGui::Text("Group: %s | Savage: %s | Scoped: %s", localState->groupId.empty() ? "-" : localState->groupId.c_str(),
+                        ImGui::Text("小队：%s | Scav：%s | 是否瞄准：%s", localState->groupId.empty() ? "-" : localState->groupId.c_str(),
                                     localState->isSavage ? "YES" : "NO", localState->isScoped ? "YES" : "NO");
                     }
 
-                    if (ImGui::CollapsingHeader("Pointers"))
+                    if (ImGui::CollapsingHeader("指针"))
                     {
                         DebugTextPtr("Local Player", localState->instance);
                         DebugTextPtr("Local Hands", localState->handsController);
-                        DebugTextPtr("Local PWA", mainGame.localPlayerPWA);
-                        DebugTextPtr("Local Profile", localState->profile);
+                        DebugTextPtr("本地 PWA", mainGame.localPlayerPWA);
+                        DebugTextPtr("本地档案", localState->profile);
 
                         if (localPlayer)
                         {
                             ImGui::Separator();
-                            DebugTextPtr("Movement Context", localPlayer->P_MovementContext);
-                            DebugTextPtr("Rotation Address", localPlayer->P_RotationAddress);
-                            DebugTextPtr("Hands Controller Address", localPlayer->P_HandsControllerAddr);
+                            DebugTextPtr("移动上下文", localPlayer->P_MovementContext);
+                            DebugTextPtr("旋转地址", localPlayer->P_RotationAddress);
+                            DebugTextPtr("手部控制器地址", localPlayer->P_HandsControllerAddr);
                             DebugTextPtr("Bone Matrix", localPlayer->playerBoneMatrixPtr);
                         }
                     }
@@ -3636,13 +3636,13 @@ static void renderDebugWindow()
                             return "BTR";
 
                         if (player.isLocal)
-                            return "LOCAL";
+                            return "本地玩家";
 
                         if (player.isBoss)
-                            return "BOSS";
+                            return "首领";
 
                         if (player.isPlayerScav)
-                            return "P-SCAV";
+                            return "Scav 玩家";
 
                         if (player.isAi)
                             return "AI";
@@ -3662,9 +3662,9 @@ static void renderDebugWindow()
                             return "EXFIL";
 
                         if (player.isDead)
-                            return "DEAD";
+                            return "已阵亡";
 
-                        return "LIVE";
+                        return "存活";
                     };
 
                     auto GetStateColour = [](const Player& player) -> ImVec4
@@ -3741,61 +3741,61 @@ static void renderDebugWindow()
                     {
                         ImGui::BeginTooltip();
 
-                        ImGui::Text("%s | %s", player.name.empty() ? "Unnamed" : player.name.c_str(), GetPlayerType(player));
+                        ImGui::Text("%s | %s", player.name.empty() ? "未命名" : player.name.c_str(), GetPlayerType(player));
 
                         ImGui::Separator();
 
-                        ImGui::Text("Instance: 0x%016llX", static_cast<unsigned long long>(player.instance));
+                        ImGui::Text("实例：0x%016llX", static_cast<unsigned long long>(player.instance));
 
-                        ImGui::Text("Distance: %dm", player.distance);
+                        ImGui::Text("距离：%d 米", player.distance);
 
-                        ImGui::Text("Location: %.2f, %.2f, %.2f", player.location.x, player.location.y, player.location.z);
+                        ImGui::Text("坐标：%.2f, %.2f, %.2f", player.location.x, player.location.y, player.location.z);
 
-                        ImGui::Text("Rotation Raw: %.2f, %.2f", player.rotationRAW.x, player.rotationRAW.y);
+                        ImGui::Text("原始旋转：%.2f, %.2f", player.rotationRAW.x, player.rotationRAW.y);
 
-                        ImGui::Text("Rotation Fixed: %.2f, %.2f", player.rotation.x, player.rotation.y);
+                        ImGui::Text("修正旋转：%.2f, %.2f", player.rotation.x, player.rotation.y);
 
                         ImGui::Separator();
                         ImGui::TextUnformatted("Pointers");
 
                         DrawPointerLine("Bone Matrix", player.playerBoneMatrixPtr);
 
-                        DrawPointerLine("Observed Controller", player.P_ObservedPlayerController);
+                        DrawPointerLine("观察控制器", player.P_ObservedPlayerController);
 
-                        DrawPointerLine("Observed Health", player.P_ObservedHealthController);
+                        DrawPointerLine("观察生命控制器", player.P_ObservedHealthController);
 
                         DrawPointerLine("Movement Context", player.P_MovementContext);
 
                         DrawPointerLine("Rotation Address", player.P_RotationAddress);
 
-                        DrawPointerLine("Inventory Controller Addr", player.P_InventoryControllerAddr);
+                        DrawPointerLine("物品栏控制器地址", player.P_InventoryControllerAddr);
 
-                        DrawPointerLine("Hands Controller Addr", player.P_HandsControllerAddr);
+                        DrawPointerLine("手部控制器地址", player.P_HandsControllerAddr);
 
-                        DrawPointerLine("Hands Controller", player.P_HandsController);
+                        DrawPointerLine("手部控制器", player.P_HandsController);
 
-                        DrawPointerLine("Profile", player.P_Profile);
+                        DrawPointerLine("玩家档案", player.P_Profile);
 
                         DrawPointerLine("PWA", player.P_PWA);
 
-                        DrawPointerLine("Corpse Address", player.P_CorpseAddr);
+                        DrawPointerLine("尸体地址", player.P_CorpseAddr);
 
-                        DrawPointerLine("Corpse Class", player.P_CorpseClass);
+                        DrawPointerLine("尸体类", player.P_CorpseClass);
 
                         ImGui::Separator();
-                        ImGui::TextUnformatted("Bone Cache");
+                        ImGui::TextUnformatted("骨骼缓存");
 
-                        ImGui::Text("Pointers: %zu / %zu", CountValidBonePtrs(player), player.bonePtrs.size());
+                        ImGui::Text("有效指针：%zu / %zu", CountValidBonePtrs(player), player.bonePtrs.size());
 
-                        ImGui::Text("Need Resolve: %s", player.bonePointersNeedResolve ? "YES" : "NO");
+                        ImGui::Text("需要重新解析：%s", player.bonePointersNeedResolve ? "YES" : "NO");
 
-                        ImGui::Text("Minimal Bones: %s", HasMinimalBones(player) ? "已满足" : "MISSING");
+                        ImGui::Text("基础骨骼：%s", HasMinimalBones(player) ? "已满足" : "MISSING");
 
-                        DrawPointerLine("Base", BonePtrAt(player, boneListIndexes::Base));
+                        DrawPointerLine("基点", BonePtrAt(player, boneListIndexes::Base));
 
-                        DrawPointerLine("LFoot", BonePtrAt(player, boneListIndexes::LFoot));
+                        DrawPointerLine("左脚", BonePtrAt(player, boneListIndexes::LFoot));
 
-                        DrawPointerLine("RFoot", BonePtrAt(player, boneListIndexes::RFoot));
+                        DrawPointerLine("右脚", BonePtrAt(player, boneListIndexes::RFoot));
 
                         ImGui::EndTooltip();
                     };
@@ -3844,7 +3844,7 @@ static void renderDebugWindow()
                             ++equipmentReadyCount;
                     }
 
-                    ImGui::Text("Cached Players: %zu", cache.size());
+                    ImGui::Text("缓存玩家数：%zu", cache.size());
 
                     ImGui::SameLine();
                     ImGui::TextDisabled("|");
