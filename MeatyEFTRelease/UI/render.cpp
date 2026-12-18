@@ -4239,35 +4239,35 @@ static void renderDebugWindow()
                                 (cameraState.fpsFromAllCameras ? "AllCameras" : "摄像机管理器"));
                     if (cameraState.opticRequested)
                     {
-                        ImGui::Text("Optic matrix sample: %s | FPS FOV %.2f | aspect %.3f | scale %.3f / %.3f",
-                                    opticSampleReady ? "已满足" : "UNAVAILABLE", cameraState.fpsFov, cameraState.fpsAspect,
+                        ImGui::Text("瞄准镜矩阵采样：%s | 第一人称视野 %.2f | 宽高比 %.3f | 缩放 %.3f / %.3f",
+                                    opticSampleReady ? "已满足" : "不可用", cameraState.fpsFov, cameraState.fpsAspect,
                                     cameraState.opticScaleX, cameraState.opticScaleY);
                         if (opticSampleReady && !cameraState.usingOptic)
-                            ImGui::TextColored(ImVec4(1.0f, 0.65f, 0.20f, 1.0f), "FPS FOV/aspect unavailable; using FPS projection.");
+                            ImGui::TextColored(ImVec4(1.0f, 0.65f, 0.20f, 1.0f), "第一人称视野/宽高比不可用，正在使用第一人称投影。");
                     }
 
                     if (cameraState.opticRequested && !opticReady)
                     {
-                        ImGui::TextColored(ImVec4(1.0f, 0.65f, 0.20f, 1.0f), "Warning: optic camera path is unavailable.");
+                        ImGui::TextColored(ImVec4(1.0f, 0.65f, 0.20f, 1.0f), "警告：瞄准镜摄像机路径不可用。");
                     }
                     if (!cameraState.valid)
                     {
-                        ImGui::TextColored(ImVec4(1.0f, 0.35f, 0.35f, 1.0f), "Warning: the active view matrix is invalid.");
+                        ImGui::TextColored(ImVec4(1.0f, 0.35f, 0.35f, 1.0f), "警告：当前视图矩阵无效。");
                         if (!cameraState.cameraSampleFailure.empty())
                         {
-                            ImGui::TextWrapped("Camera rejected at: %s", cameraState.cameraSampleFailure.c_str());
+                            ImGui::TextWrapped("摄像机数据被拒绝的位置：%s", cameraState.cameraSampleFailure.c_str());
                         }
                     }
                     if (cameraState.opticRequested && !cameraState.opticCameraFailure.empty())
-                        ImGui::TextWrapped("Optic camera: %s", cameraState.opticCameraFailure.c_str());
-                    if (ImGui::CollapsingHeader("Optic selection details"))
+                        ImGui::TextWrapped("瞄准镜摄像机：%s", cameraState.opticCameraFailure.c_str());
+                    if (ImGui::CollapsingHeader("瞄准镜选择详情"))
                     {
-                        DebugTextBool("ADS", cameraState.ads);
-                        DebugTextBool("Magnified scope", cameraState.scoped);
-                        DebugTextBool("Magnified optic requested", cameraState.opticRequested);
-                        DebugTextBool("Optic matrix sampled", opticSampleReady);
-                        DebugTextBool("Optic screen projection", cameraState.usingOptic);
-                        DebugTextBool("Stacked sight resolved", cameraState.stackedSightResolved);
+                        DebugTextBool("开镜", cameraState.ads);
+                        DebugTextBool("放大瞄准镜", cameraState.scoped);
+                        DebugTextBool("已请求放大瞄准镜", cameraState.opticRequested);
+                        DebugTextBool("瞄准镜矩阵已采样", opticSampleReady);
+                        DebugTextBool("瞄准镜屏幕投影", cameraState.usingOptic);
+                        DebugTextBool("组合瞄准镜已解析", cameraState.stackedSightResolved);
 
                         for (const CameraSightState& sight : cameraState.sights)
                         {
@@ -4276,54 +4276,54 @@ static void renderDebugWindow()
                         }
                     }
 
-                    if (ImGui::CollapsingHeader("Pointer details"))
+                    if (ImGui::CollapsingHeader("指针详情"))
                     {
-                        DebugTextPtr("FPS camera", cameraState.fpsCamera);
-                        DebugTextPtr("Optic camera", cameraState.opticCamera);
-                        DebugTextPtr("Active camera", cameraState.activeCamera);
-                        DebugTextPtr("Active matrix address", cameraState.activeViewMatrixAddress);
-                        DebugTextPtr("AllCameras global", cameraState.allCamerasGlobal);
-                        DebugTextPtr("AllCameras FPS", cameraState.allCamerasFpsCamera);
-                        DebugTextPtr("AllCameras optic", cameraState.allCamerasOpticCamera);
-                        DebugTextPtr("EFT camera manager", cameraState.eftCameraManager);
-                        DebugTextPtr("Optic camera manager", cameraState.opticCameraManager);
-                        DebugTextPtr("Current optic sight", cameraState.currentOpticSight);
-                        DebugTextPtr("Current scope transform", cameraState.currentOpticScopeTransform);
-                        ImGui::Text("Matrix offset: 0x%X", cameraState.viewMatrixOffset);
-                        ImGui::Text("AllCameras offset path: %s | busy skips: %llu", cameraState.usedAllCamerasOffset ? "YES" : "NO",
+                        DebugTextPtr("第一人称摄像机", cameraState.fpsCamera);
+                        DebugTextPtr("瞄准镜摄像机", cameraState.opticCamera);
+                        DebugTextPtr("活动摄像机", cameraState.activeCamera);
+                        DebugTextPtr("活动矩阵地址", cameraState.activeViewMatrixAddress);
+                        DebugTextPtr("AllCameras 全局对象", cameraState.allCamerasGlobal);
+                        DebugTextPtr("AllCameras 第一人称", cameraState.allCamerasFpsCamera);
+                        DebugTextPtr("AllCameras 瞄准镜", cameraState.allCamerasOpticCamera);
+                        DebugTextPtr("EFT 摄像机管理器", cameraState.eftCameraManager);
+                        DebugTextPtr("瞄准镜摄像机管理器", cameraState.opticCameraManager);
+                        DebugTextPtr("当前瞄准镜", cameraState.currentOpticSight);
+                        DebugTextPtr("当前瞄准镜变换", cameraState.currentOpticScopeTransform);
+                        ImGui::Text("矩阵偏移：0x%X", cameraState.viewMatrixOffset);
+                        ImGui::Text("AllCameras 偏移路径：%s | 忙碌跳过：%llu 次", cameraState.usedAllCamerasOffset ? "YES" : "NO",
                                     static_cast<unsigned long long>(cameraState.busyReadSkips));
                     }
 
-                    if (ImGui::CollapsingHeader("Matrix validation"))
+                    if (ImGui::CollapsingHeader("矩阵验证"))
                     {
-                        DebugMatrixSummary("Renderer matrix", cameraState.viewMatrix);
-                        DebugMatrixSummary("FPS camera matrix", cameraState.mainViewProjection);
+                        DebugMatrixSummary("渲染器矩阵", cameraState.viewMatrix);
+                        DebugMatrixSummary("第一人称摄像机矩阵", cameraState.mainViewProjection);
                         if (cameraState.opticMatrixValid)
-                            DebugMatrixSummary("Optic camera matrix", cameraState.opticViewProjection);
+                            DebugMatrixSummary("瞄准镜摄像机矩阵", cameraState.opticViewProjection);
                         else
-                            ImGui::Text("Optic camera matrix: NOT SAMPLED");
+                            ImGui::Text("瞄准镜摄像机矩阵：尚未采样");
                         if (cameraState.fpsMatrixDelta >= 0.0f)
-                            ImGui::Text("FPS matrix change since last sample: %.6f", cameraState.fpsMatrixDelta);
+                            ImGui::Text("第一人称矩阵较上次采样的变化：%.6f", cameraState.fpsMatrixDelta);
                         if (cameraState.opticMatrixDelta >= 0.0f)
-                            ImGui::Text("Optic matrix change since last sample: %.6f", cameraState.opticMatrixDelta);
-                        ImGui::TextDisabled("A zero change is expected while the camera is still.");
+                            ImGui::Text("瞄准镜矩阵较上次采样的变化：%.6f", cameraState.opticMatrixDelta);
+                        ImGui::TextDisabled("摄像机静止时，矩阵变化为零属于正常情况。");
                     }
 
-                    if (ImGui::CollapsingHeader("Camera sample telemetry"))
+                    if (ImGui::CollapsingHeader("摄像机采样遥测"))
                     {
                         const auto now = std::chrono::steady_clock::now();
                         const double ageMs = cameraState.publishedAt == std::chrono::steady_clock::time_point{} ||
                             now < cameraState.publishedAt ? -1.0 :
                             std::chrono::duration<double, std::milli>(now - cameraState.publishedAt).count();
-                        ImGui::Text("Packet %llu | age %.1f ms | DMA busy skips %llu",
+                        ImGui::Text("数据包 %llu | 数据年龄 %.1f 毫秒 | DMA 忙碌跳过 %llu 次",
                                     static_cast<unsigned long long>(cameraState.version), ageMs,
                                     static_cast<unsigned long long>(cameraState.busyReadSkips));
-                        ImGui::Text("DMA recovery epoch: %llu", static_cast<unsigned long long>(mem.GetDmaRecoveryEpoch()));
+                        ImGui::Text("DMA 恢复轮次：%llu", static_cast<unsigned long long>(mem.GetDmaRecoveryEpoch()));
                     }
 
                     ImGui::EndTabItem();
                 }
-                if (ImGui::BeginTabItem("Aim"))
+                if (ImGui::BeginTabItem("瞄准"))
                 {
                     const std::optional<TargetResult> liveTarget = readOnlyAim.getLiveTarget();
                     const std::optional<TargetResult> activeTarget = readOnlyAim.getActiveTarget();
@@ -4333,31 +4333,31 @@ static void renderDebugWindow()
                     const bool deviceReady = inputDevice.IsConnected();
                     const bool referenceReady = aimReference.valid;
 
-                    ImGui::SeparatorText("Pipeline");
-                    ImGui::Text("Enabled: %s | Worker: %s | Camera: %s | Device: %s", aimGlobals::aimEnabled ? "YES" : "NO",
+                    ImGui::SeparatorText("处理流程");
+                    ImGui::Text("启用：%s | 工作线程：%s | 摄像机：%s | 设备：%s", aimGlobals::aimEnabled ? "YES" : "NO",
                                 appGlobals::runThreads.load(std::memory_order_acquire) ? "RUNNING" : "IDLE", cameraReady ? "已满足" : "MISSING",
-                                deviceReady ? "CONNECTED" : "DISCONNECTED");
+                                deviceReady ? "已连接" : "未连接");
                     if (referenceReady)
-                        ImGui::Text("Reference: FIREPORT at %.1f, %.1f | VALID", aimReference.pos.x, aimReference.pos.y);
+                        ImGui::Text("参考点：枪口位置 %.1f, %.1f | 有效", aimReference.pos.x, aimReference.pos.y);
                     else
-                        ImGui::Text("Reference: FIREPORT | INVALID (not used)");
+                        ImGui::Text("参考点：枪口位置 | 无效（未使用）");
 
                     if (aimGlobals::aimEnabled && !referenceReady)
                     {
-                        ImGui::TextColored(ImVec4(1.0f, 0.70f, 0.25f, 1.0f), "Fireport unavailable for this weapon; target movement is paused.");
+                        ImGui::TextColored(ImVec4(1.0f, 0.70f, 0.25f, 1.0f), "当前武器无法获取枪口位置，目标移动已暂停。");
                     }
 
                     if (aimGlobals::aimEnabled && (!cameraReady || !deviceReady || !referenceReady))
                     {
-                        ImGui::TextColored(ImVec4(1.0f, 0.55f, 0.20f, 1.0f), "Aim is enabled, but its input pipeline is not ready.");
+                        ImGui::TextColored(ImVec4(1.0f, 0.55f, 0.20f, 1.0f), "瞄准功能已启用，但输入处理流程尚未就绪。");
                     }
 
-                    ImGui::SeparatorText("Selection");
-                    ImGui::Text("Mode: %s | Lock: %s | FOV: %.0f px | Range: %d m", aimGlobals::targetMode == TargetMode::CQB ? "CQB" : "FOV",
+                    ImGui::SeparatorText("选择");
+                    ImGui::Text("模式：%s | 锁定：%s | 视野：%.0f 像素 | 范围：%d 米", aimGlobals::targetMode == TargetMode::CQB ? "CQB" : "FOV",
                                 aimGlobals::targetLock ? "ON" : "OFF", aimGlobals::aimFOV, aimGlobals::aimDistance);
-                    ImGui::Text("Smoothing: %.2f | Bone mode: %s", aimGlobals::aimSmooth,
-                                aimGlobals::aimClosestBoneToFireport ? "Closest Bone" : "Selected Bones");
-                    ImGui::Text("Speed: %.0f px/s | Deadzone: %.1f px", aimGlobals::aimSpeedPixelsPerSecond, aimGlobals::aimDeadzonePixels);
+                    ImGui::Text("平滑度：%.2f | 骨骼模式：%s", aimGlobals::aimSmooth,
+                                aimGlobals::aimClosestBoneToFireport ? "最近骨骼" : "选定骨骼");
+                    ImGui::Text("速度：%.0f 像素/秒 | 死区：%.1f 像素", aimGlobals::aimSpeedPixelsPerSecond, aimGlobals::aimDeadzonePixels);
 
                     auto drawTarget = [&](const char* label, const std::optional<TargetResult>& target)
                     {
