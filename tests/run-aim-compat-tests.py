@@ -50,7 +50,7 @@ cpp = r'''
 #include <cstdint>
 #include <limits>
 #include <iostream>
-#include "nlohmann/json.hpp"
+#include "external/nlohmann/json.hpp"
 #include "Tarkov/Features/Aim/Ballistics.h"
 
 enum boneListIndexes {
@@ -137,7 +137,7 @@ with tempfile.TemporaryDirectory(prefix="meaty-aim-compat-") as temporary:
 
     # Prefer an already initialized VS developer shell; otherwise initialize
     # the installed x64 toolchain explicitly for GitHub-hosted Windows runners.
-    command = f'cl /nologo /std:c++20 /EHsc /I"{APP}" "{source}" /Fe:"{exe}"'
+    command = f'cl /nologo /std:c++20 /EHsc /I"{APP}" /I"{APP / "external"}" "{source}" /Fe:"{exe}"'
     try:
         subprocess.run(command, cwd=temp, shell=True, check=True)
     except (FileNotFoundError, subprocess.CalledProcessError):
