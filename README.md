@@ -1,123 +1,81 @@
-# MeatyEFTRelease
+# MeatyEFTRelease（简体中文）
 
-Advanced external DMA radar and companion toolkit for **Escape from Tarkov** focused on performance, clean visuals, and live data features.
+MeatyEFTRelease 是一个面向《逃离塔科夫》（Escape from Tarkov）的 C++ 外部 DMA 雷达及配套工具项目，采用 ImGui 构建界面，侧重性能、可视化呈现与实时数据展示。
 
-You can find out more on https://discord.gg/GXmBagdP5s and get support, pass on suggestions etc etc
-This is a DMA Radar and Fuser support is included but not required. There are no memory writing included in this release and is considered as safe as can be if your firmware is upto date
+## 项目说明
 
-Please note, dlcks will be banned or ignored, use your brain
+本仓库包含客户端源代码。项目使用 DMA 设备及相关运行时依赖；具体硬件、固件和驱动兼容性取决于使用环境。请在遵守游戏规则、适用法律及设备厂商要求的前提下使用，并自行评估风险。
 
----
+项目交流与支持渠道：<https://discord.gg/GXmBagdP5s>
 
-# Credits
+## 致谢
 
-There are a lot of credits to go about. All of this information has come from unknowncheats, earwigging, discord posts, and other public sources, including DMA Educational Resources, so credit goes to x0m, mamboo and co.
-Im pretty certain the maps in this project came from Marazm, so credit to this guy for doing maps for the general public to use.
+项目参考并整合了公开的研究资料、社区讨论及 DMA 教育资源。地图资源等内容的原始作者应以对应资源的版权与署名信息为准。
 
----
+## 发布版本
 
-# Releases
+预编译版本及发布说明请查看项目社区渠道：<https://discord.gg/GXmBagdP5s>
 
-Releases pre-compiled binaries can be found on our discord channel
-https://discord.gg/GXmBagdP5s
----
+## 编译
 
-# Building
+推荐使用 Visual Studio 打开 `MeatyEFTRelease.slnx`，选择适合的配置（通常为 Release）后进行编译。
 
-I've tried to make this work easy. You should be able to download, open is visual studio, select release then build. If you have issues you can ask in the Discord or Google it
+运行程序所需的额外资源应从项目维护者公布的可信渠道获取。请核验下载来源和文件完整性，不要使用来历不明的二进制文件。
 
-To get the assets needed after building to run you can download them here
-https://www.dropbox.com/scl/fo/ww5zu4nxm5f4w96vbgdwm/ADMHHuq2uaEGMbRHIxcF5uk?rlkey=bcik8g428iadfow3bgjzmdchj&st=lf5twyrg&dl=0
+常见依赖包括：
 
-You should acquire your own vmm.dll, leechcore.dll and FTD3XX.dll but i have included these if you require
+- Windows SDK / DirectX SDK
+- vcpkg 依赖包
+- 支持项目所配置 C++ 标准的 MSVC 工具链
+- 项目所需的 DMA 运行时组件（按需配置）
 
-NOTE THIS SHOULD BE RAN ON YOUR 2nd PC AND NOT GAME PC
----
+## 功能模块概览
 
-# Status
+- 雷达与地图可视化界面
+- 地图缩放、平移及视图控制
+- 物品数据筛选与清单管理
+- 任务信息及目标标记展示
+- 撤离点信息展示
+- 实时数据与外部数据源集成
+- 性能监控及诊断信息
+- 基于 C++ 的原生桌面应用
 
-Active development & Updates will be published
+具体功能是否可用取决于游戏版本、数据源、运行环境及配置。
 
-Features, offsets, and integrations may require maintenance after game updates.
+## 技术栈
 
----
+- C++
+- DirectX 9
+- Dear ImGui
+- GLM
+- nlohmann/json
+- libcurl
 
-# Features
+## 许可证
 
-- Real-time radar rendering  
-- Player tracking  
-- Loot filtering & wishlist system  
-- Quest helper / objective markers  
-- Extract locations  
-- Group detection  
-- Map zoom / pan / follow modes  
-- Live player data integration  
-- Dogtag database integration  
-- Fast scatter-read architecture  
-- Optimised C++ performance build  
+本项目采用 GNU GPL v3 许可证。你可以在 GPLv3 条款允许的范围内使用、研究和修改本项目。
 
----
+分发修改后的版本时，必须遵守 GPLv3 对许可证声明及对应源代码提供的要求。详见 [LICENSE.txt](LICENSE.txt)。
 
-# Tech Stack
+## 重要说明
 
-- C++  
-- DirectX9  
-- ImGui  
-- GLM  
-- nlohmann::json  
-- libcurl  
+本仓库仅包含客户端侧代码。生产环境中的身份验证系统、API 服务端点、安全工具及后端数据库不包含在本仓库中。
 
----
+未经授权不得访问或使用生产服务。请勿将密钥、令牌、个人数据或其他敏感信息提交到仓库。
 
-# License
+## 构建备注
 
-This project is released under the GNU GPL v3 License.
+建议使用 Visual Studio 和 x64 构建配置。若构建失败，请先检查：
 
-You may use, study, and modify this code under the terms of GPLv3.
+1. Visual Studio C++ 桌面开发组件是否安装完整。
+2. Windows SDK 与项目目标版本是否匹配。
+3. 第三方依赖是否已正确安装并链接。
+4. 本地配置文件是否符合当前版本要求。
 
-If you distribute modified versions, source code must also be made available under the same license.
+## 免责声明
 
----
+本项目按“现状”提供。使用者应自行确认其使用方式符合所在地法律、游戏服务条款及相关第三方许可。维护者不对不当使用造成的后果承担责任。
 
-# Important Notice
+## 联系方式
 
-This repository contains client-side source only.
-
-Production infrastructure including:
-
-- Authentication systems
-- API endpoints
-- Security tooling
-- Backend databases
-
-are proprietary and are not included in this repository. Users are not required to signup or use this but is provided free to anyone
-
-Unauthorised use of production services is prohibited.
-
----
-
-# Build Notes
-
-Visual Studio recommended.
-
-Typical dependencies:
-
-- DirectX SDK / Windows SDK
-- vcpkg packages
-- C++ latest standard enabled
-
----
-
-# Disclaimer
-
-This project is provided for educational and research purposes only.
-
-Use at your own risk.
-
----
-
-# Contact
-
-For legitimate enquiries, collaboration, or licensing discussions, contact privately.
-
-You can also find me on discord server https://discord.gg/GXmBagdP5s
+项目交流与支持：<https://discord.gg/GXmBagdP5s>
