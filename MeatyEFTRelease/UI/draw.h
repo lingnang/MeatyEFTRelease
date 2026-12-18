@@ -1311,7 +1311,7 @@ void drawWidgetExfils()
                 ImGui::Text("%s", cache.extractName.c_str());
 
                 ImGui::TableSetColumnIndex(1);
-                ImGui::Text("%s", cache.status == "Open" ? "开放" : cache.status == "Closed" ? "关闭" : cache.status.find("Pending") != std::string::npos ? "待确认" : cache.status.c_str());
+                ImGui::Text("%s", cache.status.find("Open") != std::string::npos ? "开放" : cache.status.find("Closed") != std::string::npos ? "关闭" : cache.status.find("Pending") != std::string::npos || cache.status.find("Req") != std::string::npos ? "待确认" : cache.status.c_str());
 
                 ImGui::TableSetColumnIndex(2);
                 ImGui::Text("%sm", std::to_string(cache.distance).c_str());
