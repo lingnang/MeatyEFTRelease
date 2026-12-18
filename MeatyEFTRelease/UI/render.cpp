@@ -5705,7 +5705,7 @@ bool renderThread()
 
     const char* const radarFontPaths[RadarFontFamilyCount][RadarFontWeightCount] = {{"C:\\Windows\\Fonts\\segoeui.ttf", "C:\\Windows\\Fonts\\segoeuib.ttf"},
                                                                                     {"C:\\Windows\\Fonts\\arial.ttf", "C:\\Windows\\Fonts\\arialbd.ttf"},
-                                                                                    {"C:\\Windows\\Fonts\\tahoma.ttf", "C:\\Windows\\Fonts\\tahomabd.ttf"}};
+                                                                                    {"C:\\Windows\\Fonts\\tahoma.ttf", "C:\\Windows\\Fonts\\tahomabd.ttf"},\n                                                                                    {"C:\\Windows\\Fonts\\msyh.ttc", "C:\\Windows\\Fonts\\msyhbd.ttc"}};
 
     for (int familyIndex = 0; familyIndex < RadarFontFamilyCount; ++familyIndex)
     {
