@@ -20,6 +20,50 @@ namespace uiWidgets
 {
 static char filterName[128] = "";
 
+static std::string LootCategoryDisplayName(const std::string& category)
+{
+    static const std::unordered_map<std::string, std::string> names =
+    {
+        {"med supplies", "医疗用品"}, {"medical supplies", "医疗用品"}, {"Medical supplies", "医疗用品"},
+        {"medical item", "医疗物品"}, {"meds", "药品"}, {"medikit", "医疗包"}, {"drug", "药物"},
+        {"food", "食物"}, {"drink", "饮料"}, {"stimulant", "兴奋剂"}, {"backpack", "背包"},
+        {"assault carbine", "突击卡宾枪"}, {"assault rifle", "突击步枪"}, {"ubgl", "下挂榴弹发射器"},
+        {"weapon", "武器"}, {"throwable weapon", "投掷武器"}, {"shotgun", "霰弹枪"},
+        {"sniper rifle", "狙击步枪"}, {"smg", "冲锋枪"}, {"rocket launcher", "火箭发射器"},
+        {"marksman rifle", "精确射手步枪"}, {"machinegun", "机枪"}, {"grenade launcher", "榴弹发射器"},
+        {"knife", "刀具"}, {"handgun", "手枪"}, {"revolver", "左轮手枪"},
+        {"volumetric throw weapon", "投掷武器"}, {"ammo", "弹药"}, {"ammo container", "弹药容器"},
+        {"rocket", "火箭弹"}, {"special scope", "特殊瞄准镜"}, {"sights", "瞄准具"},
+        {"assault scopes", "突击瞄准镜"}, {"auxiliary mod", "辅助改装件"}, {"barrel", "枪管"},
+        {"bipod", "两脚架"}, {"charging handle", "拉机柄"}, {"comb. muzzle device", "组合枪口装置"},
+        {"comb. tact device", "组合战术装置"}, {"compact reflex sight", "紧凑型反射式瞄准镜"},
+        {"cylinder magazine", "转轮弹仓"}, {"essential mod", "必要改装件"}, {"flashhider", "消焰器"},
+        {"foregrip", "前握把"}, {"functional mod", "功能改装件"}, {"handguard", "护木"},
+        {"mount", "导轨座"}, {"magazine", "弹匣"}, {"ironsight", "机械瞄具"},
+        {"portable range finder", "便携式测距仪"}, {"reflex sight", "反射式瞄准镜"},
+        {"scope", "瞄准镜"}, {"receiver", "机匣"}, {"pistol grip", "手枪式握把"},
+        {"silencer", "消音器"}, {"weapon mod", "武器改装件"}, {"stock", "枪托"},
+        {"spring driven cylinder", "弹簧驱动转轮"}, {"gas block", "导气箍"}, {"muzzle device", "枪口装置"},
+        {"flashlight", "手电筒"}, {"thermal vision", "热成像设备"}, {"gear mod", "装备改装件"},
+        {"headphones", "耳机"}, {"headwear", "头部装备"}, {"night vision", "夜视仪"},
+        {"arm band", "臂章"}, {"armored equipment", "防护装备"}, {"armor", "护甲"},
+        {"chest rig", "胸挂"}, {"face cover", "面罩"}, {"armor plate", "护甲板"},
+        {"equipment", "装备"}, {"vis. observ. device", "观察设备"}, {"barter item", "交易物品"},
+        {"household goods", "家居用品"}, {"multitools", "多功能工具"}, {"building material", "建筑材料"},
+        {"tool", "工具"}, {"battery", "电池"}, {"electronics", "电子产品"}, {"jewelry", "珠宝"},
+        {"lubricant", "润滑剂"}, {"other", "其他"}, {"fuel", "燃料"}, {"money", "货币"},
+        {"keycard", "门禁卡"}, {"key", "钥匙"}, {"mechanical key", "机械钥匙"},
+        {"tapes", "磁带"}, {"notes", "便笺"}, {"info", "情报"}, {"completable", "可完成物品"},
+        {"dialog item", "对话物品"}, {"flyer", "传单"}, {"map", "地图"},
+        {"mark of the unheard", "未闻者印记"}, {"radio transmitter", "无线电发射器"},
+        {"recorder", "录音设备"}, {"repair kits", "维修套件"},
+        {"Battle Pass", "战斗通行证"}, {"battle pass doc", "战斗通行证文件"},
+        {"Battle Pass Document", "战斗通行证文件"}, {"None", "无"}
+    };
+    const auto it = names.find(category);
+    return it == names.end() ? category : it->second;
+}
+
 static void customChildWindowWithTitle(const char* title, const ImVec2& size)
 {
     ImDrawList* drawList = ImGui::GetWindowDrawList();
@@ -493,11 +537,11 @@ static void DrawRaidLootWindow(std::vector<LootEntity>& lootCache)
     ImGui::SameLine();
 
     ImGui::SetNextItemWidth(140.0f);
-    const char* categoryPreview = selectedCategory.empty()
+    const std::string categoryPreview = selectedCategory.empty()
         ? "所有类别"
-        : selectedCategory.c_str();
+        : LootCategoryDisplayName(selectedCategory);
 
-    if (ImGui::BeginCombo("##raidLootCategory", categoryPreview))
+    if (ImGui::BeginCombo("##raidLootCategory", categoryPreview.c_str()))
     {
         if (ImGui::Selectable("所有类别", selectedCategory.empty()))
             selectedCategory.clear();
@@ -505,7 +549,8 @@ static void DrawRaidLootWindow(std::vector<LootEntity>& lootCache)
         for (const std::string& category : categoryOptions)
         {
             const bool selected = selectedCategory == category;
-            if (ImGui::Selectable(category.c_str(), selected))
+            const std::string categoryLabel = LootCategoryDisplayName(category);
+            if (ImGui::Selectable(categoryLabel.c_str(), selected))
                 selectedCategory = category;
         }
 
@@ -1021,21 +1066,21 @@ void renderLootFiltersMenu()
 
                 static const std::vector<LootCategoryGroup> categoryGroups =
                 {
-                    { "Meds", {
+                    { "医疗用品", {
                         "med supplies", "Medical supplies", "medical item", "meds", "medikit", "drug"
                     } },
-                    { "Food", { "food" } },
-                    { "Drink", { "drink" } },
-                    { "Stims", { "stimulant" } },
-                    { "Backpack", { "backpack" } },
-                    { "Weapons", {
+                    { "食物", { "food" } },
+                    { "饮料", { "drink" } },
+                    { "兴奋剂", { "stimulant" } },
+                    { "背包", { "backpack" } },
+                    { "武器", {
                         "assault carbine", "assault rifle", "ubgl", "weapon", "throwable weapon",
                         "shotgun", "sniper rifle", "smg", "rocket launcher", "marksman rifle",
                         "machinegun", "grenade launcher", "knife", "handgun", "revolver",
                         "volumetric throw weapon"
                     } },
-                    { "Ammo", { "ammo", "ammo container", "rocket" } },
-                    { "Attachments", {
+                    { "弹药", { "ammo", "ammo container", "rocket" } },
+                    { "武器配件", {
                         "special scope", "sights", "assault scopes", "auxiliary mod", "barrel", "bipod",
                         "charging handle", "comb. muzzle device", "comb. tact device", "compact reflex sight",
                         "cylinder magazine", "essential mod", "flashhider", "foregrip", "functional mod",
@@ -1044,26 +1089,26 @@ void renderLootFiltersMenu()
                         "stock", "spring driven cylinder", "gas block", "muzzle device", "flashlight",
                         "thermal vision"
                     } },
-                    { "Wearables", {
+                    { "穿戴装备", {
                         "gear mod", "headphones", "headwear", "night vision", "arm band", "armored equipment",
                         "armor", "chest rig", "face cover", "armor plate", "equipment", "vis. observ. device"
                     } },
-                    { "Barter", {
+                    { "杂物与交易物品", {
                         "barter item", "household goods", "multitools", "building material", "tool", "battery",
                         "electronics", "jewelry", "lubricant", "other"
                     } },
-                    { "Fuel", { "fuel" } },
-                    { "Money", { "money" } },
-                    { "Keys", { "keycard", "key", "mechanical key" } },
-                    { "Quest Misc", {
+                    { "燃料", { "fuel" } },
+                    { "货币", { "money" } },
+                    { "钥匙", { "keycard", "key", "mechanical key" } },
+                    { "任务杂项", {
                         "tapes", "notes", "info", "completable", "dialog item", "flyer", "map",
                         "mark of the unheard", "radio transmitter", "recorder"
                     } },
-                    { "Repair Kits", { "repair kits" } },
-                    { "Battle Pass", {
+                    { "维修套件", { "repair kits" } },
+                    { "战斗通行证", {
                         "Battle Pass", "battle pass doc", "Battle Pass Document"
                     } },
-                    { "Others", {} }
+                    { "其他", {} }
                 };
 
                 auto normalizeCategoryName = [](const std::string& value)
