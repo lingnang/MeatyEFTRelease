@@ -37,6 +37,9 @@ assert '{"leadLatencyMs", a.leadLatencyMs}' in CONFIG
 assert '{"leadScale", a.leadScale}' in CONFIG
 assert 'a.leadLatencyMs = std::clamp' in CONFIG
 assert 'a.leadScale = std::clamp' in CONFIG
+assert 'target.safeLock = silentAim.value("safeLock"' in CONFIG
+assert 'target.disableReLock = legacy.value("disableReLock"' in CONFIG
+assert 'm_relockBlocked' in AIM
 assert 'if (!freshVelocity)\n            return std::nullopt;' not in AIM
 assert 'if (aimGlobals::predictionEnabled && !prediction.enabled)' not in AIM
 assert 'm_targetVelocitySamples' in AIM
@@ -73,6 +76,10 @@ enum class TargetMode { FOV, CQB };
 struct aimGlobals {
     bool aimEnabled = false;
     bool predictionEnabled = false;
+    bool disableReLock = false;
+    bool safeLock = false;
+    bool targetLock = false;
+    bool aimClosestBoneToFireport = false;
     float leadLatencyMs = 30.0f;
     float leadScale = 1.0f;
     float aimFOV = 50.0f;
@@ -107,7 +114,9 @@ int main() {
         {"dmaToolkit", {{"aimbot", {
             {"enabled", true}, {"targetingMode", 2}, {"fov", 150.0},
             {"distance", 500.0}, {"bone", 37}, {"headshotAI", true},
-            {"leadLatencyMs", 45.0}, {"leadScale", 1.25}
+            {"leadLatencyMs", 45.0}, {"leadScale", 1.25},
+            {"disableReLock", true},
+            {"silentAimCfg", {{"safeLock", true}, {"autoBone", true}}}
         }}}}
     };
     aimGlobals cfg;
@@ -117,6 +126,7 @@ int main() {
     assert(cfg.aimFOV == 150.0f && cfg.aimDistance == 500);
     assert(cfg.aiBone == Head && cfg.pmcBone == Spine);
     assert(cfg.leadLatencyMs == 45.0f && cfg.leadScale == 1.25f);
+    assert(cfg.targetLock && cfg.disableReLock && cfg.safeLock && cfg.aimClosestBoneToFireport);
 
     aimGlobals cqbOff;
     migrateLegacyAimbotConfig(nlohmann::json{
