@@ -3415,7 +3415,7 @@ static void renderDebugWindow()
                     const PlayerSnapshot playerSnapshot = registeredPlayers.getCacheSnapshot();
                     const PlayerRosterStatus rosterStatus = registeredPlayers.getRosterStatus();
 
-                    ImGui::SeparatorText("Health");
+                    ImGui::SeparatorText("健康状态");
 
                     ImGui::TextColored(dmaReady ? ImVec4(0.35f, 0.90f, 0.45f, 1.0f) : ImVec4(0.95f, 0.35f, 0.35f, 1.0f), "DMA %s",
                                        dmaReady ? "已满足" : "NOT READY");
@@ -3432,55 +3432,55 @@ static void renderDebugWindow()
                     ImGui::TextColored(schedulerRunning ? ImVec4(0.35f, 0.90f, 0.45f, 1.0f) : ImVec4(0.70f, 0.70f, 0.70f, 1.0f), "| Workers %s",
                                        schedulerRunning ? "RUNNING" : "IDLE");
 
-                    ImGui::SeparatorText("Target");
+                    ImGui::SeparatorText("目标进程");
 
-                    ImGui::Text("%s | PID %u | Base 0x%016llX | %s", connection.processName.empty() ? "<no process>" : connection.processName.c_str(),
+                    ImGui::Text("%s | PID %u | Base 0x%016llX | %s", connection.processName.empty() ? "<无目标进程>" : connection.processName.c_str(),
                                 connection.processId, static_cast<unsigned long long>(connection.targetBaseAddress),
-                                mainGame.selectedLocation.empty() ? "no map" : mainGame.selectedLocation.c_str());
+                                mainGame.selectedLocation.empty() ? "未选择地图" : mainGame.selectedLocation.c_str());
 
-                    ImGui::Text("Registered: %zu | Registered cached: %zu | Total cached: %zu", rosterStatus.registeredCount,
+                    ImGui::Text("已注册玩家：%zu | 已注册缓存：%zu | 缓存总数：%zu", rosterStatus.registeredCount,
                                 rosterStatus.cachedRegisteredCount, playerSnapshot->size());
 
-                    if (ImGui::CollapsingHeader("Preloaded module and Unity pointers"))
+                    if (ImGui::CollapsingHeader("预加载模块与 Unity 指针"))
                     {
-                        DebugTextPtr("UnityPlayer.dll base", tarkovPointers.unityPlayerBase);
-                        DebugTextPtr("GameAssembly.dll base", tarkovPointers.gameAssemblyBase);
-                        DebugTextPtr("GameObjectManager slot", tarkovPointers.gameObjectManagerSlot);
-                        ImGui::Text("GameObjectManager offset: 0x%llX",
+                        DebugTextPtr("UnityPlayer.dll 基址", tarkovPointers.unityPlayerBase);
+                        DebugTextPtr("GameAssembly.dll 基址", tarkovPointers.gameAssemblyBase);
+                        DebugTextPtr("GameObjectManager 槽位", tarkovPointers.gameObjectManagerSlot);
+                        ImGui::Text("GameObjectManager 偏移：0x%llX",
                                     static_cast<unsigned long long>(tarkovPointers.gameObjectManagerSlot >= tarkovPointers.unityPlayerBase
                                                                         ? tarkovPointers.gameObjectManagerSlot - tarkovPointers.unityPlayerBase
                                                                         : 0));
                         DebugTextPtr("GameObjectManager", tarkovPointers.gameObjectManager);
-                        ImGui::Text("GOM resolution: %s", tarkovPointers.gameObjectManagerResolvedBySignature  ? "connection signature fallback"
-                                                          : tarkovPointers.gameObjectManagerSignatureAttempted ? "fixed offset; fallback did not resolve"
-                                                                                                               : "fixed UnityPlayer offset");
+                        ImGui::Text("GOM 定位方式：%s", tarkovPointers.gameObjectManagerResolvedBySignature  ? "连接特征签名回退"
+                                                          : tarkovPointers.gameObjectManagerSignatureAttempted ? "固定偏移；特征签名回退未能定位"
+                                                                                                               : "UnityPlayer 固定偏移");
 
-                        if (ImGui::Button("Refresh GameObjectManager"))
+                        if (ImGui::Button("刷新 GameObjectManager"))
                         {
                             mem.RefreshTarkovPointerSnapshot();
                             tarkovPointers = mem.GetTarkovPointerSnapshot();
                         }
                         ImGui::SameLine();
-                        if (ImGui::Button("Rescan GOM slot"))
+                        if (ImGui::Button("重新扫描 GOM 槽位"))
                         {
                             mem.PreloadTarkovPointerSnapshot();
                             tarkovPointers = mem.GetTarkovPointerSnapshot();
                         }
 
-                        ImGui::TextDisabled("Module bases are captured at target attach; "
-                                            "the GOM value is reread from its cached "
-                                            "UnityPlayer slot.");
+                        ImGui::TextDisabled("模块基址在连接目标进程时采集；"
+                                            "GOM 值会从缓存的 "
+                                            "UnityPlayer 槽位重新读取。");
                     }
 
-                    ImGui::SeparatorText("DMA Traffic");
+                    ImGui::SeparatorText("DMA 流量");
 
-                    ImGui::Text("Reads: %.0f ops/s | %.0f requests/s | %s", traffic.readOperationsPerSecond, traffic.readRequestsPerSecond,
+                    ImGui::Text("读取：%.0f 次操作/秒 | %.0f 次请求/秒 | %s", traffic.readOperationsPerSecond, traffic.readRequestsPerSecond,
                                 formatDataRate(static_cast<std::size_t>(traffic.readBytesRequestedPerSecond)).c_str());
 
-                    ImGui::Text("Failures: %llu read | %llu scatter clear", static_cast<unsigned long long>(traffic.readFailures),
+                    ImGui::Text("失败次数：读取 %llu 次 | Scatter 清理 %llu 次", static_cast<unsigned long long>(traffic.readFailures),
                                 static_cast<unsigned long long>(traffic.scatterClearFailures));
 
-                    ImGui::Text("Scatter handles: %llu initialized | %llu reused", static_cast<unsigned long long>(traffic.scatterHandleInitializations),
+                    ImGui::Text("Scatter 句柄：初始化 %llu 次 | 复用 %llu 次", static_cast<unsigned long long>(traffic.scatterHandleInitializations),
                                 static_cast<unsigned long long>(traffic.scatterHandleReuses));
 
                     if (ImGui::Button("Reset DMA counters"))
@@ -3489,42 +3489,42 @@ static void renderDebugWindow()
                         traffic = {};
                     }
 
-                    if (ImGui::CollapsingHeader("World pointers and state"))
+                    if (ImGui::CollapsingHeader("游戏世界指针与状态"))
                     {
-                        DebugTextPtr("Game Object Manager", mainGame.gameObjectManager);
-                        DebugTextPtr("Game World", mainGame.gameWorld);
-                        DebugTextPtr("Local Game World", mainGame.localGameWorld);
-                        DebugTextPtr("Registered Players", mainGame.registeredPlayers);
-                        DebugTextPtr("Registered Player List", mainGame.registeredPlayersList);
+                        DebugTextPtr("游戏对象管理器", mainGame.gameObjectManager);
+                        DebugTextPtr("游戏世界", mainGame.gameWorld);
+                        DebugTextPtr("本地游戏世界", mainGame.localGameWorld);
+                        DebugTextPtr("已注册玩家", mainGame.registeredPlayers);
+                        DebugTextPtr("已注册玩家列表", mainGame.registeredPlayersList);
 
-                        ImGui::Text("Online raid: %s | Radar: %s | Tasks: %s", mainGame.onlineRaid ? "YES" : "NO",
+                        ImGui::Text("在线战局：%s | 雷达：%s | 任务线程：%s", mainGame.onlineRaid ? "是" : "否",
                                     appGlobals::runRadar.load(std::memory_order_acquire) ? "RUNNING" : "STOPPED", schedulerRunning ? "RUNNING" : "STOPPED");
                     }
 
-                    if (ImGui::CollapsingHeader("Connection and hardware details"))
+                    if (ImGui::CollapsingHeader("连接与硬件详情"))
                     {
-                        ImGui::Text("VMM handle: 0x%016llX | %s", static_cast<unsigned long long>(connection.vmmHandleAddress),
+                        ImGui::Text("VMM 句柄：0x%016llX | %s", static_cast<unsigned long long>(connection.vmmHandleAddress),
                                     connection.vmmHandleValid ? "VALID" : "INVALID");
 
-                        ImGui::Text("Libraries: VMM %s | LeechCore %s | FTD3XX %s", connection.vmmLibraryLoaded ? "正常" : "MISSING",
+                        ImGui::Text("依赖库：VMM %s | LeechCore %s | FTD3XX %s", connection.vmmLibraryLoaded ? "正常" : "缺失",
                                     connection.leechCoreLibraryLoaded ? "正常" : "MISSING", connection.ftd3xxLibraryLoaded ? "正常" : "MISSING");
 
-                        ImGui::Text("Target size: %llu bytes", static_cast<unsigned long long>(connection.targetBaseSize));
+                        ImGui::Text("目标进程大小：%llu 字节", static_cast<unsigned long long>(connection.targetBaseSize));
 
                         if (connection.fpgaInfoAvailable)
                         {
-                            ImGui::Text("FPGA 0x%llX | Device 0x%llX | Firmware %llu.%llu", static_cast<unsigned long long>(connection.fpgaId),
+                            ImGui::Text("FPGA 0x%llX | 设备 0x%llX | 固件 %llu.%llu", static_cast<unsigned long long>(connection.fpgaId),
                                         static_cast<unsigned long long>(connection.deviceId), static_cast<unsigned long long>(connection.firmwareMajor),
                                         static_cast<unsigned long long>(connection.firmwareMinor));
                         }
                         else
                         {
-                            ImGui::TextDisabled("FPGA details unavailable.");
+                            ImGui::TextDisabled("FPGA 详情不可用。");
                         }
 
                         if (connection.cacheInfoAvailable)
                         {
-                            ImGui::Text("Cache ticks: process %llu/%llu | read %llu | TLB %llu",
+                            ImGui::Text("缓存计数：进程 %llu/%llu | 读取 %llu | TLB %llu",
                                         static_cast<unsigned long long>(connection.processCachePartialTicks),
                                         static_cast<unsigned long long>(connection.processCacheTotalTicks),
                                         static_cast<unsigned long long>(connection.readCacheTicks), static_cast<unsigned long long>(connection.tlbCacheTicks));
