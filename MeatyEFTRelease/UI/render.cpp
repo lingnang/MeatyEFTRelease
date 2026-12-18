@@ -3567,7 +3567,7 @@ static void renderDebugWindow()
                     {
                         ImGui::SeparatorText("已发布的玩家状态");
 
-                        ImGui::Text("%s | %s | Group %s", localPlayer->name.empty() ? "本地玩家" : localPlayer->name.c_str(),
+                        ImGui::Text("%s | %s | 小队 %s", localPlayer->name.empty() ? "本地玩家" : localPlayer->name.c_str(),
                                     localPlayer->side.empty() ? "未知阵营" : localPlayer->side.c_str(),
                                     localPlayer->groupId.empty() ? "-" : localPlayer->groupId.c_str());
 
@@ -4138,7 +4138,7 @@ static void renderDebugWindow()
                             }
                         }
 
-                        if (ImGui::CollapsingHeader("Pointers"))
+                        if (ImGui::CollapsingHeader("指针"))
                         {
                             DrawPointerLine("Bone Matrix", player.playerBoneMatrixPtr);
 
@@ -4272,7 +4272,7 @@ static void renderDebugWindow()
                         for (const CameraSightState& sight : cameraState.sights)
                         {
                             ImGui::Text("[%d] scope %d mode %d | %.2fx | raw FOV %.2f | %s%s", sight.opticsListIndex, sight.selectedScope, sight.selectedMode,
-                                        sight.resolvedZoom, sight.scopeZoomValue, sight.valid ? "有效" : "无效", sight.selectedByCurrentOptic ? " | CURRENT" : "");
+                                        sight.resolvedZoom, sight.scopeZoomValue, sight.valid ? "有效" : "无效", sight.selectedByCurrentOptic ? " | 当前目标" : "");
                         }
                     }
 
