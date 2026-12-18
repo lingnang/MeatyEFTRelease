@@ -239,7 +239,7 @@ bool AppearanceManager::LoadOrCreateFromLegacy()
             for (int index = 0; index < static_cast<int>(MarkerCategory::Count); ++index)
             {
                 const MarkerCategory category = static_cast<MarkerCategory>(index);
-                if (const auto item = markers->find(MarkerCategoryName(category)); item != markers->end() && item->is_object())
+                if (const auto item = markers->find(MarkerCategoryKey(category)); item != markers->end() && item->is_object())
                 {
                     ReadMarkerStyle(*item, config.markers[static_cast<size_t>(index)], category == MarkerCategory::Corpse);
                     hasCrosshairStyle |= category == MarkerCategory::Crosshair;
@@ -258,7 +258,7 @@ bool AppearanceManager::LoadOrCreateFromLegacy()
             for (int index = 0; index < static_cast<int>(PlayerMarkerType::Count); ++index)
             {
                 const PlayerMarkerType type = static_cast<PlayerMarkerType>(index);
-                if (const auto item = playerMarkers->find(PlayerMarkerTypeName(type)); item != playerMarkers->end() && item->is_object())
+                if (const auto item = playerMarkers->find(PlayerMarkerTypeKey(type)); item != playerMarkers->end() && item->is_object())
                     ReadPlayerMarkerStyle(*item, config.playerMarkers[static_cast<size_t>(index)], type == PlayerMarkerType::Btr);
             }
         }
@@ -296,12 +296,12 @@ bool AppearanceManager::Save() const
         for (int index = 0; index < static_cast<int>(MarkerCategory::Count); ++index)
         {
             const MarkerCategory category = static_cast<MarkerCategory>(index);
-            root["markers"][MarkerCategoryName(category)] = MarkerStyleJson(config.markers[static_cast<size_t>(index)]);
+            root["markers"][MarkerCategoryKey(category)] = MarkerStyleJson(config.markers[static_cast<size_t>(index)]);
         }
         for (int index = 0; index < static_cast<int>(PlayerMarkerType::Count); ++index)
         {
             const PlayerMarkerType type = static_cast<PlayerMarkerType>(index);
-            root["playerMarkers"][PlayerMarkerTypeName(type)] = PlayerMarkerStyleJson(config.playerMarkers[static_cast<size_t>(index)]);
+            root["playerMarkers"][PlayerMarkerTypeKey(type)] = PlayerMarkerStyleJson(config.playerMarkers[static_cast<size_t>(index)]);
         }
 
         std::ofstream file(path);
@@ -360,6 +360,20 @@ void AppearanceManager::ResetPlayerMarkerStyle(AppearanceConfig& config, PlayerM
         config.playerMarkers[index] = Defaults().playerMarkers[index];
 }
 
+const char* MarkerCategoryKey(MarkerCategory category)
+{
+    static constexpr const char* Keys[] = {"Player", "Loot", "Quest", "Exfil", "Grenade", "Tripwire", "Corpse", "Container", "Group Line", "Crosshair", "FOV Circle"};
+    const int index = static_cast<int>(category);
+    return index >= 0 && index < IM_ARRAYSIZE(Keys) ? Keys[index] : "Unknown";
+}
+
+const char* PlayerMarkerTypeKey(PlayerMarkerType type)
+{
+    static constexpr const char* Keys[] = {"PMC", "Player scav", "AI", "Boss", "Black Division", "Local player", "Friendly", "Watched", "BTR"};
+    const int index = static_cast<int>(type);
+    return index >= 0 && index < IM_ARRAYSIZE(Keys) ? Keys[index] : "PMC";
+}
+
 const char* MarkerCategoryName(MarkerCategory category)
 {
     static constexpr const char* Names[] = {"玩家", "战利品", "任务", "撤离点", "手雷", "绊线", "尸体", "容器", "队伍连线", "准星", "视野圈"};
@@ -371,14 +385,14 @@ const char* MarkerShapeName(MarkerShape shape)
 {
     static constexpr const char* Names[] = {"圆形", "方形", "三角形", "菱形", "十字", "X形", "坦克", "骷髅与交叉骨"};
     const int index = static_cast<int>(shape);
-    return index >= 0 && index < IM_ARRAYSIZE(Names) ? Names[index] : "Circle";
+    return index >= 0 && index < IM_ARRAYSIZE(Names) ? Names[index] : "圆形";
 }
 
 const char* PlayerMarkerTypeName(PlayerMarkerType type)
 {
     static constexpr const char* Names[] = {"PMC玩家", "Scav玩家", "AI", "首领", "黑色部门", "本地玩家", "友方", "已关注", "装甲运输车"};
     const int index = static_cast<int>(type);
-    return index >= 0 && index < IM_ARRAYSIZE(Names) ? Names[index] : "PMC";
+    return index >= 0 && index < IM_ARRAYSIZE(Names) ? Names[index] : "PMC 玩家";
 }
 
 const MarkerViewStyle& GetMarkerViewStyle(const MarkerStyle& style, MarkerView view)
