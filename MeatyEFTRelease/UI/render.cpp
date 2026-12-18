@@ -2398,7 +2398,7 @@ static void renderMenuSettings()
                 }
                 else if (overview.state == HideoutScanState::Idle)
                 {
-                    if (menuLayout::Section("What the scan collects"))
+                    if (menuLayout::Section("扫描内容"))
                     {
                         ImGui::BulletText("所有藏身处区域、当前等级以及建造/升级状态");
                         ImGui::BulletText("每个区域的下一级及所有可读取的需求");
@@ -2450,7 +2450,7 @@ static void renderMenuSettings()
                     {
                         drawStatus();
 
-                        if (menuLayout::Section("Preparation"))
+                        if (menuLayout::Section("准备状态"))
                         {
                             if (ImGui::BeginTable("##gymPreparation", 2, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_SizingStretchProp))
                             {
@@ -2468,7 +2468,7 @@ static void renderMenuSettings()
                             }
                         }
 
-                        if (menuLayout::Section("Controller chain"))
+                        if (menuLayout::Section("控制器调用链"))
                         {
                             if (ImGui::BeginTable("##gymControllerChain", 2, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_SizingStretchProp))
                             {
@@ -2600,12 +2600,12 @@ static void renderMenuSettings()
     }
     else if (activePage == SettingsPage::Appearance)
     {
-        if (menuLayout::Section("Appearance Editor"))
+        if (menuLayout::Section("外观编辑器"))
             RenderMarkerEditorPanel();
 
-        if (menuLayout::Section("Fuser distance fading"))
+        if (menuLayout::Section("融合器距离渐隐"))
         {
-            bool fadeChanged = menuLayout::ToggleRow("Enable fading", "fuserDistanceFadeEnabled", &espGlobals::fuserDistanceFadeEnabled);
+            bool fadeChanged = menuLayout::ToggleRow("启用渐隐", "fuserDistanceFadeEnabled", &espGlobals::fuserDistanceFadeEnabled);
             fadeChanged |= menuLayout::SliderIntRow("Fade starts", "fuserFadeStartDistance", &espGlobals::fuserFadeStartDistance, 0, 999, "%d m", espGlobals::fuserDistanceFadeEnabled);
             fadeChanged |= menuLayout::SliderIntRow("Fade reaches minimum", "fuserFadeEndDistance", &espGlobals::fuserFadeEndDistance, 1, 1000, "%d m", espGlobals::fuserDistanceFadeEnabled);
             fadeChanged |= menuLayout::SliderIntRow("Minimum opacity", "fuserFadeMinimumOpacity", &espGlobals::fuserFadeMinimumOpacity, 0, 100, "%d%%", espGlobals::fuserDistanceFadeEnabled);
@@ -2619,7 +2619,7 @@ static void renderMenuSettings()
     }
     else if (activePage == SettingsPage::Keybinds)
     {
-        if (menuLayout::Section("Controls"))
+        if (menuLayout::Section("控制选项"))
         {
             if (keyManager::DrawKeyBindingRow(keyGlobals::aimKey, "Aim key"))
                 configManager.SaveConfig();
@@ -2635,7 +2635,7 @@ static void renderMenuSettings()
     }
     else
     {
-        if (menuLayout::Section("Advanced DMA Settings"))
+        if (menuLayout::Section("高级 DMA 设置"))
         {
             bool changed = false;
             changed |= menuLayout::SliderIntRow("Loot Init Speed", "lootInitSpeed", &memoryGlobals::lootInitSpeed, 1, 5, "%d");
@@ -2653,10 +2653,10 @@ static void renderMenuSettings()
 
         }
 
-        if (menuLayout::Section("Static visibility (Factory)"))
+        if (menuLayout::Section("静态可见性（工厂地图）"))
         {
             bool changed = false;
-            changed |= menuLayout::ToggleRow("Enable collision visibility", "atlasVisibilityEnabled", &atlasVisibilityGlobals::enabled);
+            changed |= menuLayout::ToggleRow("启用碰撞可见性", "atlasVisibilityEnabled", &atlasVisibilityGlobals::enabled);
 
             ImGui::BeginDisabled(!atlasVisibilityGlobals::enabled);
             changed |= menuLayout::SliderIntRow("Maximum range", "atlasVisibilityRange", &atlasVisibilityGlobals::maxDistance, 10, 500, "%d m");
@@ -2822,7 +2822,7 @@ static void DebugMatrixSummary(const char* label, const glm::highp_mat4& m)
 {
     const bool valid = DebugMatrixLooksValid(m);
 
-    ImGui::Text("%s: %s  (hover)", label, valid ? "有效" : "无效");
+    ImGui::Text("%s：%s（悬停）", label, valid ? "有效" : "无效");
 
     if (ImGui::IsItemHovered())
         ShowMatrixTooltip(m);
@@ -4271,7 +4271,7 @@ static void renderDebugWindow()
 
                         for (const CameraSightState& sight : cameraState.sights)
                         {
-                            ImGui::Text("[%d] scope %d mode %d | %.2fx | raw FOV %.2f | %s%s", sight.opticsListIndex, sight.selectedScope, sight.selectedMode,
+                            ImGui::Text("[%d] 瞄准镜 %d 模式 %d | %.2fx | 原始视场角 %.2f | %s%s", sight.opticsListIndex, sight.selectedScope, sight.selectedMode,
                                         sight.resolvedZoom, sight.scopeZoomValue, sight.valid ? "有效" : "无效", sight.selectedByCurrentOptic ? " | 当前目标" : "");
                         }
                     }
@@ -5437,7 +5437,7 @@ static void renderMainScreen()
 
             if (showDmaConnectionHint)
             {
-                DrawRadarSubText(centerScreen.x, centerScreen.y + 42.0f, {1, 1, 1, 1}, "Connect from Settings menu -->");
+                DrawRadarSubText(centerScreen.x, centerScreen.y + 42.0f, {1, 1, 1, 1}, "请从设置菜单连接 -->");
             }
 
             DrawRadarSubText(centerScreen.x, statusTextY, {1, 1, 1, 1}, globals::radarSubText.c_str());
