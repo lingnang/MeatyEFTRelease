@@ -2216,7 +2216,7 @@ static void renderMenuSettings()
                                     else ImGui::Text("%d / %d", fulfilled, static_cast<int>(zone.requirements.size()));
                                     ImGui::TableSetColumnIndex(5);
                                     ImGui::TextColored(zone.nextStageValid || zone.maxLevel ? ImVec4(0.20f, 1.00f, 0.35f, 1.00f) : ImVec4(1.00f, 0.48f, 0.25f, 1.00f),
-                                                       "%s", zone.maxLevel ? "MAX" : zone.nextStageValid ? "正常" : "NO DATA");
+                                                       "%s", zone.maxLevel ? "已满级" : zone.nextStageValid ? "正常" : "无数据");
                                 }
                                 ImGui::EndTable();
                             }
@@ -2359,9 +2359,9 @@ static void renderMenuSettings()
                             ImGui::TextColored(HideoutStatusColour(zone.status), "%s", HideoutAreaStatusName(zone.status));
                             ImGui::SameLine();
                             if (zone.maxLevel)
-                                ImGui::Text("| Level %d | Complete", zone.currentLevel);
+                                ImGui::Text("| 等级 %d | 已完成", zone.currentLevel);
                             else
-                                ImGui::Text("| Level %d -> %d", zone.currentLevel, zone.currentLevel + 1);
+                                ImGui::Text("| 等级 %d → %d", zone.currentLevel, zone.currentLevel + 1);
 
                             const int fulfilled = static_cast<int>(std::count_if(zone.requirements.begin(), zone.requirements.end(),
                                 [](const HideoutRequirementInfo& requirement) { return requirement.fulfilled; }));
@@ -2478,7 +2478,7 @@ static void renderMenuSettings()
                                 GymAddressRow("QTEController", state.qteController);
                                 GymAddressRow("ShrinkingCircle class", state.shrinkingCircleClass);
                                 GymValueLabel("QTE templates");
-                                ImGui::Text("%d entries / %d action pointers", state.qteTemplateCount, state.qteTemplateCircleActions);
+                                ImGui::Text("%d 个条目 / %d 个动作指针", state.qteTemplateCount, state.qteTemplateCircleActions);
                                 GymValueLabel("Template resolver");
                                 ImGui::TextWrapped("%s", state.qteTemplateStatus.empty() ? "-" : state.qteTemplateStatus.c_str());
                                 GymAddressRow("Template action (diagnostic only)", state.templateCircle);
@@ -2488,7 +2488,7 @@ static void renderMenuSettings()
                                 GymValueLabel("Component link log");
                                 ImGui::TextWrapped("%s", state.componentLinkLog.empty() ? "-" : state.componentLinkLog.c_str());
                                 GymValueLabel("QTE data");
-                                ImGui::Text("%d records / %d Gym / %d events", state.qteDataCount, state.gymQteDataCount, state.quickTimeEventCount);
+                                ImGui::Text("%d 条记录 / %d 个健身房数据 / %d 个事件", state.qteDataCount, state.gymQteDataCount, state.quickTimeEventCount);
                                 GymValueLabel("QTE data details");
                                 ImGui::TextWrapped("%s", state.qteDataStatus.empty() ? "-" : state.qteDataStatus.c_str());
                                 GymValueLabel("Resolver stage");
@@ -2543,7 +2543,7 @@ static void renderMenuSettings()
                                 if (state.dynamicImageFillValid)
                                     ImGui::Text("%.6f", state.dynamicImageFill);
                                 else
-                                    ImGui::TextUnformatted("unavailable");
+                                    ImGui::TextUnformatted("不可用");
                                 GymValueLabel("Success window");
                                 ImGui::Text("%.6f - %.6f", state.successWindowMinimum, state.successWindowMaximum);
                                 GymBoolRow("Calculated window", state.calculatedSuccessWindow);
@@ -2718,13 +2718,13 @@ std::string messageLevelToString(MessageLevel level)
     switch (level)
     {
     case MessageLevel::INFO:
-        return "INFO";
+        return "信息";
     case MessageLevel::NOTICE:
-        return "NOTICE";
+        return "通知";
     case MessageLevel::WARN:
-        return "WARN";
+        return "警告";
     case MessageLevel::ERR:
-        return "ERROR";
+        return "错误";
     default:
         return "未知";
     }
@@ -2770,7 +2770,7 @@ void ShowMatrixTooltip(const glm::highp_mat4& mat)
 // helpers for debug camera
 static const char* BoolText(bool v)
 {
-    return v ? "TRUE" : "FALSE";
+    return v ? "是" : "否";
 }
 
 static void DebugTextBool(const char* label, bool value)
@@ -2886,7 +2886,7 @@ static void renderDebugWindow()
                                           : health.warningCount > 0 ? ImVec4(1.0f, 0.72f, 0.20f, 1.0f)
                                                                     : ImVec4(0.35f, 0.90f, 0.45f, 1.0f);
 
-            ImGui::TextColored(headlineColour, healthy ? "所有活动系统运行正常" : "%zu error(s), %zu warning(s)", health.errorCount,
+            ImGui::TextColored(headlineColour, healthy ? "所有活动系统运行正常" : "错误 %zu 个，警告 %zu 个", health.errorCount,
                                health.warningCount);
             ImGui::TextDisabled("此页面用于快速检查运行状态。“模块”页面提供详细实时信息；“支持”页面可生成完整诊断报告。");
             ImGui::Spacing();
@@ -2913,7 +2913,7 @@ static void renderDebugWindow()
                     ImGui::TableSetColumnIndex(0);
                     ImGui::TextUnformatted(item.module.c_str());
                     ImGui::TableSetColumnIndex(1);
-                    ImGui::TextColored(colour, "%s", item.status.c_str());
+                    ImGui::TextColored(colour, "%s", item.status == "good" ? "正常" : item.status == "warning" ? "警告" : item.status == "error" ? "错误" : "未启用");
                     ImGui::TableSetColumnIndex(2);
                     ImGui::TextUnformatted(item.detail.c_str());
                 }
@@ -3183,12 +3183,12 @@ static void renderDebugWindow()
             ImGui::Spacing();
             ImGui::SeparatorText("融合器帧处理流水线");
 
-            ImGui::Text("融合器：%s | %.1f FPS | %zu 条绘制指令 | 丢弃 %llu 条", g_DxWindow.IsRunning() ? "RUNNING" : "已停止", fuserPerformance.presentedFPS,
+            ImGui::Text("融合器：%s | %.1f FPS | %zu 条绘制指令 | 丢弃 %llu 条", g_DxWindow.IsRunning() ? "运行中" : "已停止", fuserPerformance.presentedFPS,
                         fuserPerformance.commandCount, static_cast<unsigned long long>(fuserPerformance.droppedCommandCount));
 
             if (ImGui::BeginTable("FuserPipelineTimings", 4, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_SizingStretchProp))
             {
-                ImGui::TableSetupColumn("Stage");
+                ImGui::TableSetupColumn("阶段");
                 ImGui::TableSetupColumn("最近", 0, 0.7f);
                 ImGui::TableSetupColumn("滑动平均", 0, 0.7f);
                 ImGui::TableSetupColumn("峰值", 0, 0.7f);
@@ -3252,9 +3252,9 @@ static void renderDebugWindow()
             else if (ImGui::BeginTable("TopTaskTimings", 6, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_SizingStretchProp))
             {
                 ImGui::TableSetupColumn("任务");
-                ImGui::TableSetupColumn("Last", 0, 0.7f);
-                ImGui::TableSetupColumn("Rolling", 0, 0.7f);
-                ImGui::TableSetupColumn("Peak", 0, 0.7f);
+                ImGui::TableSetupColumn("最近", 0, 0.7f);
+                ImGui::TableSetupColumn("滑动平均", 0, 0.7f);
+                ImGui::TableSetupColumn("峰值", 0, 0.7f);
                 ImGui::TableSetupColumn("预算", 0, 0.7f);
                 ImGui::TableSetupColumn("负载", 0, 0.7f);
                 ImGui::TableHeadersRow();
@@ -3311,9 +3311,9 @@ static void renderDebugWindow()
             else if (ImGui::BeginTable("TopDmaTimings", 4, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_SizingStretchProp))
             {
                 ImGui::TableSetupColumn("操作");
-                ImGui::TableSetupColumn("Last", 0, 0.7f);
-                ImGui::TableSetupColumn("Rolling", 0, 0.7f);
-                ImGui::TableSetupColumn("Peak", 0, 0.7f);
+                ImGui::TableSetupColumn("最近", 0, 0.7f);
+                ImGui::TableSetupColumn("滑动平均", 0, 0.7f);
+                ImGui::TableSetupColumn("峰值", 0, 0.7f);
                 ImGui::TableHeadersRow();
 
                 for (const PerfMetricSnapshot& metric : topDma)
@@ -3418,7 +3418,7 @@ static void renderDebugWindow()
                     ImGui::SeparatorText("健康状态");
 
                     ImGui::TextColored(dmaReady ? ImVec4(0.35f, 0.90f, 0.45f, 1.0f) : ImVec4(0.95f, 0.35f, 0.35f, 1.0f), "DMA %s",
-                                       dmaReady ? "已满足" : "NOT READY");
+                                       dmaReady ? "已满足" : "未就绪");
 
                     ImGui::SameLine();
                     ImGui::TextColored(worldReady ? ImVec4(0.35f, 0.90f, 0.45f, 1.0f) : ImVec4(0.95f, 0.55f, 0.25f, 1.0f), "| World %s",
@@ -3430,7 +3430,7 @@ static void renderDebugWindow()
 
                     ImGui::SameLine();
                     ImGui::TextColored(schedulerRunning ? ImVec4(0.35f, 0.90f, 0.45f, 1.0f) : ImVec4(0.70f, 0.70f, 0.70f, 1.0f), "| Workers %s",
-                                       schedulerRunning ? "RUNNING" : "IDLE");
+                                       schedulerRunning ? "运行中" : "空闲");
 
                     ImGui::SeparatorText("目标进程");
 
@@ -3483,7 +3483,7 @@ static void renderDebugWindow()
                     ImGui::Text("Scatter 句柄：初始化 %llu 次 | 复用 %llu 次", static_cast<unsigned long long>(traffic.scatterHandleInitializations),
                                 static_cast<unsigned long long>(traffic.scatterHandleReuses));
 
-                    if (ImGui::Button("Reset DMA counters"))
+                    if (ImGui::Button("重置 DMA 计数器"))
                     {
                         mem.ResetTrafficStats();
                         traffic = {};
@@ -3498,7 +3498,7 @@ static void renderDebugWindow()
                         DebugTextPtr("已注册玩家列表", mainGame.registeredPlayersList);
 
                         ImGui::Text("在线战局：%s | 雷达：%s | 任务线程：%s", mainGame.onlineRaid ? "是" : "否",
-                                    appGlobals::runRadar.load(std::memory_order_acquire) ? "RUNNING" : "STOPPED", schedulerRunning ? "RUNNING" : "STOPPED");
+                                    appGlobals::runRadar.load(std::memory_order_acquire) ? "运行中" : "已停止", schedulerRunning ? "运行中" : "已停止");
                     }
 
                     if (ImGui::CollapsingHeader("连接与硬件详情"))
@@ -3554,14 +3554,14 @@ static void renderDebugWindow()
                     ImGui::SeparatorText("状态");
 
                     ImGui::TextColored(localPointerReady ? ImVec4(0.35f, 0.90f, 0.45f, 1.0f) : ImVec4(0.95f, 0.35f, 0.35f, 1.0f), "玩家指针：%s",
-                                       localPointerReady ? "已满足" : "MISSING");
+                                       localPointerReady ? "已满足" : "缺失");
 
                     ImGui::SameLine();
                     ImGui::TextColored(handsReady ? ImVec4(0.35f, 0.90f, 0.45f, 1.0f) : ImVec4(0.95f, 0.55f, 0.25f, 1.0f), "| 手部控制器：%s",
                                        handsReady ? "已满足" : "等待中");
 
                     ImGui::SameLine();
-                    ImGui::Text("| 是否瞄准：%s", localState->isScoped ? "YES" : "NO");
+                    ImGui::Text("| 是否瞄准：%s", localState->isScoped ? "是" : "否");
 
                     if (localPlayer)
                     {
@@ -3588,12 +3588,12 @@ static void renderDebugWindow()
                     if (ImGui::CollapsingHeader("MainGame 本地状态值", ImGuiTreeNodeFlags_DefaultOpen))
                     {
                         const PlayerLocalStateSnapshot localState = registeredPlayers.getLocalStateSnapshot();
-                        ImGui::Text("Position: %.3f, %.3f, %.3f", localState->location.x, localState->location.y, localState->location.z);
+                        ImGui::Text("位置：%.3f, %.3f, %.3f", localState->location.x, localState->location.y, localState->location.z);
 
-                        ImGui::Text("Rotation: %.3f, %.3f", localState->rotation.x, localState->rotation.y);
+                        ImGui::Text("旋转：%.3f, %.3f", localState->rotation.x, localState->rotation.y);
 
                         ImGui::Text("小队：%s | Scav：%s | 是否瞄准：%s", localState->groupId.empty() ? "-" : localState->groupId.c_str(),
-                                    localState->isSavage ? "YES" : "NO", localState->isScoped ? "YES" : "NO");
+                                    localState->isSavage ? "是" : "否", localState->isScoped ? "是" : "否");
                     }
 
                     if (ImGui::CollapsingHeader("指针"))
@@ -3787,9 +3787,9 @@ static void renderDebugWindow()
 
                         ImGui::Text("有效指针：%zu / %zu", CountValidBonePtrs(player), player.bonePtrs.size());
 
-                        ImGui::Text("需要重新解析：%s", player.bonePointersNeedResolve ? "YES" : "NO");
+                        ImGui::Text("需要重新解析：%s", player.bonePointersNeedResolve ? "是" : "否");
 
-                        ImGui::Text("基础骨骼：%s", HasMinimalBones(player) ? "已满足" : "MISSING");
+                        ImGui::Text("基础骨骼：%s", HasMinimalBones(player) ? "已满足" : "缺失");
 
                         DrawPointerLine("基点", BonePtrAt(player, boneListIndexes::Base));
 
@@ -4033,7 +4033,7 @@ static void renderDebugWindow()
                                 }
                                 else
                                 {
-                                    ImGui::Text("%zu slots | %d", player._slots.size(), player.playerValue);
+                                    ImGui::Text("%zu 个装备槽 | %d", player._slots.size(), player.playerValue);
                                 }
 
                                 ImGui::TableSetColumnIndex(8);
@@ -4088,7 +4088,7 @@ static void renderDebugWindow()
                     {
                         const Player& player = *selectedPlayer;
 
-                        ImGui::TextColored(GetStateColour(player), "%s | %s | %s", player.name.empty() ? "<unnamed>" : player.name.c_str(),
+                        ImGui::TextColored(GetStateColour(player), "%s | %s | %s", player.name.empty() ? "<未命名>" : player.name.c_str(),
                                            GetPlayerType(player), GetStateText(player));
 
                         ImGui::Text("类名：%s", player.className.c_str());
@@ -4109,14 +4109,14 @@ static void renderDebugWindow()
 
                             ImGui::Text("生命状态标记：%d", player.healthETAG);
 
-                            ImGui::Text("瞄准状态：%s", player.isAiming ? "YES" : "NO");
+                            ImGui::Text("瞄准状态：%s", player.isAiming ? "是" : "否");
 
-                            ImGui::Text("阵亡：%s | 已撤离：%s", player.isDead ? "YES" : "NO", player.hasExfiled ? "YES" : "NO");
+                            ImGui::Text("阵亡：%s | 已撤离：%s", player.isDead ? "是" : "否", player.hasExfiled ? "是" : "否");
                         }
 
                         if (ImGui::CollapsingHeader("装备缓存"))
                         {
-                            ImGui::Text("已初始化：%s", player.equipInited ? "YES" : "NO");
+                            ImGui::Text("已初始化：%s", player.equipInited ? "是" : "否");
 
                             ImGui::Text("装备槽数量：%zu", player._slots.size());
 
@@ -4173,9 +4173,9 @@ static void renderDebugWindow()
                         {
                             ImGui::Text("骨骼指针：%zu / %zu", CountValidBonePtrs(player), player.bonePtrs.size());
 
-                            ImGui::Text("需要解析指针：%s", player.bonePointersNeedResolve ? "YES" : "NO");
+                            ImGui::Text("需要解析指针：%s", player.bonePointersNeedResolve ? "是" : "否");
 
-                            ImGui::Text("基点/左脚/右脚就绪：%s", HasMinimalBones(player) ? "YES" : "NO");
+                            ImGui::Text("基点/左脚/右脚就绪：%s", HasMinimalBones(player) ? "是" : "否");
 
                             const glm::vec3 base = BonePositionAt(player, boneListIndexes::Base);
 
@@ -4225,15 +4225,15 @@ static void renderDebugWindow()
                                        cameraHealthy ? "已满足" : "需要关注");
                     ImGui::SameLine();
                     ImGui::Text("| 屏幕投影：%s | 矩阵：%s", cameraState.usingOptic ? "瞄准镜" : "第一人称", cameraState.valid ? "已满足" : "INVALID");
-                    ImGui::Text("第一人称路径：%s | 瞄准镜路径：%s | 开镜：%s | 放大：%s | 请求放大瞄准镜：%s", fpsReady ? "已满足" : "MISSING", opticReady ? "已满足" : "MISSING",
-                                cameraState.ads ? "YES" : "NO", cameraState.scoped ? "YES" : "NO", cameraState.opticRequested ? "YES" : "NO");
+                    ImGui::Text("第一人称路径：%s | 瞄准镜路径：%s | 开镜：%s | 放大：%s | 请求放大瞄准镜：%s", fpsReady ? "已满足" : "缺失", opticReady ? "已满足" : "缺失",
+                                cameraState.ads ? "是" : "否", cameraState.scoped ? "是" : "否", cameraState.opticRequested ? "是" : "否");
                     ImGui::Text("AllCameras 缓存：第一人称 %s | 瞄准镜 %s | 使用来源：第一人称 %s / 瞄准镜 %s",
-                                Utils::valid_pointer(cameraState.allCamerasFpsCamera) ? "已缓存" : "MISSING",
-                                Utils::valid_pointer(cameraState.allCamerasOpticCamera) ? "CACHED" : "MISSING",
+                                Utils::valid_pointer(cameraState.allCamerasFpsCamera) ? "已缓存" : "缺失",
+                                Utils::valid_pointer(cameraState.allCamerasOpticCamera) ? "CACHED" : "缺失",
                                 cameraState.fpsFromAllCameras ? "AllCameras" : "管理器",
                                 cameraState.opticFromAllCameras ? "ALLCAMERAS" : "MANAGER");
                     ImGui::Text("缩放 %.2fx | 瞄准镜 %d/%zu | 堆叠匹配：%s", cameraState.magnification, cameraState.activeSightVectorIndex,
-                                cameraState.sights.size(), cameraState.stackedSightResolved ? "YES" : "NO");
+                                cameraState.sights.size(), cameraState.stackedSightResolved ? "是" : "否");
                     ImGui::Text("渲染器使用：%s 矩阵（%s）", cameraState.usingOptic ? "OPTIC" : "FPS",
                                 cameraState.usingOptic ? (cameraState.opticFromAllCameras ? "AllCameras" : "瞄准镜摄像机管理器") :
                                 (cameraState.fpsFromAllCameras ? "AllCameras" : "摄像机管理器"));
@@ -4290,7 +4290,7 @@ static void renderDebugWindow()
                         DebugTextPtr("当前瞄准镜", cameraState.currentOpticSight);
                         DebugTextPtr("当前瞄准镜变换", cameraState.currentOpticScopeTransform);
                         ImGui::Text("矩阵偏移：0x%X", cameraState.viewMatrixOffset);
-                        ImGui::Text("AllCameras 偏移路径：%s | 忙碌跳过：%llu 次", cameraState.usedAllCamerasOffset ? "YES" : "NO",
+                        ImGui::Text("AllCameras 偏移路径：%s | 忙碌跳过：%llu 次", cameraState.usedAllCamerasOffset ? "是" : "否",
                                     static_cast<unsigned long long>(cameraState.busyReadSkips));
                     }
 
@@ -4334,8 +4334,8 @@ static void renderDebugWindow()
                     const bool referenceReady = aimReference.valid;
 
                     ImGui::SeparatorText("处理流程");
-                    ImGui::Text("启用：%s | 工作线程：%s | 摄像机：%s | 设备：%s", aimGlobals::aimEnabled ? "YES" : "NO",
-                                appGlobals::runThreads.load(std::memory_order_acquire) ? "RUNNING" : "IDLE", cameraReady ? "已满足" : "MISSING",
+                    ImGui::Text("启用：%s | 工作线程：%s | 摄像机：%s | 设备：%s", aimGlobals::aimEnabled ? "是" : "否",
+                                appGlobals::runThreads.load(std::memory_order_acquire) ? "运行中" : "空闲", cameraReady ? "已满足" : "缺失",
                                 deviceReady ? "已连接" : "未连接");
                     if (referenceReady)
                         ImGui::Text("参考点：枪口位置 %.1f, %.1f | 有效", aimReference.pos.x, aimReference.pos.y);
@@ -4370,7 +4370,7 @@ static void renderDebugWindow()
 
                         const float errorX = target->screenPos.x - aimReference.pos.x;
                         const float errorY = target->screenPos.y - aimReference.pos.y;
-                        ImGui::Text("%s | %s | %.1f m | %.1f px", target->player.name.empty() ? "<unnamed>" : target->player.name.c_str(),
+                        ImGui::Text("%s | %s | %.1f m | %.1f px", target->player.name.empty() ? "<未命名>" : target->player.name.c_str(),
                                     target->player.isAi ? "AI" : "玩家", std::sqrt(target->worldDistanceSq), std::sqrt(target->screenDistanceSq));
                         ImGui::Text("骨骼 %d | 屏幕坐标 %.1f, %.1f | 误差 %.1f, %.1f 像素", static_cast<int>(target->selectedBone), target->screenPos.x,
                                     target->screenPos.y, errorX, errorY);
