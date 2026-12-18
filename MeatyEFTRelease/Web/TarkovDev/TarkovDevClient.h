@@ -117,7 +117,7 @@ private:
         Items
     };
 
-    std::string loadTranslationDataset(Dataset dataset, bool forceRefresh, bool pauseRefresh = false);
+    std::string loadTranslationDataset(Dataset dataset, const char* language, bool forceRefresh, bool pauseRefresh = false);
     std::string loadDataset(Dataset dataset, bool forceRefresh, bool pauseRefresh = false);
 
     static size_t data_write(void* buf, size_t size, size_t nmemb, void* userp);
