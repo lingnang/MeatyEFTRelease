@@ -2861,11 +2861,11 @@ static void renderDebugWindow()
             ImGui::SameLine();
         };
         nav(ICON_FA_HEART_PULSE, "概览", DebugPage::Overview);
-        nav(ICON_FA_TERMINAL, "Console", DebugPage::Console);
-        nav(ICON_FA_GAUGE, "Performance", DebugPage::Performance);
-        nav(ICON_FA_DATABASE, "Modules", DebugPage::Memory);
-        nav(ICON_FA_MAP, "Map", DebugPage::Map);
-        nav(ICON_FA_HEADSET, "Support", DebugPage::Support);
+        nav(ICON_FA_TERMINAL, "控制台", DebugPage::Console);
+        nav(ICON_FA_GAUGE, "性能", DebugPage::Performance);
+        nav(ICON_FA_DATABASE, "模块", DebugPage::Memory);
+        nav(ICON_FA_MAP, "地图", DebugPage::Map);
+        nav(ICON_FA_HEADSET, "支持", DebugPage::Support);
         ImGui::EndChild();
         ImGui::BeginChild("##debugContent", ImVec2(0.0f, 0.0f), false);
         menuLayout::PushContentInset();
@@ -2886,17 +2886,17 @@ static void renderDebugWindow()
                                           : health.warningCount > 0 ? ImVec4(1.0f, 0.72f, 0.20f, 1.0f)
                                                                     : ImVec4(0.35f, 0.90f, 0.45f, 1.0f);
 
-            ImGui::TextColored(headlineColour, healthy ? "All active systems look healthy" : "%zu error(s), %zu warning(s)", health.errorCount,
+            ImGui::TextColored(headlineColour, healthy ? "所有活动系统运行正常" : "%zu error(s), %zu warning(s)", health.errorCount,
                                health.warningCount);
-            ImGui::TextDisabled("This page is a quick health check. Modules contains the detailed live views; Support creates a complete report.");
+            ImGui::TextDisabled("此页面用于快速检查运行状态。“模块”页面提供详细实时信息；“支持”页面可生成完整诊断报告。");
             ImGui::Spacing();
 
             if (ImGui::BeginTable("##debugHealthOverview", 3,
                                   ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_SizingStretchProp))
             {
-                ImGui::TableSetupColumn("Module", ImGuiTableColumnFlags_WidthFixed, 150.0f);
+                ImGui::TableSetupColumn("模块", ImGuiTableColumnFlags_WidthFixed, 150.0f);
                 ImGui::TableSetupColumn("状态", ImGuiTableColumnFlags_WidthFixed, 130.0f);
-                ImGui::TableSetupColumn("Details", ImGuiTableColumnFlags_WidthStretch);
+                ImGui::TableSetupColumn("详情", ImGuiTableColumnFlags_WidthStretch);
                 ImGui::TableHeadersRow();
 
                 for (const SupportHealthItem& item : health.items)
@@ -2922,18 +2922,18 @@ static void renderDebugWindow()
             }
 
             ImGui::Spacing();
-            ImGui::SeparatorText("Where to look next");
-            if (ImGui::Button("Open module diagnostics"))
+            ImGui::SeparatorText("下一步操作");
+            if (ImGui::Button("打开模块诊断"))
                 activePage = DebugPage::Memory;
             ImGui::SameLine();
-            if (ImGui::Button("Open performance timings"))
+            if (ImGui::Button("打开性能计时"))
                 activePage = DebugPage::Performance;
             ImGui::SameLine();
-            if (ImGui::Button("Create support report"))
+            if (ImGui::Button("生成支持报告"))
                 activePage = DebugPage::Support;
 
             ImGui::Spacing();
-            ImGui::TextDisabled("Slow DMA and task timings are retained in Performance without being printed as warning spam.");
+            ImGui::TextDisabled("较慢的 DMA 和任务计时会保留在“性能”页面，不会反复输出为警告日志。");
         }
         if (activePage == DebugPage::Console)
         {
@@ -2973,13 +2973,13 @@ static void renderDebugWindow()
                 }
             }
 
-            ImGui::Checkbox("Info", &showInfo);
+            ImGui::Checkbox("信息", &showInfo);
             ImGui::SameLine();
-            ImGui::Checkbox("Notices", &showNotice);
+            ImGui::Checkbox("通知", &showNotice);
             ImGui::SameLine();
-            ImGui::Checkbox("Warnings", &showWarn);
+            ImGui::Checkbox("警告", &showWarn);
             ImGui::SameLine();
-            ImGui::Checkbox("Errors", &showError);
+            ImGui::Checkbox("错误", &showError);
             ImGui::SameLine();
             ImGui::Checkbox("Pause", &pauseConsole);
             ImGui::SameLine();
