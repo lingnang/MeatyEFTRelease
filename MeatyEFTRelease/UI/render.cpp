@@ -4362,6 +4362,11 @@ static void renderDebugWindow()
                                 aimGlobals::predictionEnabled ? "开启" : "关闭",
                                 aimGlobals::leadLatencyMs,
                                 aimGlobals::leadScale);
+                    ImGui::Text("锁定：%s | 禁止重新锁定：%s | 安全锁定：%s | 自动骨骼：%s",
+                                aimGlobals::targetLock ? "开启" : "关闭",
+                                aimGlobals::disableReLock ? "开启" : "关闭",
+                                aimGlobals::safeLock ? "开启" : "关闭",
+                                aimGlobals::aimClosestBoneToFireport ? "开启" : "关闭");
 
                     auto drawTarget = [&](const char* label, const std::optional<TargetResult>& target)
                     {
