@@ -435,7 +435,7 @@ void renderFuserWindow()
         }
         if (menuLayout::Section("Runtime"))
         {
-            ImGui::Text("窗口就绪：%s", g_DxWindow.IsWindowReady() ? "Yes" : "No");
+            ImGui::Text("窗口就绪：%s", g_DxWindow.IsWindowReady() ? "是" : "否");
             ImGui::Text("窗口尺寸：%d × %d", g_DxWindow.GetWindowWidth(), g_DxWindow.GetWindowHeight());
             ImGui::Text("最终缩放：%.2f", g_DxWindow.GetFinalRenderScale());
             ImGui::Text(
