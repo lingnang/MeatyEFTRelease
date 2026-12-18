@@ -149,8 +149,8 @@ std::optional<TargetResult> ReadOnlyAim::buildTargetResult(const Player& entity,
                 std::isfinite(candidate.y) &&
                 std::isfinite(candidate.z) &&
                 std::isfinite(speedSq) &&
-                speedSq >= 0.01f &&
-                speedSq <= 400.0f;
+                speedSq > 0.09f &&
+                speedSq < 400.0f;
             if (usableVelocity)
                 targetVelocity = candidate;
         }
@@ -233,7 +233,18 @@ std::optional<TargetResult> ReadOnlyAim::buildTargetResult(const Player& entity,
         if (simulation.valid)
         {
             if (usableVelocity)
-                selectedBoneWorldPos += targetVelocity * simulation.travelTime;
+            {
+                const float sampleAgeSeconds = sample.timestamp != std::chrono::steady_clock::time_point{} &&
+                    now >= sample.timestamp
+                    ? std::chrono::duration<float>(now - sample.timestamp).count()
+                    : 0.0f;
+                const float latencySeconds =
+                    std::clamp(aimGlobals::leadLatencyMs, 0.0f, 250.0f) / 1000.0f +
+                    std::clamp(sampleAgeSeconds, 0.0f, 0.25f);
+                const float leadScale = std::clamp(aimGlobals::leadScale, 0.0f, 3.0f);
+                selectedBoneWorldPos += targetVelocity *
+                    ((simulation.travelTime + latencySeconds) * leadScale);
+            }
 
             selectedBoneWorldPos.y += simulation.dropCompensation;
         }
