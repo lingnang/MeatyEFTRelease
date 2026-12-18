@@ -380,9 +380,9 @@ void renderQuestsWindow() {
     const auto renderObjectiveMeta = [](const TarkovObjective& objective) {
         std::string details;
         if (objective.count > 1)
-            details = "Required: " + std::to_string(objective.count);
+            details = "需求数量：" + std::to_string(objective.count);
         if (objective.foundInRaid)
-            details += (details.empty() ? "" : "  |  ") + std::string("Found in raid");
+            details += (details.empty() ? "" : "  |  ") + std::string("必须在战局中找到");
         if (objective.optional)
             details += (details.empty() ? "" : "  |  ") + std::string("可选");
         if (!details.empty())
@@ -524,8 +524,8 @@ void renderQuestsWindow() {
             ImGui::PopTextWrapPos();
 
             ImGui::TableSetColumnIndex(1);
-            const std::string summary = std::to_string(quest.objectives.size()) + " objectives  |  " +
-                std::to_string(locationCount) + " locations  |  " + std::to_string(itemCount) + " items";
+            const std::string summary = std::to_string(quest.objectives.size()) + " 个目标  |  " +
+                std::to_string(locationCount) + " 个地点  |  " + std::to_string(itemCount) + " 件物品";
 
             if (ImGui::TreeNodeEx("##QuestDetails", ImGuiTreeNodeFlags_SpanAvailWidth, "%s", summary.c_str())) {
                 ImGui::Spacing();
@@ -585,8 +585,8 @@ void renderQuestsWindow() {
                 ImGui::PopTextWrapPos();
 
                 ImGui::TableSetColumnIndex(1);
-                const std::string summary = std::to_string(quest->objectives.size()) + " remaining  |  " +
-                    std::to_string(locationCount) + " locations  |  " + std::to_string(itemCount) + " items";
+                const std::string summary = std::to_string(quest->objectives.size()) + " 个待完成目标  |  " +
+                    std::to_string(locationCount) + " 个地点  |  " + std::to_string(itemCount) + " 件物品";
 
                 if (ImGui::TreeNodeEx("##ActiveQuestDetails", ImGuiTreeNodeFlags_SpanAvailWidth, "%s", summary.c_str())) {
                     ImGui::Spacing();
