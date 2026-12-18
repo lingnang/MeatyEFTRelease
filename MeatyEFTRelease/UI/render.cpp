@@ -4904,40 +4904,40 @@ static void renderDebugWindow()
         {
             if (!mainGame.selectedLocation.empty())
             {
-                ImGui::TextUnformatted("The below information is for debug / map position corrections, they don't stick!");
+                ImGui::TextUnformatted("以下信息仅用于调试和修正地图坐标，修改不会永久保存！");
                 ImGui::Separator();
 
-                ImGui::TextUnformatted("Local Player World Position");
+                ImGui::TextUnformatted("本地玩家世界坐标");
 
                 const PlayerLocalStateSnapshot localState = registeredPlayers.getLocalStateSnapshot();
                 ImGui::Text("x: %.2f  y: %.2f  z: %.2f", localState->location.x, localState->location.y, localState->location.z);
 
                 ImGui::Separator();
 
-                ImGui::Text("Selected map: %s", mainGame.selectedLocation.c_str());
+                ImGui::Text("当前选择的地图：%s", mainGame.selectedLocation.c_str());
 
                 ImGui::Spacing();
 
-                ImGui::TextUnformatted("Map Position Correction");
+                ImGui::TextUnformatted("地图坐标修正");
                 ImGui::SameLine();
 
                 ImGui::TextDisabled("(?)");
                 if (ImGui::IsItemHovered())
                 {
                     ImGui::BeginTooltip();
-                    ImGui::TextUnformatted("Step controls:");
-                    ImGui::BulletText("Click +/- to change by 0.1");
-                    ImGui::BulletText("Hold Ctrl and click +/- to change by 1.0");
+                    ImGui::TextUnformatted("步进操作说明：");
+                    ImGui::BulletText("点击 +/-，每次调整 0.1");
+                    ImGui::BulletText("按住 Ctrl 并点击 +/-，每次调整 1.0");
                     ImGui::EndTooltip();
                 }
 
                 ImGui::PushItemWidth(120.0f);
 
-                ImGui::InputFloat("Config X", &currentMap::configX, 0.1f, 1.0f, "%.2f");
+                ImGui::InputFloat("配置 X", &currentMap::configX, 0.1f, 1.0f, "%.2f");
 
-                ImGui::InputFloat("Config Y", &currentMap::configY, 0.1f, 1.0f, "%.2f");
+                ImGui::InputFloat("配置 Y", &currentMap::configY, 0.1f, 1.0f, "%.2f");
 
-                ImGui::InputFloat("Config Scale", &currentMap::configScale, 0.1f, 1.0f, "%.2f");
+                ImGui::InputFloat("配置缩放", &currentMap::configScale, 0.1f, 1.0f, "%.2f");
 
                 // prevent scale going to 0 or negative
                 if (currentMap::configScale < 0.1f)
@@ -4947,13 +4947,13 @@ static void renderDebugWindow()
 
                 ImGui::Separator();
 
-                ImGui::Text("Current config: X %.2f | Y %.2f | Scale %.2f", currentMap::configX, currentMap::configY, currentMap::configScale);
+                ImGui::Text("当前配置：X %.2f | Y %.2f | 缩放 %.2f", currentMap::configX, currentMap::configY, currentMap::configScale);
 
-                ImGui::Text("Current Loaded Map : %s (X %.2f | Y %.2f)", currentMap::mapPathName.c_str(), currentMap::mapSizeX, currentMap::mapSizeY);
+                ImGui::Text("当前加载地图：%s（X %.2f | Y %.2f）", currentMap::mapPathName.c_str(), currentMap::mapSizeX, currentMap::mapSizeY);
             }
             else
             {
-                ImGui::TextUnformatted("NOTE : Only visible when in raid");
+                ImGui::TextUnformatted("注意：仅在战局中显示");
             }
         }
         if (activePage == DebugPage::Support)
@@ -4971,16 +4971,16 @@ static void renderDebugWindow()
                 lastSupportRefresh = now;
             }
 
-            ImGui::SeparatorText("Support snapshot");
-            ImGui::TextWrapped("Export captures the current connection, DMA counters, module pointers, world and local-player state, every cached player pointer, "
-                               "camera matrices, aim state, feature counts, input-device diagnostics, performance history and optional recent logs.");
-            ImGui::TextDisabled("Two files are created: readable text for people and structured JSON for automated analysis. API keys are never exported.");
+            ImGui::SeparatorText("支持诊断快照");
+            ImGui::TextWrapped("导出内容包括当前连接状态、DMA 计数器、模块指针、游戏世界与本地玩家状态、所有已缓存玩家指针、"
+                               "摄像机矩阵、瞄准状态、功能计数、输入设备诊断、性能历史，以及可选的近期日志。");
+            ImGui::TextDisabled("将生成两个文件：便于阅读的文本报告和供自动分析使用的结构化 JSON。不会导出 API 密钥。");
             ImGui::Spacing();
 
             const ImVec4 summaryColour = supportHealth.errorCount > 0   ? ImVec4(1.0f, 0.30f, 0.30f, 1.0f)
                                           : supportHealth.warningCount > 0 ? ImVec4(1.0f, 0.72f, 0.20f, 1.0f)
                                                                           : ImVec4(0.35f, 0.90f, 0.45f, 1.0f);
-            ImGui::TextColored(summaryColour, "Current health: %zu error(s), %zu warning(s)", supportHealth.errorCount, supportHealth.warningCount);
+            ImGui::TextColored(summaryColour, "当前状态：%zu 个错误，%zu 个警告", supportHealth.errorCount, supportHealth.warningCount);
 
             if (ImGui::BeginTable("##supportHealth", 3, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_SizingStretchProp))
             {
@@ -5012,39 +5012,39 @@ static void renderDebugWindow()
             }
 
             ImGui::Spacing();
-            ImGui::SeparatorText("Export options");
-            ImGui::Checkbox("Include the retained console log", &includeRecentLogs);
-            ImGui::Checkbox("Include player names, profile IDs and account IDs", &includePlayerIdentity);
+            ImGui::SeparatorText("导出选项");
+            ImGui::Checkbox("包含已保留的控制台日志", &includeRecentLogs);
+            ImGui::Checkbox("包含玩家名称、档案 ID 和账号 ID", &includePlayerIdentity);
             if (includePlayerIdentity)
             {
                 ImGui::SameLine();
-                ImGui::TextColored(ImVec4(1.0f, 0.72f, 0.20f, 1.0f), "Share carefully");
+                ImGui::TextColored(ImVec4(1.0f, 0.72f, 0.20f, 1.0f), "请谨慎分享");
             }
 
-            if (ImGui::Button("Export support report", ImVec2(190.0f, 32.0f)))
+            if (ImGui::Button("导出支持报告", ImVec2(190.0f, 32.0f)))
                 lastReport = ExportSupportReport({ includeRecentLogs, includePlayerIdentity });
 
             ImGui::SameLine();
-            if (ImGui::Button("Copy last summary", ImVec2(160.0f, 32.0f)) && !lastReport.summary.empty())
+            if (ImGui::Button("复制上次摘要", ImVec2(160.0f, 32.0f)) && !lastReport.summary.empty())
                 ImGui::SetClipboardText(lastReport.summary.c_str());
 
             ImGui::SameLine();
-            if (ImGui::Button("Copy report folder", ImVec2(165.0f, 32.0f)))
+            if (ImGui::Button("复制报告文件夹路径", ImVec2(165.0f, 32.0f)))
                 ImGui::SetClipboardText(GetSupportReportDirectory().string().c_str());
 
-            ImGui::TextDisabled("Report folder: %s", GetSupportReportDirectory().string().c_str());
+            ImGui::TextDisabled("报告文件夹：%s", GetSupportReportDirectory().string().c_str());
 
             if (lastReport.success)
             {
                 ImGui::Spacing();
-                ImGui::TextColored(ImVec4(0.35f, 0.90f, 0.45f, 1.0f), "Export complete");
-                ImGui::TextWrapped("Text: %s", lastReport.textPath.string().c_str());
-                ImGui::TextWrapped("JSON: %s", lastReport.jsonPath.string().c_str());
+                ImGui::TextColored(ImVec4(0.35f, 0.90f, 0.45f, 1.0f), "导出完成");
+                ImGui::TextWrapped("文本报告：%s", lastReport.textPath.string().c_str());
+                ImGui::TextWrapped("JSON 报告：%s", lastReport.jsonPath.string().c_str());
             }
             else if (!lastReport.error.empty())
             {
                 ImGui::Spacing();
-                ImGui::TextColored(ImVec4(1.0f, 0.30f, 0.30f, 1.0f), "Export failed: %s", lastReport.error.c_str());
+                ImGui::TextColored(ImVec4(1.0f, 0.30f, 0.30f, 1.0f), "导出失败：%s", lastReport.error.c_str());
             }
 
             ImGui::Spacing();
