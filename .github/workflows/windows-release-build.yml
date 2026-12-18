@@ -31,5 +31,8 @@ jobs:
       - name: Restore native NuGet packages
         run: nuget restore MeatyEFTRelease/packages.config -PackagesDirectory packages
 
+      - name: Run aim compatibility regression tests
+        run: python tests/run-aim-compat-tests.py
+
       - name: Build Release x64
         run: msbuild MeatyEFTRelease/MeatyEFTRelease.vcxproj /m /p:Configuration=Release /p:Platform=x64 /p:RestorePackagesConfig=true /verbosity:minimal
