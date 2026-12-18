@@ -5710,7 +5710,10 @@ bool renderThread()
     if (mainChineseFont)
         io.FontDefault = mainChineseFont;
     else
-        LOGS.logError("无法加载简体中文字体，界面中的中文可能无法正常显示。");
+    {
+        LOGS.logError("无法加载简体中文字体，界面将回退到默认字体。");
+        io.FontDefault = io.Fonts->AddFontDefault();
+    }
 
     // Font Awesome 7 Free (solid). Legacy ICON_FK_* names are mapped in
     // IconsFontAwesomeCompat.h so radar markers retain their established glyphs.
