@@ -40,9 +40,13 @@ assert 'a.leadScale = std::clamp' in CONFIG
 assert 'target.safeLock = silentAim.value("safeLock"' in CONFIG
 assert 'target.disableReLock = legacy.value("disableReLock"' in CONFIG
 assert 'm_relockBlocked' in AIM
+assert 'if (!refreshed || !aimGlobals::safeLock)' in AIM
 assert 'if (!freshVelocity)\n            return std::nullopt;' not in AIM
 assert 'if (aimGlobals::predictionEnabled && !prediction.enabled)' not in AIM
 assert 'm_targetVelocitySamples' in AIM
+assert 'm_targetVelocitySamples.clear()' in AIM
+assert 'speedSq > 0.09f' in AIM and 'speedSq < 400.0f' in AIM
+assert 'simulation.travelTime + latencySeconds' in AIM
 assert 'elapsed >= 0.03f' in AIM
 BALLISTICS = (APP / "Tarkov/Features/Aim/Ballistics.h").read_text(encoding="utf-8-sig")
 assert 'std::floor(mach / 0.05f)' in BALLISTICS
