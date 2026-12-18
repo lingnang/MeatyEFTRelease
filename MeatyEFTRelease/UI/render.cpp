@@ -48,14 +48,14 @@
 
 namespace
 {
-constexpr int RadarFontFamilyCount = 3;
+constexpr int RadarFontFamilyCount = 4;
 constexpr int RadarFontWeightCount = 2;
 constexpr float RadarFontSize = 18.0f;
 constexpr float RadarCounterFontSize = 17.0f;
 constexpr double RadarNoticeHoldSeconds = 5.0;
 constexpr double RadarNoticeFadeSeconds = 0.75;
 
-const char* const RadarFontNames[RadarFontFamilyCount] = {"Segoe UI", "Arial", "Tahoma"};
+const char* const RadarFontNames[RadarFontFamilyCount] = {"Segoe UI", "Arial", "Tahoma", "Microsoft YaHei"};
 
 ImFont* radarFonts[RadarFontFamilyCount][RadarFontWeightCount] = {};
 
@@ -5689,7 +5689,7 @@ bool renderThread()
 
     // Other Fonts
     // io.Fonts->AddFontFromMemoryTTF((void*)Font, sizeof(Font), 16.0f, NULL, io.Fonts->GetGlyphRangesJapanese());
-    io.Fonts->AddFontFromFileTTF("C:\\Windows\\Fonts\\segoeui.ttf", 17.0f, NULL, io.Fonts->GetGlyphRangesCyrillic());
+    io.Fonts->AddFontFromFileTTF("C:\\Windows\\Fonts\\msyh.ttc", 17.0f, NULL, io.Fonts->GetGlyphRangesChineseSimplifiedCommon());
 
     // Font Awesome 7 Free (solid). Legacy ICON_FK_* names are mapped in
     // IconsFontAwesomeCompat.h so radar markers retain their established glyphs.
@@ -5712,7 +5712,7 @@ bool renderThread()
         for (int weightIndex = 0; weightIndex < RadarFontWeightCount; ++weightIndex)
         {
             ImFont* const radarFont =
-                io.Fonts->AddFontFromFileTTF(radarFontPaths[familyIndex][weightIndex], RadarFontSize, NULL, io.Fonts->GetGlyphRangesCyrillic());
+                io.Fonts->AddFontFromFileTTF(radarFontPaths[familyIndex][weightIndex], RadarFontSize, NULL, io.Fonts->GetGlyphRangesChineseSimplifiedCommon());
             radarFonts[familyIndex][weightIndex] = radarFont;
 
             if (radarFont == nullptr)
