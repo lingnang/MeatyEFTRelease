@@ -634,7 +634,7 @@ std::string TarkovDevProfileClient::HttpGet(const std::string& url, long& httpCo
 
     CurlGlobalGuard& curlGlobal = GetCurlGlobalGuard();
     if (curlGlobal.result() != CURLE_OK) {
-        LOGS.logError("[PROFILE][CURL] curl_global_init failed: " + std::string(curl_easy_strerror(curlGlobal.result())));
+        LOGS.logError("[档案][CURL] curl_global_init 调用失败：" + std::string(curl_easy_strerror(curlGlobal.result())));
         return response;
     }
 
@@ -687,7 +687,7 @@ std::optional<PlayerProfileStats> TarkovDevProfileClient::GetProfileForAccountId
         aid = std::stoll(accountId);
     }
     catch (...) {
-        LOGS.logError("[PROFILE] Invalid account ID: " + accountId);
+        LOGS.logError("[档案] 账户 ID 无效：" + accountId);
         return std::nullopt;
     }
 
@@ -707,18 +707,18 @@ std::optional<PlayerProfileStats> TarkovDevProfileClient::FetchProfile(long long
     const std::string body = HttpGet(url, httpCode);
 
     if (httpCode == 404) {
-        LOGS.logInfo("[PROFILE] Account ID not found");
+        LOGS.logInfo("[档案] 未找到账户 ID");
         return std::nullopt;
     }
 
     if (httpCode < 200 || httpCode >= 300 || body.empty()) {
-        LOGS.logError("[PROFILE] HTTP error: " + std::to_string(httpCode));
+        LOGS.logError("[档案] HTTP 请求错误：" + std::to_string(httpCode));
         return std::nullopt;
     }
 
     const json root = json::parse(body, nullptr, false);
     if (root.is_discarded() || !root.is_object()) {
-        LOGS.logError("[PROFILE] Invalid JSON response");
+        LOGS.logError("[档案] JSON 响应无效");
         return std::nullopt;
     }
 
@@ -795,7 +795,7 @@ std::optional<PlayerProfileStats> TarkovDevProfileClient::FetchProfile(long long
     const long long epochMs = root.value("updated", 0LL);
     info.updated = std::chrono::system_clock::time_point(std::chrono::milliseconds(epochMs));
 
-    LOGS.logInfo("[PROFILE] Loaded " + info.nickname + " | Level: " + std::to_string(info.level) + " | Hours: " + std::to_string(info.hoursPlayed));
+    LOGS.logInfo("[档案] 已加载 " + info.nickname + " | 等级：" + std::to_string(info.level) + " | 游戏时长：" + std::to_string(info.hoursPlayed));
 
     return info;
 }
@@ -844,7 +844,7 @@ std::string TarkovDev::loadTranslationDataset(Dataset dataset, bool forceRefresh
         if (!IsTranslationDatasetValid(cached))
             return {};
 
-        LOGS.logInfo(std::string("[") + label + "][CACHE] Loaded English translation cache");
+        LOGS.logInfo(std::string("[") + label + "][缓存] 已加载英文翻译缓存");
         return cached;
     };
 
@@ -857,17 +857,17 @@ std::string TarkovDev::loadTranslationDataset(Dataset dataset, bool forceRefresh
     if (pauseRefresh) {
         const std::string cached = tryCache(false);
         if (!cached.empty()) {
-            LOGS.logInfo(std::string("[") + label + "][CACHE] Refresh paused; using cached translations regardless of age");
+            LOGS.logInfo(std::string("[") + label + "][缓存] 已暂停刷新；不论缓存时间均使用现有翻译缓存");
             return cached;
         }
 
-        LOGS.logWarn(std::string("[") + label + "][CACHE] Refresh paused and no usable translation cache is available");
+        LOGS.logWarn(std::string("[") + label + "][缓存] 已暂停刷新，且没有可用的翻译缓存");
         return {};
     }
 
     CurlGlobalGuard& curlGlobal = GetCurlGlobalGuard();
     if (curlGlobal.result() != CURLE_OK) {
-        LOGS.logError(std::string("[") + label + "][CURL] curl_global_init failed: " + curl_easy_strerror(curlGlobal.result()));
+        LOGS.logError(std::string("[") + label + "][CURL] curl_global_init 调用失败：" + curl_easy_strerror(curlGlobal.result()));
         return tryCache(false);
     }
 
@@ -880,23 +880,23 @@ std::string TarkovDev::loadTranslationDataset(Dataset dataset, bool forceRefresh
     if (curlResult == CURLE_OK && httpStatus >= 200 && httpStatus < 300) {
         if (IsTranslationDatasetValid(response)) {
             if (WriteTextFileAtomically(cacheFile, response))
-                LOGS.logInfo(std::string("[") + label + "][CACHE] Refreshed English translation cache");
+                LOGS.logInfo(std::string("[") + label + "][缓存] 已刷新英文翻译缓存");
             else
-                LOGS.logError(std::string("[") + label + "][CACHE] Failed to write English translation cache");
+                LOGS.logError(std::string("[") + label + "][缓存] 写入英文翻译缓存失败");
 
             return response;
         }
 
-        LOGS.logError(std::string("[") + label + "][JSON] Translation response did not contain a data object");
+        LOGS.logError(std::string("[") + label + "][JSON] 翻译响应中不包含 data 对象");
         SaveErrorBody(
             isTasks ? "tarkov_tasks_en_api_error.txt" : "tarkov_items_en_api_error.txt",
             response);
     }
     else {
         if (curlResult != CURLE_OK)
-            LOGS.logError(std::string("[") + label + "][CURL] Request failed: " + curl_easy_strerror(curlResult));
+            LOGS.logError(std::string("[") + label + "][CURL] 请求失败：" + curl_easy_strerror(curlResult));
         else
-            LOGS.logError(std::string("[") + label + "][HTTP] Request returned HTTP " + std::to_string(httpStatus));
+            LOGS.logError(std::string("[") + label + "][HTTP] 请求返回 HTTP 状态码 " + std::to_string(httpStatus));
 
         SaveErrorBody(
             isTasks ? "tarkov_tasks_en_api_error.txt" : "tarkov_items_en_api_error.txt",
@@ -905,11 +905,11 @@ std::string TarkovDev::loadTranslationDataset(Dataset dataset, bool forceRefresh
 
     const std::string staleCache = tryCache(false);
     if (!staleCache.empty()) {
-        LOGS.logWarn(std::string("[") + label + "][CACHE] Using stale English translation cache after refresh failure");
+        LOGS.logWarn(std::string("[") + label + "][缓存] 刷新失败，正在使用过期的英文翻译缓存");
         return staleCache;
     }
 
-    LOGS.logWarn(std::string("[") + label + "][JSON] No usable English translation response or cache");
+    LOGS.logWarn(std::string("[") + label + "][JSON] 没有可用的英文翻译响应或缓存");
     return {};
 }
 
@@ -971,7 +971,7 @@ std::string TarkovDev::loadDataset(Dataset dataset, bool forceRefresh, bool paus
         std::string processedCache;
 
         if (!parseDataset(cached, "CACHE", parsedArray, processedCache)) {
-            LOGS.logError(std::string("[") + label + "][CACHE] Cached JSON is invalid");
+            LOGS.logError(std::string("[") + label + "][缓存] 缓存的 JSON 无效");
             return {};
         }
 
@@ -979,7 +979,7 @@ std::string TarkovDev::loadDataset(Dataset dataset, bool forceRefresh, bool paus
         rawStorage = std::move(processedCache);
         loaded = true;
 
-        LOGS.logInfo(std::string("[") + label + "][CACHE] Loaded cached JSON");
+        LOGS.logInfo(std::string("[") + label + "][缓存] 已加载缓存 JSON");
         return rawStorage;
     };
 
@@ -992,17 +992,17 @@ std::string TarkovDev::loadDataset(Dataset dataset, bool forceRefresh, bool paus
     if (pauseRefresh) {
         const std::string cached = tryCache(false);
         if (!cached.empty()) {
-            LOGS.logInfo(std::string("[") + label + "][CACHE] Refresh paused; using cached JSON regardless of age");
+            LOGS.logInfo(std::string("[") + label + "][缓存] 已暂停刷新；不论缓存时间均使用现有 JSON 缓存");
             return cached;
         }
 
-        LOGS.logWarn(std::string("[") + label + "][CACHE] Refresh paused and no usable cache is available");
+        LOGS.logWarn(std::string("[") + label + "][缓存] 已暂停刷新，且没有可用缓存");
         return rawStorage;
     }
 
     CurlGlobalGuard& curlGlobal = GetCurlGlobalGuard();
     if (curlGlobal.result() != CURLE_OK) {
-        LOGS.logError(std::string("[") + label + "][CURL] curl_global_init failed: " + curl_easy_strerror(curlGlobal.result()));
+        LOGS.logError(std::string("[") + label + "][CURL] curl_global_init 调用失败：" + curl_easy_strerror(curlGlobal.result()));
 
         const std::string staleCache = tryCache(false);
         if (!staleCache.empty())
@@ -1027,23 +1027,23 @@ std::string TarkovDev::loadDataset(Dataset dataset, bool forceRefresh, bool paus
             loaded = true;
 
             if (WriteTextFileAtomically(cacheFile, response))
-                LOGS.logInfo(std::string("[") + label + "][CACHE] Refreshed cache from JSON endpoint");
+                LOGS.logInfo(std::string("[") + label + "][缓存] 已从 JSON 接口刷新缓存");
             else
-                LOGS.logError(std::string("[") + label + "][CACHE] Failed to write cache file");
+                LOGS.logError(std::string("[") + label + "][缓存] 写入缓存文件失败");
 
             return rawStorage;
         }
 
-        LOGS.logError(std::string("[") + label + "][JSON] Response did not contain the expected " + (isTasks ? "data.tasks" : "data.items") + " collection");
+        LOGS.logError(std::string("[") + label + "][JSON] 响应中缺少预期的数据集合：" + (isTasks ? "data.tasks" : "data.items") + " collection");
         SaveErrorBody(
             isTasks ? "tarkov_tasks_api_error.txt" : "tarkov_items_api_error.txt",
             response);
     }
     else {
         if (curlResult != CURLE_OK)
-            LOGS.logError(std::string("[") + label + "][CURL] Request failed: " + curl_easy_strerror(curlResult));
+            LOGS.logError(std::string("[") + label + "][CURL] 请求失败：" + curl_easy_strerror(curlResult));
         else
-            LOGS.logError(std::string("[") + label + "][HTTP] Request returned HTTP " + std::to_string(httpStatus));
+            LOGS.logError(std::string("[") + label + "][HTTP] 请求返回 HTTP 状态码 " + std::to_string(httpStatus));
 
         SaveErrorBody(
             isTasks ? "tarkov_tasks_api_error.txt" : "tarkov_items_api_error.txt",
@@ -1057,7 +1057,7 @@ std::string TarkovDev::loadDataset(Dataset dataset, bool forceRefresh, bool paus
     if (!rawStorage.empty() && destination.is_array())
         return rawStorage;
 
-    LOGS.logError(std::string("[") + label + "][JSON] No usable API response or cache");
+    LOGS.logError(std::string("[") + label + "][JSON] 没有可用的 API 响应或缓存");
     return {};
 }
 
@@ -1065,7 +1065,7 @@ void TarkovDev::buildTasksList() {
     tarkovDevTasksData.clear();
 
     if (!tarkovDevDataTasks.is_array()) {
-        LOGS.logError("[TASKS][BUILD] Task JSON is not an array");
+        LOGS.logError("[任务][构建] 任务 JSON 不是数组");
         return;
     }
 
@@ -1168,10 +1168,10 @@ void TarkovDev::buildTasksList() {
     }
 
     if (!tarkovDevTasksData.empty()) {
-        LOGS.logInfo("[TASKS][BUILD] Task data updated (" + std::to_string(tarkovDevTasksData.size()) + ")");
+        LOGS.logInfo("[任务][构建] 任务数据已更新（" + std::to_string(tarkovDevTasksData.size()) + "）");
     }
     else {
-        LOGS.logError("[TASKS][BUILD] No task data parsed");
+        LOGS.logError("[任务][构建] 未能解析任务数据");
     }
 }
 
@@ -1179,7 +1179,7 @@ void TarkovDev::buildItemList() {
     marketList.clear();
 
     if (!tarkovDevDataItems.is_array()) {
-        LOGS.logError("[MARKET][BUILD] Item JSON is not an array");
+        LOGS.logError("[市场][构建] 物品 JSON 不是数组");
         return;
     }
 
@@ -1260,10 +1260,10 @@ void TarkovDev::buildItemList() {
     marketListRevision.fetch_add(1, std::memory_order_release);
 
     if (!marketList.empty()) {
-        LOGS.logInfo("[MARKET][BUILD] Market data updated (" + std::to_string(marketList.size()) + ")");
+        LOGS.logInfo("[市场][构建] 市场数据已更新（" + std::to_string(marketList.size()) + "）");
     }
     else {
-        LOGS.logError("[MARKET][BUILD] No item data parsed");
+        LOGS.logError("[市场][构建] 未能解析物品数据");
     }
 }
 
@@ -1287,10 +1287,10 @@ void TarkovDev::buildCatList() {
         catList.push_back(gameCatList{ id++, category });
 
     if (!catList.empty()) {
-        LOGS.logInfo("[MARKET][BUILD] Category list created (" + std::to_string(catList.size()) + ")");
+        LOGS.logInfo("[市场][构建] 已创建分类列表（" + std::to_string(catList.size()) + "）");
     }
     else {
-        LOGS.logError("[MARKET][BUILD] Category list failed");
+        LOGS.logError("[市场][构建] 创建分类列表失败");
     }
 }
 
