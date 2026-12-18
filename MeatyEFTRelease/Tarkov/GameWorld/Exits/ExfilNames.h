@@ -163,6 +163,6 @@ namespace ExfilNames
         return memoryName;
     }
 
-    static_assert(ToDisplayName("Gate m") == "Med Tent Gate");
+    static_assert(ToDisplayName("Gate m") == "医疗帐篷大门");
     static_assert(ToDisplayName("Unknown future exfil") == "Unknown future exfil");
 }
