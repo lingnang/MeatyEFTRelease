@@ -31,14 +31,14 @@ namespace
     {
         switch (key)
         {
-        case WindowsKey::LeftControl: return "Left Control";
-        case WindowsKey::LeftAlt: return "Left Alt";
-        case WindowsKey::LeftShift: return "Left Shift";
-        case WindowsKey::Mouse0: return "Mouse 0";
-        case WindowsKey::Mouse1: return "Mouse 1";
-        case WindowsKey::Mouse2: return "Mouse 2";
-        case WindowsKey::Mouse3: return "Mouse 3";
-        case WindowsKey::Mouse4: return "Mouse 4";
+        case WindowsKey::LeftControl: return "左 Ctrl";
+        case WindowsKey::LeftAlt: return "左 Alt";
+        case WindowsKey::LeftShift: return "左 Shift";
+        case WindowsKey::Mouse0: return "鼠标左键";
+        case WindowsKey::Mouse1: return "鼠标右键";
+        case WindowsKey::Mouse2: return "鼠标中键";
+        case WindowsKey::Mouse3: return "鼠标侧键 1";
+        case WindowsKey::Mouse4: return "鼠标侧键 2";
         case WindowsKey::Enter: return "Enter";
         case WindowsKey::F10: return "F10";
         case WindowsKey::F11: return "F11";
@@ -54,15 +54,15 @@ namespace
 
         switch (virtualKeyCode)
         {
-        case VK_RCONTROL: return "Right Control";
-        case VK_RMENU: return "Right Alt";
-        case VK_RSHIFT: return "Right Shift";
+        case VK_RCONTROL: return "右 Ctrl";
+        case VK_RMENU: return "右 Alt";
+        case VK_RSHIFT: return "右 Shift";
         default:
             break;
         }
 
         if (virtualKeyCode >= 256)
-            return "Unknown";
+            return "未知按键";
 
         const UINT scanCode = MapVirtualKeyA(virtualKeyCode, MAPVK_VK_TO_VSC_EX);
         if (scanCode != 0)
@@ -102,7 +102,7 @@ bool keyManager::DrawKeyBindingRow(WindowsKey& selectedKey, const char* label)
     const float rowStartX = ImGui::GetCursorPosX();
     const float rowWidth = ImGui::GetContentRegionAvail().x;
     const float controlX = menuLayout::ControlColumnX(rowStartX, rowWidth);
-    const float customButtonWidth = ImGui::CalcTextSize("Custom").x +
+    const float customButtonWidth = ImGui::CalcTextSize("自定义").x +
         (ImGui::GetStyle().FramePadding.x * 2.0f);
     const float comboWidth = std::clamp(
         rowWidth - (controlX - rowStartX) - customButtonWidth - 8.0f,
@@ -134,33 +134,33 @@ bool keyManager::DrawKeyBindingRow(WindowsKey& selectedKey, const char* label)
 
     ImGui::SameLine(0.0f, 8.0f);
     ImGui::BeginDisabled(!captureAvailable);
-    const bool customClicked = ImGui::Button("Custom");
+    const bool customClicked = ImGui::Button("自定义");
     ImGui::EndDisabled();
 
     if (!captureAvailable &&
         ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
     {
-        ImGui::SetTooltip("Connect DMA or Input Manager Failed");
+        ImGui::SetTooltip("DMA 或输入管理器未连接");
     }
 
     if (customClicked)
     {
         keyboard->BeginKeyCapture();
-        ImGui::OpenPopup("Custom hotkey##capture");
+        ImGui::OpenPopup("自定义快捷键##capture");
     }
 
     if (ImGui::BeginPopupModal(
-        "Custom hotkey##capture",
+        "自定义快捷键##capture",
         nullptr,
         ImGuiWindowFlags_AlwaysAutoResize))
     {
-        ImGui::TextUnformatted("Press Key on main PC");
-        ImGui::TextDisabled("Binding: %s", label);
+        ImGui::TextUnformatted("请在主机上按下按键");
+        ImGui::TextDisabled("绑定项：%s", label);
         ImGui::Spacing();
 
         if (captureAvailable)
         {
-            ImGui::TextDisabled("Waiting for a new key press...");
+            ImGui::TextDisabled("等待按下新按键…");
             const uint32_t pressedKey = keyboard->GetFirstPressedKey();
             if (pressedKey != 0)
             {
@@ -173,11 +173,11 @@ bool keyManager::DrawKeyBindingRow(WindowsKey& selectedKey, const char* label)
         {
             ImGui::TextColored(
                 ImVec4(0.94f, 0.36f, 0.36f, 1.0f),
-                "Connect DMA or Input Manager Failed");
+                "DMA 或输入管理器未连接");
         }
 
         ImGui::Spacing();
-        if (ImGui::Button("Cancel"))
+        if (ImGui::Button("取消"))
             ImGui::CloseCurrentPopup();
 
         ImGui::EndPopup();
