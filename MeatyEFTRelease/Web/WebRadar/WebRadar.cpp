@@ -98,7 +98,7 @@ namespace {
 
         client.session = WinHttpOpen(L"Meaty WebRadar/2.0", WINHTTP_ACCESS_TYPE_DEFAULT_PROXY, WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
         if (!client.session) {
-            error = "WinHttpOpen failed (" + std::to_string(GetLastError()) + ")";
+            error = "WinHttpOpen 调用失败（" + std::to_string(GetLastError()) + ")";
             return false;
         }
 
@@ -106,26 +106,26 @@ namespace {
 
         client.connection = WinHttpConnect(client.session, kWebRadarHost, INTERNET_DEFAULT_HTTPS_PORT, 0);
         if (!client.connection) {
-            error = "Could not connect to Cloudflare (" + std::to_string(GetLastError()) + ")";
+            error = "无法连接 Cloudflare（" + std::to_string(GetLastError()) + ")";
             return false;
         }
 
         const std::wstring path = L"/ws/host/" + WidenAscii(sessionId);
         HINTERNET request = WinHttpOpenRequest(client.connection, L"GET", path.c_str(), nullptr, WINHTTP_NO_REFERER, WINHTTP_DEFAULT_ACCEPT_TYPES, WINHTTP_FLAG_SECURE);
         if (!request) {
-            error = "Could not create WebSocket request (" + std::to_string(GetLastError()) + ")";
+            error = "无法创建 WebSocket 请求（" + std::to_string(GetLastError()) + ")";
             return false;
         }
 
         if (!WinHttpSetOption(request, WINHTTP_OPTION_UPGRADE_TO_WEB_SOCKET, nullptr, 0)) {
-            error = "Could not enable WebSocket upgrade (" + std::to_string(GetLastError()) + ")";
+            error = "无法启用 WebSocket 升级（" + std::to_string(GetLastError()) + ")";
             WinHttpCloseHandle(request);
             return false;
         }
 
         const std::wstring headers = L"Authorization: Bearer " + WidenAscii(hostSecret) + L"\r\nX-Viewer-Token: " + WidenAscii(viewerToken) + L"\r\n";
         if (!WinHttpSendRequest(request, headers.c_str(), static_cast<DWORD>(headers.size()), WINHTTP_NO_REQUEST_DATA, 0, 0, 0) || !WinHttpReceiveResponse(request, nullptr)) {
-            error = "Cloudflare WebSocket request failed (" + std::to_string(GetLastError()) + ")";
+            error = "Cloudflare WebSocket 请求失败（" + std::to_string(GetLastError()) + ")";
             WinHttpCloseHandle(request);
             return false;
         }
@@ -133,13 +133,13 @@ namespace {
         DWORD status = 0;
         DWORD statusSize = sizeof(status);
         if (!WinHttpQueryHeaders(request, WINHTTP_QUERY_STATUS_CODE | WINHTTP_QUERY_FLAG_NUMBER, WINHTTP_HEADER_NAME_BY_INDEX, &status, &statusSize, WINHTTP_NO_HEADER_INDEX)) {
-            error = "Could not read Cloudflare response (" + std::to_string(GetLastError()) + ")";
+            error = "无法读取 Cloudflare 响应（" + std::to_string(GetLastError()) + ")";
             WinHttpCloseHandle(request);
             return false;
         }
 
         if (status != 101) {
-            error = "Cloudflare WebSocket handshake returned HTTP " + std::to_string(status);
+            error = "Cloudflare WebSocket 握手返回 HTTP 状态码 " + std::to_string(status);
             WinHttpCloseHandle(request);
             return false;
         }
@@ -147,7 +147,7 @@ namespace {
         client.socket = WinHttpWebSocketCompleteUpgrade(request, 0);
         WinHttpCloseHandle(request);
         if (!client.socket) {
-            error = "WebSocket upgrade failed (" + std::to_string(GetLastError()) + ")";
+            error = "WebSocket 升级失败（" + std::to_string(GetLastError()) + ")";
             return false;
         }
 
