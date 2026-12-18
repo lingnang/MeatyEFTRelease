@@ -37,6 +37,11 @@ root-level `aimbot` object is also accepted for third-party converted exports:
 | `targetingMode` | `targetMode` | Source FOV=1/CQB=2 becomes target FOV=0/CQB=1 |
 | `bone` | `pmcBone` | Unity transform ID mapped to target compact bone slot |
 | `headshotAI` | `aiBone` | Head when true; mapped source bone when false |
+| `disableReLock` | `disableReLock` | Stop reacquiring after a locked target is lost until the aim key is released |
+| `leadLatencyMs` | `leadLatencyMs` | Clamp to 0–250 ms and add to ballistic travel lead |
+| `leadScale` | `leadScale` | Clamp to 0–3 and multiply velocity lead |
+| `silentAimCfg.safeLock` | `safeLock` | Keep lock only while at least one valid target bone remains inside FOV |
+| `silentAimCfg.autoBone` | `aimClosestBoneToFireport` | Closest supported target bone to the aim reference; target uses a compact 12-bone set |
 
 Supported source bone IDs: pelvis 14, head 133, neck 132, spine 29/36/37,
 left forearm 92, left palm 94, right forearm 113, right palm 115,
@@ -46,14 +51,15 @@ back to Spine rather than being cast into an unrelated target enum.
 The native `aimGlobals` block takes precedence if both formats are present.
 The source repository stores this object under `dmaToolkit.aimbot` (not at
 the JSON root); the loader and regression fixture use that exact nesting.
-The following source settings do not yet have equivalent target settings and
-are intentionally not copied: `disableReLock`, `leadLatencyMs`,
-`leadScale`, `silentAimCfg.autoBone`, `silentAimCfg.safeLock`, and
-`randomBone`. Source `headshotAI` is represented by selecting Head for AI;
+The following source setting still has no equivalent target behavior and is
+intentionally not copied: `randomBone` (the target has no shot-index-driven
+bone switching lifecycle). Source `headshotAI` is represented by selecting Head for AI;
 this does not reproduce the source's full dynamic/random bone behavior.
 
-The import enables target prediction to match the source's automatic
-prediction behavior when valid ammunition data is available. If ammunition
+The import enables target prediction and target locking to match the source's
+automatic prediction and persistent-target behavior. It also migrates latency,
+lead scale, SafeLock, AutoBone and DisableReLock settings. When valid ammunition
+data is available, lead uses travel time plus the configured latency and sample age. If ammunition
 data is missing or the trajectory solver cannot produce a result, ordinary
 target selection remains available without ballistic adjustment.
 
@@ -77,8 +83,7 @@ The Windows Release workflow runs this regression test before MSBuild.
 - Compare target velocity tracker output against source observed movement
   velocity and bone-delta samples in a controlled test environment.
 - Compare numerical outputs over representative ammo and short/medium/long ranges; the source interpolation algorithm has now been ported, but runtime numerical parity still needs validation.
-- Decide whether `leadLatencyMs` and `leadScale` should receive target-side
-  equivalents; they are not silently mapped to unrelated smoothing settings.
+- Validate the migrated latency/scale, SafeLock and DisableReLock behavior in a live controlled test.
 - Validate friend/hostile classification, lock reacquisition, Aimview markers,
   loot filtering and container visibility against runtime captures.
 - Run the complete Windows Release build and the new regression job on the
