@@ -427,7 +427,7 @@ std::string GetRadarPlayerTypeLabel(const Player& player)
 	if (player.playerSide == EPlayerSide::Bear)
 		return player.isAi ? "BEAR 突击兵" : "BEAR";
 
-	return player.isAi ? "AI" : "PLAYER";
+	return player.isAi ? "AI" : "玩家";
 }
 
 std::string GetRadarEquipmentSlotLabel(const std::string& rawSlotName)
@@ -705,7 +705,7 @@ void DrawRadarPlayerLoadoutPanel(const PlayerCollection& players)
 		ImGui::TextColored(labelColour, "装备");
 		const std::string slotCountText =
 			std::to_string(visibleSlots.size()) +
-			(visibleSlots.size() == 1 ? " SLOT" : " SLOTS");
+			(visibleSlots.size() == 1 ? " 个装备槽" : " 个装备槽");
 		const float slotCountX =
 			ImGui::GetWindowContentRegionMax().x - ImGui::CalcTextSize(slotCountText.c_str()).x;
 		ImGui::SameLine();
@@ -983,7 +983,7 @@ void DrawRadarCorpseTooltip(const LootEntity& lootList)
 
 	const std::string resolvedOwnerName = GetCorpseOwnerLabel(lootList);
 	const std::string ownerName = resolvedOwnerName.empty()
-		? "Corpse"
+		? "尸体"
 		: resolvedOwnerName;
 
 	const ImVec4 accentColour(0.88f, 0.30f, 0.32f, 1.00f);
@@ -1007,7 +1007,7 @@ void DrawRadarCorpseTooltip(const LootEntity& lootList)
 
 		const std::string itemCountText =
 			std::to_string(lootableEquipment.size()) +
-			(lootableEquipment.size() == 1 ? " item" : " items");
+			(lootableEquipment.size() == 1 ? " 件物品" : " 件物品");
 		const float itemCountX =
 			ImGui::GetWindowContentRegionMax().x - ImGui::CalcTextSize(itemCountText.c_str()).x;
 		ImGui::SameLine();
@@ -1236,8 +1236,8 @@ void DrawRadarCorpseHoverPanel(
 		ImGui::TextColored(accentColour, ICON_FA_CUBE "  尸体战利品");
 
 		const std::string corpseCountText = state.corpses.size() == 1
-			? "1 corpse"
-			: std::to_string(state.corpses.size()) + " nearby";
+			? "1 具尸体"
+			: std::to_string(state.corpses.size()) + " 具附近尸体";
 		const float corpseCountX =
 			ImGui::GetWindowContentRegionMax().x - ImGui::CalcTextSize(corpseCountText.c_str()).x;
 		ImGui::SameLine();
@@ -1258,12 +1258,12 @@ void DrawRadarCorpseHoverPanel(
 
 			const std::string resolvedOwnerName = GetCorpseOwnerLabel(corpse);
 			const std::string ownerName = resolvedOwnerName.empty()
-				? "Corpse"
+				? "尸体"
 				: resolvedOwnerName;
 			const std::string valueText = FormatShortValue(corpse.getCorpseValue());
 			const std::string itemCountText =
 				std::to_string(lootableEquipment.size()) +
-				(lootableEquipment.size() == 1 ? " item" : " items");
+				(lootableEquipment.size() == 1 ? " 件物品" : " 件物品");
 			const uint64_t corpseId = GetRadarCorpseUiId(corpse);
 			const bool expanded = state.expandedCorpseId == corpseId;
 
@@ -2057,15 +2057,15 @@ void DrawExfil(int x, int y, float zoomLevel, const exfilsMemory& exfil)
 	{
 		color = { 0.85f, 0.35f, 1.0f, 1.0f };
 	}
-	else if (exfil.status.find("Open") != std::string::npos)
+	else if (exfil.status.find("开放") != std::string::npos)
 	{
 		color = { 0,1,0,1 }; // green
 	}
-	else if (exfil.status.find("Closed") != std::string::npos)
+	else if (exfil.status.find("关闭") != std::string::npos)
 	{
 		color = { 1,0,0,1 }; // red
 	}
-	else if (exfil.status.find("Pending") != std::string::npos || exfil.status.find("Req") != std::string::npos)
+	else if (exfil.status.find("待确认") != std::string::npos || exfil.status.find("Req") != std::string::npos)
 	{
 		color = { 1,0.5,0,1 }; // orange
 	}
