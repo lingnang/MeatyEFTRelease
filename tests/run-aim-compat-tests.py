@@ -35,8 +35,8 @@ assert 'migrateLegacyAimbotConfig(j["dmaToolkit"].at("aimbot"), aim_)' in CONFIG
 assert 'migrateLegacyAimbotConfig(j.at("aimbot"), aim_)' in CONFIG
 assert '{"leadLatencyMs", a.leadLatencyMs}' in CONFIG
 assert '{"leadScale", a.leadScale}' in CONFIG
-assert 'a.leadLatencyMs = std::clamp' in CONFIG
-assert 'a.leadScale = std::clamp' in CONFIG
+assert 'a.leadLatencyMs = std::isfinite' in CONFIG
+assert 'a.leadScale = std::isfinite' in CONFIG
 assert 'std::isfinite(leadLatencyMs)' in CONFIG
 assert 'std::isfinite(aimGlobals::leadLatencyMs)' in AIM
 assert 'target.safeLock = silentAim.value("safeLock"' in CONFIG
