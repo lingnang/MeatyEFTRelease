@@ -1136,7 +1136,7 @@ static void RenderMarkerEditorPanel()
     glm::vec4* markerColour = GetMarkerEditorColour(category, playerType);
     if (category == MarkerCategory::Player)
     {
-        static constexpr const char* PlayerTypes[] = {"PMC", "Player scav", "AI", "Boss", "Black Division", "Local player", "Friendly", "Watched", "BTR"};
+        static constexpr const char* PlayerTypes[] = {"PMC", "Scav 玩家", "AI", "首领", "黑色部门", "本地玩家", "友方", "已关注", "BTR"};
         beginRow("玩家类型");
         ImGui::SetNextItemWidth(105.0f);
         ImGui::Combo("##playerType", &playerType, PlayerTypes, IM_ARRAYSIZE(PlayerTypes));
@@ -1253,7 +1253,7 @@ static void RenderMarkerEditorPanel()
                 silhouetteStyle.silhouetteModel = static_cast<SilhouetteModel>(model);
                 changed = true;
             }
-            beginRow("Fill opacity");
+            beginRow("填充透明度");
             ImGui::SetNextItemWidth(controlWidth);
             changed |= ImGui::SliderFloat("##silhouetteOpacity", &silhouetteStyle.silhouetteOpacity, 0.05f, 0.8f, "%.2f");
         }
@@ -1269,7 +1269,7 @@ static void RenderMarkerEditorPanel()
     }
     else if (category == MarkerCategory::FovCircle)
     {
-        beginRow("Line thickness");
+        beginRow("线条粗细");
         ImGui::SetNextItemWidth(controlWidth);
         changed |= ImGui::SliderFloat("##fovThickness", &style.markerOutlineThickness, 0.5f, 5.0f, "%.1f px");
         ImGui::TextWrapped("半径继续跟随瞄准视野（FOV）设置。");
@@ -1375,7 +1375,7 @@ static void RenderMarkerEditorPanel()
         drawList->AddCircleFilled(end, 4.0f, lineColour, 12);
         drawList->AddCircle(end, 5.0f, IM_COL32(0, 0, 0, 220), 12, 1.0f);
         if (viewMode == MarkerView::Fuser)
-            DrawMarkerEditorPreviewText(drawList, ImVec2(end.x, end.y + 9.0f), view, style, *markerColour, "TRIPWIRE 18m");
+            DrawMarkerEditorPreviewText(drawList, ImVec2(end.x, end.y + 9.0f), view, style, *markerColour, "绊线 18 米");
     }
     else if (category == MarkerCategory::Grenade)
     {
@@ -1387,7 +1387,7 @@ static void RenderMarkerEditorPanel()
         }
         else
         {
-            DrawMarkerEditorPreviewText(drawList, centre, view, style, *markerColour, "NADE");
+            DrawMarkerEditorPreviewText(drawList, centre, view, style, *markerColour, "手雷");
         }
     }
     else if (category == MarkerCategory::GroupLine)
@@ -1410,7 +1410,7 @@ static void RenderMarkerEditorPanel()
     }
     else if (category == MarkerCategory::Exfil)
     {
-        static constexpr const char* ExfilPreviewLabels[] = {"已撤离", "EXFIL [Open]", "EXFIL [Closed]", "EXFIL [Pending]", "SECRET EXFIL", "TRANSIT"};
+        static constexpr const char* ExfilPreviewLabels[] = {"已撤离", "撤离点［开放］", "撤离点［关闭］", "撤离点［待确认］", "秘密撤离点", "转运点"};
         DrawMarkerEditorPreviewShape(drawList, centre, view, style, *markerColour);
         DrawMarkerEditorPreviewText(drawList, ImVec2(centre.x, centre.y + view.size + 8.0f), view, style, *markerColour,
             ExfilPreviewLabels[std::clamp(exfilPreviewStatus, 0, IM_ARRAYSIZE(ExfilPreviewLabels) - 1)]);
@@ -1607,7 +1607,7 @@ static void renderMenuSettings()
             menuLayout::NextColumn();
             if (menuLayout::Section("雷达窗口"))
             {
-                saveIfChanged(menuLayout::SliderFloatRow("雷达最大帧率", "radarMaxFps", &globals::appRadarMaxFPS, 15.0f, 240.0f, "%.0f FPS"));
+                saveIfChanged(menuLayout::SliderFloatRow("雷达最大帧率", "radarMaxFps", &globals::appRadarMaxFPS, 15.0f, 240.0f, "%.0f 帧/秒"));
                 saveIfChanged(menuLayout::SliderFloatRow("雷达文字缩放", "radarText", &radarGlobals::textScale, 0.75f, 2.0f, "%.2fx"));
                 saveIfChanged(menuLayout::SliderFloatRow("雷达标记缩放", "radarMarkers", &radarGlobals::markerScale, 0.75f, 2.0f, "%.2fx"));
                 saveIfChanged(menuLayout::ComboToggleRow("雷达字体", "radarFont", &radarGlobals::fontIndex, RadarFontNames, IM_ARRAYSIZE(RadarFontNames), "粗体",
@@ -1973,7 +1973,7 @@ static void renderMenuSettings()
 
             if (menuLayout::Section("玩家数据"))
             {
-                static const char* const tarkovDevDataModes[] = {"PVP", "PVP-SEASONAL"};
+                static const char* const tarkovDevDataModes[] = {"PVP", "PVP-赛季"};
 
                 bool changed = menuLayout::ToggleRow("读取玩家装备", "readPlayerEquipment", &radarGlobals::getPlayerEquip);
                 changed |= menuLayout::InlineToggle("使用 Tarkov.dev 数据", "tarkovDevInfo", &radarGlobals::getPlayerStats);
@@ -1988,9 +1988,9 @@ static void renderMenuSettings()
             menuLayout::NextColumn();
             if (menuLayout::Section("ESP 绘制与距离"))
             {
-                saveIfChanged(menuLayout::ToggleIntSliderRow("Grenades", "espGrenades", &espGlobals::drawGrenades, "范围", &espGlobals::drawGrenadesDist, 10,
+                saveIfChanged(menuLayout::ToggleIntSliderRow("手雷", "espGrenades", &espGlobals::drawGrenades, "范围", &espGlobals::drawGrenadesDist, 10,
                                                              400, "%d m", true));
-                saveIfChanged(menuLayout::ToggleIntSliderRow("Tripwires", "espTripwires", &espGlobals::drawTripwires, "Range", &espGlobals::drawTripwiresDist,
+                saveIfChanged(menuLayout::ToggleIntSliderRow("绊线", "espTripwires", &espGlobals::drawTripwires, "范围", &espGlobals::drawTripwiresDist,
                                                              10, 400, "%d m", true));
                 saveIfChanged(
                     menuLayout::ToggleIntSliderRow("战利品", "espLoot", &espGlobals::drawLoot, "散落物品", &espGlobals::drawLootDist, 5, 400, "%d m", true));
@@ -2000,13 +2000,13 @@ static void renderMenuSettings()
                 saveIfChanged(menuLayout::RightIntSliderRow("愿望清单", "espWishlistLootDist", &espGlobals::drawWishlistLootDist, 5, 1000, "%d m"));
                 saveIfChanged(menuLayout::RightIntSliderRow("数值", "espValueLootDist", &espGlobals::drawValueLootDist, 5, 1000, "%d m"));
                 ImGui::EndDisabled();
-                saveIfChanged(menuLayout::ToggleIntSliderRow("尸体", "espCorpses", &espGlobals::drawCorpse, "Range", &espGlobals::drawCorpseDist, 5, 400,
+                saveIfChanged(menuLayout::ToggleIntSliderRow("尸体", "espCorpses", &espGlobals::drawCorpse, "范围", &espGlobals::drawCorpseDist, 5, 400,
                                                              "%d m", true));
-                saveIfChanged(menuLayout::ToggleRow("Quest helper", "espQuest", &espGlobals::drawQuestHelper));
+                saveIfChanged(menuLayout::ToggleRow("任务助手", "espQuest", &espGlobals::drawQuestHelper));
             }
             if (menuLayout::Section("ESP 玩家绘制与距离"))
             {
-                saveIfChanged(menuLayout::AlignedTogglePairRow("Player Equip", "espPlayerEquip", &espGlobals::drawPlayerEquip, "Hand Item", "espHandItem",
+                saveIfChanged(menuLayout::AlignedTogglePairRow("玩家装备", "espPlayerEquip", &espGlobals::drawPlayerEquip, "手持物品", "espHandItem",
                                                                &espGlobals::drawHandItem, radarGlobals::getPlayerEquip));
                 saveIfChanged(
                     menuLayout::AlignedTogglePairRow("方框", "espBoxes", &espGlobals::drawBoxPlayers, "骨骼", "espSkeleton", &espGlobals::drawSkeletons));
@@ -2015,7 +2015,7 @@ static void renderMenuSettings()
                 saveIfChanged(menuLayout::LeftLabelRightIntSliderRow("玩家距离", "PMC", "espPmcDist", &espGlobals::drawPmcDist, 10, 1000, "%d m"));
                 saveIfChanged(menuLayout::RightIntSliderRow("Scav 玩家", "espPScavDist", &espGlobals::drawPScavDist, 10, 1000, "%d m", true));
                 saveIfChanged(menuLayout::RightIntSliderRow("Scav", "espScavDist", &espGlobals::drawScavDist, 10, 1000, "%d m", true));
-                saveIfChanged(menuLayout::RightIntSliderRow("Boss", "espBossDist", &espGlobals::drawBossDist, 10, 1000, "%d m", true));
+                saveIfChanged(menuLayout::RightIntSliderRow("首领", "espBossDist", &espGlobals::drawBossDist, 10, 1000, "%d m", true));
                 saveIfChanged(menuLayout::RightIntSliderRow("Usec", "espUsecDist", &espGlobals::drawUsecDist, 10, 1000, "%d m", true));
             }
             if (menuLayout::Section("本地玩家 ESP"))
@@ -2026,7 +2026,7 @@ static void renderMenuSettings()
 
             if (menuLayout::Section("ESP 撤离点"))
             {
-                saveIfChanged(menuLayout::ToggleRow("Draw extracts", "espExtracts", &espGlobals::drawExfil));
+                saveIfChanged(menuLayout::ToggleRow("绘制撤离点", "espExtracts", &espGlobals::drawExfil));
                 bool espExfilOptionsChanged = false;
                 if (!espGlobals::drawExfil)
                 {
@@ -4433,13 +4433,13 @@ static void renderDebugWindow()
                                        : espGlobals::drawLoot                         ? "ESP"
                                                                                       : "OFF",
                                        lootCache.size(), globals::taskLoot, "BACKGROUND");
-                        drawFeatureRow("Grenades",
+                        drawFeatureRow("手雷",
                                        radarGlobals::drawGrenades && espGlobals::drawGrenades ? "RADAR + ESP"
                                        : radarGlobals::drawGrenades                           ? "RADAR"
                                        : espGlobals::drawGrenades                             ? "ESP"
                                                                                               : "OFF",
                                        grenadeCount, globals::taskGrenades, "高优先级");
-                        drawFeatureRow("Tripwires",
+                        drawFeatureRow("绊线",
                                        radarGlobals::drawTripwires && espGlobals::drawTripwires ? "RADAR + ESP"
                                        : radarGlobals::drawTripwires                             ? "RADAR"
                                        : espGlobals::drawTripwires                               ? "ESP"
@@ -5176,13 +5176,13 @@ static void renderLeftIcons()
     };
 
     if (hasBlackDivision)
-        renderRaidNotice("Black Division", coloursGlobals::playerBlackDiv);
+        renderRaidNotice("黑色部门", coloursGlobals::playerBlackDiv);
 
     if (hasCultist)
         renderRaidNotice("邪教徒", coloursGlobals::playerBoss);
 
     if (hasBoss)
-        renderRaidNotice("Boss", coloursGlobals::playerBoss);
+        renderRaidNotice("首领", coloursGlobals::playerBoss);
 }
 
 static void renderMenuIcons()
