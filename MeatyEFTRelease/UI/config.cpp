@@ -668,6 +668,58 @@ void from_json(const nlohmann::json& j, hideoutGlobals& h)
     h.neededLootFilterColour = get_vec4_or_default(j, "neededLootFilterColour", h.neededLootFilterColour);
 }
 
+// Source-project bone values are Unity transform indices. The target project
+// stores compact slots in boneListIndexes, so legacy numeric values must never be
+// cast directly to the target enum.
+static boneListIndexes mapLegacyAimbotBone(int sourceBone)
+{
+    switch (sourceBone)
+    {
+    case 14: return boneListIndexes::Pelvis;
+    case 133: return boneListIndexes::Head;
+    case 132: return boneListIndexes::Neck;
+    case 29:
+    case 36:
+    case 37: return boneListIndexes::Spine;
+    case 92: return boneListIndexes::LForearm;
+    case 94: return boneListIndexes::LPalm;
+    case 113: return boneListIndexes::RForearm;
+    case 115: return boneListIndexes::RPalm;
+    case 16: return boneListIndexes::LThigh;
+    case 18: return boneListIndexes::LFoot;
+    case 21: return boneListIndexes::RThigh;
+    case 23: return boneListIndexes::RFoot;
+    default: return boneListIndexes::Spine;
+    }
+}
+
+static void migrateLegacyAimbotConfig(const nlohmann::json& legacy, aimGlobals& target)
+{
+    if (!legacy.is_object())
+        return;
+
+    target.aimEnabled = legacy.value("enabled", target.aimEnabled);
+    target.aimFOV = std::clamp(legacy.value("fov", target.aimFOV), 1.0f, 200.0f);
+    target.aimDistance = static_cast<int>(std::clamp(
+        legacy.value("distance", static_cast<float>(target.aimDistance)), 1.0f, 2000.0f));
+
+    // Source enum: FOV=1, CQB=2. Target enum: FOV=0, CQB=1.
+    const int sourceMode = legacy.value("targetingMode", 1);
+    if (sourceMode == 1)
+        target.targetMode = TargetMode::FOV;
+    else if (sourceMode == 2)
+        target.targetMode = TargetMode::CQB;
+
+    const boneListIndexes sourceBone = mapLegacyAimbotBone(legacy.value("bone", 37));
+    const bool headshotAI = legacy.value("headshotAI", true);
+    target.pmcBone = sourceBone;
+    target.aiBone = headshotAI ? boneListIndexes::Head : sourceBone;
+
+    // The source predicts automatically when valid ammunition data is available.
+    // The target gracefully falls back to an unpredicted target if ammo data is absent.
+    target.predictionEnabled = true;
+}
+
 // Custom serialization for aimGlobals
 void to_json(nlohmann::json& j, const aimGlobals& a) {
     j = nlohmann::json{
@@ -1065,6 +1117,12 @@ bool ConfigManager::LoadConfig() try
         {
             aim_ =
                 j.at("aimGlobals").get<aimGlobals>();
+        }
+        else if (j.contains("aimbot") && j["aimbot"].is_object())
+        {
+            // Import the source repository's legacy AimbotConfig only when a
+            // native target aimGlobals block is absent; native settings always win.
+            migrateLegacyAimbotConfig(j.at("aimbot"), aim_);
         }
 
         if (j.contains("coloursGlobals") &&
