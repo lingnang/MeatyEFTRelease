@@ -1,4 +1,4 @@
-#include "FuserWidget.h"
+#include "融合器Widget.h"
 
 #include "../includes.h"
 #include "../config.h"
@@ -157,16 +157,16 @@ static const char* GetFontPreviewName(int index)
     return fonts[index];
 }
 
-static void RestartDxFuserWindow(DxWindowConfig& cfg)
+static void RestartDx融合器Window(DxWindowConfig& cfg)
 {
     if (g_DxWindow.IsRunning())
-        g_DxWindow.Stop();
+        g_DxWindow.停止();
 
     g_DxWindow.Init(cfg);
     g_DxWindow.Start();
 }
 
-static void ApplyAndSaveFuserConfig(DxWindowConfig& cfg)
+static void ApplyAndSave融合器Config(DxWindowConfig& cfg)
 {
     cfg.defaultFont.italic = false;
 
@@ -174,20 +174,20 @@ static void ApplyAndSaveFuserConfig(DxWindowConfig& cfg)
     configManager.SaveConfig();
 }
 
-static void RestartAndSaveFuserWindow(DxWindowConfig& cfg)
+static void RestartAndSave融合器Window(DxWindowConfig& cfg)
 {
     cfg.defaultFont.italic = false;
 
     g_DxWindow.SetConfig(cfg);
     configManager.SaveConfig();
 
-    RestartDxFuserWindow(cfg);
+    RestartDx融合器Window(cfg);
 }
 
-void renderFuserWindow()
+void render融合器Window()
 {
-    enum class FuserPage : int { Control, Window, Render, Diagnostics };
-    static FuserPage activePage = FuserPage::Control;
+    enum class 融合器Page : int { Control, Window, Render, Diagnostics };
+    static 融合器Page activePage = 融合器Page::Control;
     static bool firstLoad = true;
 
     if (firstLoad)
@@ -197,12 +197,12 @@ void renderFuserWindow()
     }
 
     const ImGuiViewport* viewport = ImGui::GetMainViewport();
-    menuLayout::PrepareRightToolbarWindow(globals::fuserSettingsWindow, "Fuser", ImVec2(760.0f, 610.0f), globals::appWindowAlpha);
+    menuLayout::PrepareRightToolbarWindow(globals::fuserSettingsWindow, "融合器", ImVec2(760.0f, 610.0f), globals::appWindowAlpha);
     ImGui::SetNextWindowSize(ImVec2(760.0f, 610.0f), ImGuiCond_FirstUseEver);
     ImGui::SetNextWindowSizeConstraints(ImVec2(620.0f, 450.0f), ImVec2(viewport->Size.x - 40.0f, viewport->Size.y - 40.0f));
 
     const ImGuiWindowFlags windowFlags = ImGuiWindowFlags_NoCollapse | menuLayout::WidgetMovementFlags(globals::fuserSettingsWindow);
-    if (!ImGui::Begin("Fuser", &appMenu::appFuser, windowFlags))
+    if (!ImGui::Begin("融合器", &appMenu::app融合器, windowFlags))
     {
         ImGui::End();
         return;
@@ -213,28 +213,28 @@ void renderFuserWindow()
 
     DxWindowConfig editorConfig = g_DxWindow.GetConfig();
     ImGui::BeginChild("##fuserNavigation", ImVec2(0.0f, 42.0f), false);
-    const auto nav = [&](const char* icon, const char* label, FuserPage page)
+    const auto nav = [&](const char* icon, const char* label, 融合器Page page)
     {
         if (menuLayout::TopTabButton(icon, label, activePage == page))
             activePage = page;
         ImGui::SameLine();
     };
-    nav(ICON_FA_DISPLAY, "Control", FuserPage::Control);
-    nav(ICON_FA_DESKTOP, "Window", FuserPage::Window);
-    nav(ICON_FA_EYE, "Render", FuserPage::Render);
-    nav(ICON_FA_BUG, "Diagnostics", FuserPage::Diagnostics);
+    nav(ICON_FA_DISPLAY, "Control", 融合器Page::Control);
+    nav(ICON_FA_DESKTOP, "Window", 融合器Page::Window);
+    nav(ICON_FA_EYE, "Render", 融合器Page::Render);
+    nav(ICON_FA_BUG, "Diagnostics", 融合器Page::Diagnostics);
     ImGui::EndChild();
     ImGui::BeginChild("##fuserContent", ImVec2(0.0f, 0.0f), false);
     menuLayout::PushContentInset();
-    if (activePage == FuserPage::Control)
+    if (activePage == 融合器Page::Control)
     {
         const bool running = g_DxWindow.IsRunning();
-        if (menuLayout::Section("Fuser window"))
+        if (menuLayout::Section("融合器 window"))
         {
-            if (ImGui::Button(running ? "Stop" : "Launch", ImVec2(130.0f, 30.0f)))
+            if (ImGui::Button(running ? "停止" : "启动", ImVec2(130.0f, 30.0f)))
             {
                 if (running)
-                    g_DxWindow.Stop();
+                    g_DxWindow.停止();
                 else
                 {
                     g_DxWindow.Init(editorConfig);
@@ -244,16 +244,16 @@ void renderFuserWindow()
             ImGui::SameLine();
             ImGui::TextColored(
                 running ? ImVec4(0.2f, 1.0f, 0.35f, 1.0f) : ImVec4(1.0f, 0.35f, 0.35f, 1.0f),
-                running ? "Running" : "Stopped"
+                running ? "Running" : "停止ped"
             );
         }
     }
-    else if (activePage == FuserPage::Window)
+    else if (activePage == 融合器Page::Window)
     {
         bool changed = false;
         if (menuLayout::Section("Monitor"))
         {
-            if (ImGui::Button("Refresh monitors", ImVec2(150.0f, 26.0f)))
+            if (ImGui::Button("刷新显示器列表", ImVec2(150.0f, 26.0f)))
                 g_DxWindow.RefreshMonitorList();
 
             std::vector<DxMonitorInfo> monitors = g_DxWindow.GetMonitors();
@@ -264,7 +264,7 @@ void renderFuserWindow()
             }
             if (monitors.empty())
             {
-                ImGui::TextDisabled("No monitors found.");
+                ImGui::TextDisabled("未检测到显示器。");
             }
             else
             {
@@ -278,7 +278,7 @@ void renderFuserWindow()
                 for (const auto& monitor : monitors)
                     labels.push_back(BuildMonitorLabel(monitor));
                 ImGui::SetNextItemWidth(-FLT_MIN);
-                if (ImGui::BeginCombo("Selected monitor", labels[editorConfig.monitorIndex].c_str()))
+                if (ImGui::BeginCombo("已选显示器", labels[editorConfig.monitorIndex].c_str()))
                 {
                     for (int i = 0; i < static_cast<int>(labels.size()); ++i)
                     {
@@ -340,7 +340,7 @@ void renderFuserWindow()
                     100.0f,
                     "%.1f px");
 
-                if (ImGui::Button("Reset alignment", ImVec2(150.0f, 26.0f)))
+                if (ImGui::Button("重置对齐", ImVec2(150.0f, 26.0f)))
                 {
                     editorConfig.renderOffsetX = 0.0f;
                     editorConfig.renderOffsetY = 0.0f;
@@ -348,16 +348,16 @@ void renderFuserWindow()
                 }
 
                 ImGui::TextDisabled(
-                    "Moves every Fuser draw in physical pixels. Aim is unchanged.");
+                    "Moves every 融合器 draw in physical pixels. Aim is unchanged.");
             }
             menuLayout::EndTwoColumns();
         }
         if (changed)
-            ApplyAndSaveFuserConfig(editorConfig);
-        if (ImGui::Button("Restart window", ImVec2(150.0f, 28.0f)))
-            RestartAndSaveFuserWindow(editorConfig);
+            ApplyAndSave融合器Config(editorConfig);
+        if (ImGui::Button("重启窗口", ImVec2(150.0f, 28.0f)))
+            RestartAndSave融合器Window(editorConfig);
     }
-    else if (activePage == FuserPage::Render)
+    else if (activePage == 融合器Page::Render)
     {
         bool changed = false;
         if (menuLayout::BeginTwoColumns("##fuserRenderColumns"))
@@ -384,7 +384,7 @@ void renderFuserWindow()
         {
             int selectedFontIndex = GetFontIndexFromName(editorConfig.defaultFont.name);
             ImGui::SetNextItemWidth(220.0f);
-            if (ImGui::BeginCombo("Default font", GetFontPreviewName(selectedFontIndex)))
+            if (ImGui::BeginCombo("默认字体", GetFontPreviewName(selectedFontIndex)))
             {
                 for (int i = 0; i < 5; ++i)
                 {
@@ -402,12 +402,12 @@ void renderFuserWindow()
             changed |= menuLayout::ToggleRow("Bold", "fuserBold", &editorConfig.defaultFont.bold);
         }
         if (changed)
-            ApplyAndSaveFuserConfig(editorConfig);
-        if (ImGui::Button("Apply live", ImVec2(120.0f, 28.0f)))
-            ApplyAndSaveFuserConfig(editorConfig);
+            ApplyAndSave融合器Config(editorConfig);
+        if (ImGui::Button("立即应用", ImVec2(120.0f, 28.0f)))
+            ApplyAndSave融合器Config(editorConfig);
         ImGui::SameLine();
-        if (ImGui::Button("Restart window", ImVec2(150.0f, 28.0f)))
-            RestartAndSaveFuserWindow(editorConfig);
+        if (ImGui::Button("重启窗口", ImVec2(150.0f, 28.0f)))
+            RestartAndSave融合器Window(editorConfig);
     }
     else
     {
@@ -417,32 +417,32 @@ void renderFuserWindow()
             if (menuLayout::ToggleRow("Render test scene", "fuserTestScene", &testScene))
                 fuserRender::SetTestSceneEnabled(testScene);
         }
-        if (menuLayout::Section("Selected monitor"))
+        if (menuLayout::Section("已选显示器"))
         {
             const std::vector<DxMonitorInfo> monitors = g_DxWindow.GetMonitors();
             if (editorConfig.monitorIndex >= 0 && editorConfig.monitorIndex < static_cast<int>(monitors.size()))
             {
                 const DxMonitorInfo& monitor = monitors[editorConfig.monitorIndex];
-                ImGui::Text("Name: %s", WideToUtf8(monitor.name).c_str());
-                ImGui::Text("Device: %s", WideToUtf8(monitor.deviceName).c_str());
-                ImGui::Text("Position: %d, %d", monitor.x, monitor.y);
-                ImGui::Text("Size: %d x %d @ %d Hz", monitor.width, monitor.height, monitor.refreshRate);
+                ImGui::Text("名称：%s", WideToUtf8(monitor.name).c_str());
+                ImGui::Text("设备：%s", WideToUtf8(monitor.deviceName).c_str());
+                ImGui::Text("位置：%d，%d", monitor.x, monitor.y);
+                ImGui::Text("尺寸：%d × %d，%d Hz", monitor.width, monitor.height, monitor.refreshRate);
             }
             else
             {
-                ImGui::TextDisabled("No selected monitor data.");
+                ImGui::TextDisabled("没有已选显示器的数据。");
             }
         }
         if (menuLayout::Section("Runtime"))
         {
-            ImGui::Text("Window ready: %s", g_DxWindow.IsWindowReady() ? "Yes" : "No");
-            ImGui::Text("Window size: %d x %d", g_DxWindow.GetWindowWidth(), g_DxWindow.GetWindowHeight());
-            ImGui::Text("Final scale: %.2f", g_DxWindow.GetFinalRenderScale());
+            ImGui::Text("窗口就绪：%s", g_DxWindow.IsWindowReady() ? "Yes" : "No");
+            ImGui::Text("窗口尺寸：%d × %d", g_DxWindow.GetWindowWidth(), g_DxWindow.GetWindowHeight());
+            ImGui::Text("最终缩放：%.2f", g_DxWindow.GetFinalRenderScale());
             ImGui::Text(
                 "Overlay offset: X %.1f px | Y %.1f px",
                 editorConfig.renderOffsetX,
                 editorConfig.renderOffsetY);
-            ImGui::Text("Window handle: %s", g_DxWindow.GetHWND() ? "Valid" : "None");
+            ImGui::Text("窗口句柄：%s", g_DxWindow.GetHWND() ? "有效" : "无");
         }
     }
     menuLayout::PopContentInset();
