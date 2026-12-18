@@ -1,12 +1,12 @@
-#include "LootWidget.h"
+#include "物品Widget.h"
 
 #include "../includes.h"
 #include "../config.h"
 #include "../globals.h"
 #include "../maps.h"
 #include "../menuLayout.h"
-#include "../../Tarkov/GameWorld/Loot/Loot.h"
-#include "../../Tarkov/GameWorld/Loot/WishList.h"
+#include "../../Tarkov/GameWorld/物品/物品.h"
+#include "../../Tarkov/GameWorld/物品/愿望清单.h"
 #include "../../Tarkov/GameWorld/QuestManager.h"
 #include "../../Web/TarkovDev/TarkovDevClient.h"
 
@@ -18,7 +18,7 @@
 
 namespace uiWidgets
 {
-static char filterName[128] = "";
+static char filter名称[128] = "";
 
 static void customChildWindowWithTitle(const char* title, const ImVec2& size)
 {
@@ -27,14 +27,14 @@ static void customChildWindowWithTitle(const char* title, const ImVec2& size)
     const float titleHeight = ImGui::GetFontSize() + ImGui::GetStyle().FramePadding.y * 2.0f;
     const ImU32 borderColor = ImGui::GetColorU32(ImGuiCol_Border);
 
-    drawList->AddRect(position, ImVec2(position.x + size.x, position.y + size.y), borderColor);
+    drawList->添加Rect(position, ImVec2(position.x + size.x, position.y + size.y), borderColor);
 
     const ImVec2 titlePosition = ImVec2(
         position.x + ImGui::GetStyle().FramePadding.x,
         position.y - titleHeight / 2.0f);
     const ImVec2 titleSize = ImGui::CalcTextSize(title);
 
-    drawList->AddRectFilled(
+    drawList->添加RectFilled(
         titlePosition,
         ImVec2(titlePosition.x + titleSize.x, titlePosition.y + titleHeight),
         ImGui::GetColorU32(ImGuiCol_WindowBg));
@@ -45,39 +45,39 @@ static void customChildWindowWithTitle(const char* title, const ImVec2& size)
     ImGui::PopStyleColor();
 }
 
-void ShowAddFilterPopup(bool* open) {
+void Show添加FilterPopup(bool* open) {
     if (*open) {
-        ImGui::OpenPopup("Add Filter");
+        ImGui::OpenPopup("添加筛选器");
         *open = false;
     }
 
-    if (ImGui::BeginPopupModal("Add Filter", NULL, ImGuiWindowFlags_AlwaysAutoResize)) {
+    if (ImGui::BeginPopupModal("添加筛选器", NULL, ImGuiWindowFlags_AlwaysAutoResize)) {
 
         //default values
         static bool filterActive = false;
-        static ImVec4 filterColour = ImVec4(1.0f, 1.0f, 1.0f, 1.0f);
+        static ImVec4 filter颜色 = ImVec4(1.0f, 1.0f, 1.0f, 1.0f);
 
-        ImGui::InputText("Filter Name", filterName, IM_ARRAYSIZE(filterName));
+        ImGui::InputText("筛选器名称", filter名称, IM_ARRAYSIZE(filter名称));
 
 
-        if (ImGui::Button("Add", ImVec2(90, 29))) {
+        if (ImGui::Button("添加", ImVec2(90, 29))) {
             // Generate a new ID
             long newId = lootFilters.empty() ? 1 : lootFilters.back().id + 1;
-            // Add new filter to the vector
-            lootFilters.push_back({ newId, filterActive, filterName, glm::vec4(filterColour.x, filterColour.y, filterColour.z, filterColour.w) });
+            // 添加 new filter to the vector
+            lootFilters.push_back({ newId, filterActive, filter名称, glm::vec4(filter颜色.x, filter颜色.y, filter颜色.z, filter颜色.w) });
             //save updated json!
-            configManager.SaveLootFilterConfig();
+            configManager.Save物品FilterConfig();
 
-            // Close the popup
-            filterName[0] = '\0';
+            // 关闭 the popup
+            filter名称[0] = '\0';
 
-            ImGui::CloseCurrentPopup();
+            ImGui::关闭CurrentPopup();
         }
         ImGui::SameLine();
-        if (ImGui::Button("Cancel", ImVec2(90, 29))) {
-            // Close the popup without adding
-            filterName[0] = '\0';
-            ImGui::CloseCurrentPopup();
+        if (ImGui::Button("取消", ImVec2(90, 29))) {
+            // 关闭 the popup without adding
+            filter名称[0] = '\0';
+            ImGui::关闭CurrentPopup();
 
 
         }
@@ -125,7 +125,7 @@ std::string FormatPrice(long price) {
     return oss.str();
 }
 
-bool IsItemInAnyLootFilters(const std::vector<LootFilters>& lootFilters, const std::string& bsgid) {
+bool IsItemInAny物品Filters(const std::vector<物品Filters>& lootFilters, const std::string& bsgid) {
     for (const auto& filter : lootFilters) {
         if (std::any_of(filter.lootItems.begin(), filter.lootItems.end(),
             [&bsgid](const lootFilterItems& item) { return item.bsgid == bsgid; })) {
@@ -136,15 +136,15 @@ bool IsItemInAnyLootFilters(const std::vector<LootFilters>& lootFilters, const s
 }
 
 std::string searchQuery;
-void ShowGameItemListTable(LootFilters& currentLootFilter) {
+void ShowGameItemListTable(物品Filters& current物品Filter) {
     ImVec2 tableSize = ImVec2(586.f, 600.0f); // Set the desired size for the table
 
     if (ImGui::BeginTable("GameItemListTable", 4, ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollY | ImGuiTableFlags_Sortable, tableSize)) {
         // Set up the table columns
-        ImGui::TableSetupColumn("Item Name", ImGuiTableColumnFlags_WidthFixed, 370.f);
-        ImGui::TableSetupColumn("Trader", ImGuiTableColumnFlags_WidthFixed, 60.f);
-        ImGui::TableSetupColumn("Market", ImGuiTableColumnFlags_WidthFixed, 60.f);
-        ImGui::TableSetupColumn("Add", ImGuiTableColumnFlags_WidthFixed, 50.f);
+        ImGui::TableSetupColumn("Item 名称", ImGuiTableColumnFlags_WidthFixed, 370.f);
+        ImGui::TableSetupColumn("商人价", ImGuiTableColumnFlags_WidthFixed, 60.f);
+        ImGui::TableSetupColumn("市场价", ImGuiTableColumnFlags_WidthFixed, 60.f);
+        ImGui::TableSetupColumn("添加", ImGuiTableColumnFlags_WidthFixed, 50.f);
         ImGui::TableHeadersRow();
 
         // Handle sorting
@@ -157,41 +157,41 @@ void ShowGameItemListTable(LootFilters& currentLootFilter) {
 
 
         // Iterate through the gameItems vector and display each entry
-        std::string lowerSearchQuery = toLower(searchQuery);
+        std::string lower搜索Query = toLower(searchQuery);
         for (size_t i = 0; i < marketList.size(); ++i) {
-            std::string lowerItemName = toLower(marketList[i].name);
-            if (lowerSearchQuery.empty() || lowerItemName.find(lowerSearchQuery) != std::string::npos) {
+            std::string lowerItem名称 = toLower(marketList[i].name);
+            if (lower搜索Query.empty() || lowerItem名称.find(lower搜索Query) != std::string::npos) {
                 ImGui::TableNextRow();
 
-                // Name column
+                // 名称 column
                 ImGui::TableSetColumnIndex(0);
                 ImGui::Text("%s", marketList[i].name.c_str());
 
-                // Trader Price column
+                // 商人价 Price column
                 ImGui::TableSetColumnIndex(1);
                 ImGui::Text("%s", FormatPrice(marketList[i].traderPrice).c_str());
 
-                // Market Price column
+                // 市场价 Price column
                 ImGui::TableSetColumnIndex(2);
                 ImGui::Text("%s", FormatPrice(marketList[i].marketPrice).c_str());
 
-                // Add button column
+                // 添加 button column
                 ImGui::TableSetColumnIndex(3);
 
-                if (!IsItemInAnyLootFilters(lootFilters, marketList[i].bsgid)) {
+                if (!IsItemInAny物品Filters(lootFilters, marketList[i].bsgid)) {
                     //if (ImGui::Button(("+##" + marketList[i].bsgid).c_str(),ImVec2(20,20))) {
                     if (ImGui::Selectable((" + ##" + marketList[i].bsgid).c_str(), false, ImGuiSelectableFlags_SpanAllColumns | ImGuiSelectableFlags_AllowDoubleClick)) {
                         // Create a new lootFilterItems entry and populate it with data from gameItems[i]
                         lootFilterItems newItem;
                         newItem.bsgid = marketList[i].bsgid;
                         newItem.name = marketList[i].name;
-                        newItem.shortName = marketList[i].shortName;
+                        newItem.short名称 = marketList[i].short名称;
                         newItem.traderPrice = marketList[i].traderPrice;
                         newItem.marketPrice = marketList[i].marketPrice;
 
-                        // Add the new item to the currentLootFilter's lootItems vector
-                        currentLootFilter.lootItems.push_back(newItem);
-                        configManager.SaveLootFilterConfig();
+                        // 添加 the new item to the current物品Filter's lootItems vector
+                        current物品Filter.lootItems.push_back(newItem);
+                        configManager.Save物品FilterConfig();
                     }
                 }
 
@@ -205,9 +205,9 @@ void ShowGameItemListTable(LootFilters& currentLootFilter) {
 
 // Function to show the add loot popup
 char searchBuffer[128] = "";
-void ShowAddLootPopup(bool* open, LootFilters& currentLootFilter) {
+void Show添加物品Popup(bool* open, 物品Filters& current物品Filter) {
     if (*open) {
-        ImGui::OpenPopup("Add Loot");
+        ImGui::OpenPopup("添加 物品");
         *open = false;
     }
 
@@ -215,22 +215,22 @@ void ShowAddLootPopup(bool* open, LootFilters& currentLootFilter) {
     ImGui::SetNextWindowSize(ImVec2(600, 700), ImGuiCond_Always);
     bool isOpen = true;
 
-    if (ImGui::BeginPopupModal("Add Loot", &isOpen, ImGuiWindowFlags_NoResize)) {
+    if (ImGui::BeginPopupModal("添加 物品", &isOpen, ImGuiWindowFlags_NoResize)) {
         if (!isOpen) {
             searchBuffer[0] = '\0';
             searchQuery.clear();
-            ImGui::CloseCurrentPopup();
+            ImGui::关闭CurrentPopup();
 
 
         }
         // Text input for search
 
-        if (ImGui::InputText("Search", searchBuffer, IM_ARRAYSIZE(searchBuffer))) {
+        if (ImGui::InputText("搜索", searchBuffer, IM_ARRAYSIZE(searchBuffer))) {
             searchQuery = searchBuffer;
         }
 
         ImGui::SetCursorPos(ImVec2(5, 80));
-        ShowGameItemListTable(currentLootFilter);
+        ShowGameItemListTable(current物品Filter);
 
         ImGui::EndPopup();
     }
@@ -238,7 +238,7 @@ void ShowAddLootPopup(bool* open, LootFilters& currentLootFilter) {
 }
 
 //helpers for render
-static void DrawLootListInfoTooltip(const LootEntity& loot)
+static void Draw物品ListInfoTooltip(const 物品Entity& loot)
 {
     ImGui::BeginTooltip();
 
@@ -246,8 +246,8 @@ static void DrawLootListInfoTooltip(const LootEntity& loot)
     ImGui::Text("m_interactiveClass: 0x%llX", loot.m_interactiveClass);
     ImGui::Text("m_baseObject: 0x%llX", loot.m_baseObject);
     ImGui::Text("m_gameObject: 0x%llX", loot.m_gameObject);
-    ImGui::Text("m_pGameObjectName: 0x%llX", loot.m_pGameObjectName);
-    ImGui::Text("m_objectClassName: %s", loot.m_objectClassName.c_str());
+    ImGui::Text("m_pGameObject名称: 0x%llX", loot.m_pGameObject名称);
+    ImGui::Text("m_objectClass名称: %s", loot.m_objectClass名称.c_str());
     ImGui::Text("m_objectClass: 0x%llX", loot.m_objectClass);
     ImGui::Text("m_pointerToTransform1: 0x%llX", loot.m_pointerToTransform1);
     ImGui::Text("m_pointerToTransform2: 0x%llX", loot.m_pointerToTransform2);
@@ -257,14 +257,14 @@ static void DrawLootListInfoTooltip(const LootEntity& loot)
     ImGui::Text("worldLocation: %.2f, %.2f, %.2f",
         loot.worldLocation.x, loot.worldLocation.y, loot.worldLocation.z);
 
-    ImGui::Text("gameObjectName: %s", loot.gameObjectName.c_str());
+    ImGui::Text("gameObject名称: %s", loot.gameObject名称.c_str());
     ImGui::Text("bsgId: %s", loot.bsgId.c_str());
-    ImGui::Text("longName: %s", loot.longName.c_str());
-    ImGui::Text("shortName: %s", loot.shortName.c_str());
+    ImGui::Text("long名称: %s", loot.long名称.c_str());
+    ImGui::Text("short名称: %s", loot.short名称.c_str());
 
     ImGui::Separator();
 
-    ImGui::Text("avgMarketPrice: %d", loot.avgMarketPrice);
+    ImGui::Text("avg市场价Price: %d", loot.avg市场价Price);
     ImGui::Text("traderPrice: %d", loot.traderPrice);
     ImGui::Text("corpseValue: %d", loot.getCorpseValue());
 
@@ -275,8 +275,8 @@ static void DrawLootListInfoTooltip(const LootEntity& loot)
     ImGui::Text("isQuestItem: %s", loot.isQuestItem() ? "true" : "false");
     ImGui::Text("isCorpse: %s", loot.isCorpse() ? "true" : "false");
     ImGui::Text("wanted: %s", loot.wanted ? "true" : "false");
-    ImGui::Text("filterWanted: %s", loot.filterWanted ? "true" : "false");
-    ImGui::Text("forceWanted: %s", loot.forceWanted ? "true" : "false");
+    ImGui::Text("filter收藏: %s", loot.filter收藏 ? "true" : "false");
+    ImGui::Text("force收藏: %s", loot.force收藏 ? "true" : "false");
 
     ImGui::Text("color: %.2f, %.2f, %.2f, %.2f",
         loot.color.x, loot.color.y, loot.color.z, loot.color.w);
@@ -284,18 +284,18 @@ static void DrawLootListInfoTooltip(const LootEntity& loot)
     ImGui::EndTooltip();
 }
 
-static void BuildLootListDebugRows(
-    std::vector<LootEntity>& lootCache,
-    std::vector<LootEntity*>& normalLootRows,
-    std::vector<LootEntity*>& questLootRows,
-    std::vector<LootEntity*>& wantedRows)
+static void Build物品ListDebugRows(
+    std::vector<物品Entity>& lootCache,
+    std::vector<物品Entity*>& normal物品Rows,
+    std::vector<物品Entity*>& quest物品Rows,
+    std::vector<物品Entity*>& wantedRows)
 {
-    normalLootRows.clear();
-    questLootRows.clear();
+    normal物品Rows.clear();
+    quest物品Rows.clear();
     wantedRows.clear();
 
-    normalLootRows.reserve(lootCache.size());
-    questLootRows.reserve(lootCache.size());
+    normal物品Rows.reserve(lootCache.size());
+    quest物品Rows.reserve(lootCache.size());
     wantedRows.reserve(lootCache.size());
 
     for (auto& loot : lootCache)
@@ -308,9 +308,9 @@ static void BuildLootListDebugRows(
 
         if (loot.isQuestItem())
         {
-            questLootRows.push_back(&loot);
+            quest物品Rows.push_back(&loot);
 
-            if (loot.wanted || loot.forceWanted)
+            if (loot.wanted || loot.force收藏)
                 wantedRows.push_back(&loot);
 
             continue;
@@ -318,15 +318,15 @@ static void BuildLootListDebugRows(
 
         if (loot.isItem())
         {
-            normalLootRows.push_back(&loot);
+            normal物品Rows.push_back(&loot);
 
-            if (loot.wanted || loot.forceWanted)
+            if (loot.wanted || loot.force收藏)
                 wantedRows.push_back(&loot);
         }
     }
 }
 
-static void DrawLootListDebugTable(std::vector<LootEntity*>& rows, const char* tableId)
+static void Draw物品ListDebugTable(std::vector<物品Entity*>& rows, const char* tableId)
 {
     if (!ImGui::BeginTable(tableId, 5,
         ImGuiTableFlags_RowBg |
@@ -337,23 +337,23 @@ static void DrawLootListDebugTable(std::vector<LootEntity*>& rows, const char* t
         return;
     }
 
-    ImGui::TableSetupColumn("Wanted", ImGuiTableColumnFlags_WidthFixed, 52.0f);
+    ImGui::TableSetupColumn("收藏", ImGuiTableColumnFlags_WidthFixed, 52.0f);
     ImGui::TableSetupColumn("Force", ImGuiTableColumnFlags_WidthFixed, 46.0f);
-    ImGui::TableSetupColumn("Short Name", ImGuiTableColumnFlags_WidthStretch, 220.0f);
+    ImGui::TableSetupColumn("Short 名称", ImGuiTableColumnFlags_WidthStretch, 220.0f);
     ImGui::TableSetupColumn("BSG ID", ImGuiTableColumnFlags_WidthStretch, 260.0f);
     ImGui::TableSetupColumn("Info", ImGuiTableColumnFlags_WidthFixed, 30.0f);
     ImGui::TableHeadersRow();
 
     for (size_t i = 0; i < rows.size(); ++i)
     {
-        LootEntity* loot = rows[i];
+        物品Entity* loot = rows[i];
         if (!loot)
             continue;
 
         ImGui::TableNextRow();
         ImGui::PushID(loot);
 
-        // Wanted is the final display state. It is intentionally read-only:
+        // 收藏 is the final display state. It is intentionally read-only:
         // rule-owned entries cannot be manually changed.
         ImGui::TableSetColumnIndex(0);
         bool wantedTick = loot->wanted;
@@ -364,25 +364,25 @@ static void DrawLootListDebugTable(std::vector<LootEntity*>& rows, const char* t
         if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
         {
             ImGui::SetTooltip(
-                loot->filterWanted
-                    ? "Wanted by an active loot rule"
+                loot->filter收藏
+                    ? "收藏 by an active loot rule"
                     : "Currently shown on the radar");
         }
 
         // Only items not selected by an active rule can be forced manually.
         ImGui::TableSetColumnIndex(1);
-        bool forceWanted = loot->forceWanted;
+        bool force收藏 = loot->force收藏;
         const bool forceLocked =
-            loot->filterWanted || loot->pendingResolve || loot->failed;
+            loot->filter收藏 || loot->pendingResolve || loot->failed;
         ImGui::BeginDisabled(forceLocked);
-        if (ImGui::Checkbox("##forceWanted", &forceWanted))
+        if (ImGui::Checkbox("##force收藏", &force收藏))
         {
-            Loot.setLootWanted(
+            物品.set物品收藏(
                 loot->instance,
-                forceWanted,
-                coloursGlobals::valueLootColour);
-            loot->forceWanted = forceWanted;
-            loot->wanted = forceWanted;
+                force收藏,
+                coloursGlobals::value物品颜色);
+            loot->force收藏 = force收藏;
+            loot->wanted = force收藏;
         }
         ImGui::EndDisabled();
 
@@ -392,16 +392,16 @@ static void DrawLootListDebugTable(std::vector<LootEntity*>& rows, const char* t
                     ? "Items selected by active rules cannot be force-changed"
                     : "Force this individual item to display");
 
-        // Short Name
+        // Short 名称
         ImGui::TableSetColumnIndex(2);
-        const std::string shortName = TrimEFT(loot->shortName);
-        const std::string longName = TrimEFT(loot->longName);
+        const std::string short名称 = TrimEFT(loot->short名称);
+        const std::string long名称 = TrimEFT(loot->long名称);
 
-        ImGui::TextUnformatted(shortName.c_str());
+        ImGui::TextUnformatted(short名称.c_str());
 
-        if (ImGui::IsItemHovered() && !longName.empty())
+        if (ImGui::IsItemHovered() && !long名称.empty())
         {
-            ImGui::SetTooltip("%s", longName.c_str());
+            ImGui::SetTooltip("%s", long名称.c_str());
         }
 
         // BSG ID
@@ -414,7 +414,7 @@ static void DrawLootListDebugTable(std::vector<LootEntity*>& rows, const char* t
         ImGui::TextUnformatted("(i)");
         if (ImGui::IsItemHovered())
         {
-            DrawLootListInfoTooltip(*loot);
+            Draw物品ListInfoTooltip(*loot);
         }
 
         ImGui::PopID();
@@ -423,19 +423,19 @@ static void DrawLootListDebugTable(std::vector<LootEntity*>& rows, const char* t
     ImGui::EndTable();
 }
 
-static void DrawRaidLootWindow(std::vector<LootEntity>& lootCache)
+static void DrawRaid物品Window(std::vector<物品Entity>& lootCache)
 {
     static char searchBuffer[128]{};
-    static std::string selectedCategory;
+    static std::string selected类别;
     static std::unordered_map<std::string, std::vector<std::string>>
         categoriesByItemId;
-    static std::uint64_t indexedMarketRevision =
+    static std::uint64_t indexed市场价Revision =
         std::numeric_limits<std::uint64_t>::max();
 
-    const std::uint64_t currentMarketRevision =
+    const std::uint64_t current市场价Revision =
         marketListRevision.load(std::memory_order_acquire);
 
-    if (indexedMarketRevision != currentMarketRevision)
+    if (indexed市场价Revision != current市场价Revision)
     {
         categoriesByItemId.clear();
         categoriesByItemId.reserve(marketList.size());
@@ -443,15 +443,15 @@ static void DrawRaidLootWindow(std::vector<LootEntity>& lootCache)
         for (const gameItemList& item : marketList)
         {
             if (!item.bsgid.empty())
-                categoriesByItemId.emplace(item.bsgid, item.bsgCategory);
+                categoriesByItemId.emplace(item.bsgid, item.bsg类别);
         }
 
-        indexedMarketRevision = currentMarketRevision;
+        indexed市场价Revision = current市场价Revision;
     }
 
     std::vector<std::string> categoryOptions;
 
-    for (const LootEntity& loot : lootCache)
+    for (const 物品Entity& loot : lootCache)
     {
         if (!loot.isItem() || loot.isQuestItem() || loot.isContainer() || loot.isCorpse())
             continue;
@@ -472,74 +472,74 @@ static void DrawRaidLootWindow(std::vector<LootEntity>& lootCache)
         std::unique(categoryOptions.begin(), categoryOptions.end()),
         categoryOptions.end());
 
-    if (!selectedCategory.empty() &&
+    if (!selected类别.empty() &&
         !std::binary_search(
             categoryOptions.begin(),
             categoryOptions.end(),
-            selectedCategory))
+            selected类别))
     {
-        selectedCategory.clear();
+        selected类别.clear();
     }
 
     ImGui::SetNextItemWidth(190.0f);
     ImGui::InputTextWithHint(
-        "##raidLootSearch",
-        "Search name or BSG ID...",
+        "##raid物品搜索",
+        "搜索 name or BSG ID...",
         searchBuffer,
         IM_ARRAYSIZE(searchBuffer));
 
     ImGui::SameLine();
-    ImGui::TextUnformatted("Category");
+    ImGui::TextUnformatted("类别");
     ImGui::SameLine();
 
     ImGui::SetNextItemWidth(140.0f);
-    const char* categoryPreview = selectedCategory.empty()
-        ? "All categories"
-        : selectedCategory.c_str();
+    const char* categoryPreview = selected类别.empty()
+        ? "所有类别"
+        : selected类别.c_str();
 
-    if (ImGui::BeginCombo("##raidLootCategory", categoryPreview))
+    if (ImGui::BeginCombo("##raid物品类别", categoryPreview))
     {
-        if (ImGui::Selectable("All categories", selectedCategory.empty()))
-            selectedCategory.clear();
+        if (ImGui::Selectable("所有类别", selected类别.empty()))
+            selected类别.clear();
 
         for (const std::string& category : categoryOptions)
         {
-            const bool selected = selectedCategory == category;
+            const bool selected = selected类别 == category;
             if (ImGui::Selectable(category.c_str(), selected))
-                selectedCategory = category;
+                selected类别 = category;
         }
 
         ImGui::EndCombo();
     }
 
-    const std::string lowerSearch = toLower(TrimEFT(searchBuffer));
+    const std::string lower搜索 = toLower(TrimEFT(searchBuffer));
 
-    struct LootGroup
+    struct 物品Group
     {
         std::string bsgId;
-        std::string shortName;
-        std::string longName;
-        std::vector<LootEntity*> items;
-        LootEntity* representative = nullptr;
+        std::string short名称;
+        std::string long名称;
+        std::vector<物品Entity*> items;
+        物品Entity* representative = nullptr;
         uint64_t forcedInstance = 0;
         bool wanted = false;
-        bool filterWanted = false;
-        bool forceWanted = false;
+        bool filter收藏 = false;
+        bool force收藏 = false;
         bool canFocus = false;
     };
 
-    std::vector<LootGroup> groups;
+    std::vector<物品Group> groups;
     groups.reserve(lootCache.size());
     std::unordered_map<std::string, size_t> groupIndexByKey;
     groupIndexByKey.reserve(lootCache.size());
 
-    for (LootEntity& loot : lootCache)
+    for (物品Entity& loot : lootCache)
     {
         if (!loot.isItem() || loot.isQuestItem() || loot.isContainer() || loot.isCorpse())
             continue;
 
-        const std::string shortName = TrimEFT(loot.shortName);
-        const std::string longName = TrimEFT(loot.longName);
+        const std::string short名称 = TrimEFT(loot.short名称);
+        const std::string long名称 = TrimEFT(loot.long名称);
         const std::string bsgId = TrimEFT(loot.bsgId);
         const auto categoriesIt = categoriesByItemId.find(bsgId);
         const std::vector<std::string>* categories =
@@ -547,20 +547,20 @@ static void DrawRaidLootWindow(std::vector<LootEntity>& lootCache)
             ? nullptr
             : &categoriesIt->second;
 
-        if (!lowerSearch.empty() &&
-            toLower(shortName).find(lowerSearch) == std::string::npos &&
-            toLower(longName).find(lowerSearch) == std::string::npos &&
-            toLower(bsgId).find(lowerSearch) == std::string::npos)
+        if (!lower搜索.empty() &&
+            toLower(short名称).find(lower搜索) == std::string::npos &&
+            toLower(long名称).find(lower搜索) == std::string::npos &&
+            toLower(bsgId).find(lower搜索) == std::string::npos)
         {
             continue;
         }
 
-        if (!selectedCategory.empty() &&
+        if (!selected类别.empty() &&
             (!categories ||
                 std::find(
                     categories->begin(),
                     categories->end(),
-                    selectedCategory) == categories->end()))
+                    selected类别) == categories->end()))
         {
             continue;
         }
@@ -576,10 +576,10 @@ static void DrawRaidLootWindow(std::vector<LootEntity>& lootCache)
         {
             groupIndex = groups.size();
             groupIndexByKey.emplace(groupKey, groupIndex);
-            groups.push_back(LootGroup{
+            groups.push_back(物品Group{
                 bsgId,
-                shortName,
-                longName,
+                short名称,
+                long名称,
                 {},
                 &loot
             });
@@ -589,16 +589,16 @@ static void DrawRaidLootWindow(std::vector<LootEntity>& lootCache)
             groupIndex = existingGroup->second;
         }
 
-        LootGroup& group = groups[groupIndex];
+        物品Group& group = groups[groupIndex];
         group.items.push_back(&loot);
         group.wanted = group.wanted || loot.wanted;
-        group.filterWanted = group.filterWanted || loot.filterWanted;
+        group.filter收藏 = group.filter收藏 || loot.filter收藏;
         group.canFocus = group.canFocus ||
             (!loot.pendingResolve && !loot.failed && loot.hasValidPosition);
 
-        if (loot.forceWanted)
+        if (loot.force收藏)
         {
-            group.forceWanted = true;
+            group.force收藏 = true;
             group.forcedInstance = loot.instance;
         }
     }
@@ -606,15 +606,15 @@ static void DrawRaidLootWindow(std::vector<LootEntity>& lootCache)
     std::sort(
         groups.begin(),
         groups.end(),
-        [](const LootGroup& left, const LootGroup& right)
+        [](const 物品Group& left, const 物品Group& right)
         {
-            const std::string& leftName = left.shortName.empty()
-                ? left.longName
-                : left.shortName;
-            const std::string& rightName = right.shortName.empty()
-                ? right.longName
-                : right.shortName;
-            return toLower(leftName) < toLower(rightName);
+            const std::string& left名称 = left.short名称.empty()
+                ? left.long名称
+                : left.short名称;
+            const std::string& right名称 = right.short名称.empty()
+                ? right.long名称
+                : right.short名称;
+            return toLower(left名称) < toLower(right名称);
         });
 
     const float tableHeight =
@@ -623,7 +623,7 @@ static void DrawRaidLootWindow(std::vector<LootEntity>& lootCache)
         6.0f;
 
     if (!ImGui::BeginTable(
-        "##raidLootTable",
+        "##raid物品Table",
         3,
         ImGuiTableFlags_RowBg |
         ImGuiTableFlags_BordersInnerV |
@@ -634,45 +634,45 @@ static void DrawRaidLootWindow(std::vector<LootEntity>& lootCache)
         return;
     }
 
-    ImGui::TableSetupColumn("Loot", ImGuiTableColumnFlags_WidthStretch);
-    ImGui::TableSetupColumn("Wanted", ImGuiTableColumnFlags_WidthFixed, 56.0f);
+    ImGui::TableSetupColumn("物品", ImGuiTableColumnFlags_WidthStretch);
+    ImGui::TableSetupColumn("收藏", ImGuiTableColumnFlags_WidthFixed, 56.0f);
     ImGui::TableSetupColumn("##map", ImGuiTableColumnFlags_WidthFixed, 42.0f);
     ImGui::TableHeadersRow();
 
     for (size_t index = 0; index < groups.size(); ++index)
     {
-        LootGroup& group = groups[index];
+        物品Group& group = groups[index];
 
         ImGui::TableNextRow();
         ImGui::PushID(static_cast<int>(index));
 
         ImGui::TableSetColumnIndex(0);
-        const std::string& displayName = group.shortName.empty()
-            ? group.longName
-            : group.shortName;
-        ImGui::Text("%zux %s", group.items.size(), displayName.c_str());
+        const std::string& display名称 = group.short名称.empty()
+            ? group.long名称
+            : group.short名称;
+        ImGui::Text("%zux %s", group.items.size(), display名称.c_str());
 
         ImGui::TableSetColumnIndex(1);
         bool wanted = group.wanted;
-        const bool canToggleWanted = group.forceWanted
-            ? !group.filterWanted && group.forcedInstance != 0
-            : !group.wanted && !group.filterWanted && group.canFocus;
-        ImGui::BeginDisabled(!canToggleWanted);
+        const bool canToggle收藏 = group.force收藏
+            ? !group.filter收藏 && group.forcedInstance != 0
+            : !group.wanted && !group.filter收藏 && group.canFocus;
+        ImGui::BeginDisabled(!canToggle收藏);
         if (ImGui::Checkbox("##wanted", &wanted))
         {
             if (wanted)
             {
-                Loot.focusClosestLootItem(
+                物品.focus关闭st物品Item(
                     group.representative->instance,
                     group.bsgId,
-                    coloursGlobals::valueLootColour);
+                    coloursGlobals::value物品颜色);
             }
             else
             {
-                Loot.setLootWanted(
+                物品.set物品收藏(
                     group.forcedInstance,
                     false,
-                    coloursGlobals::valueLootColour);
+                    coloursGlobals::value物品颜色);
             }
         }
         ImGui::EndDisabled();
@@ -680,10 +680,10 @@ static void DrawRaidLootWindow(std::vector<LootEntity>& lootCache)
         if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
         {
             ImGui::SetTooltip(
-                group.filterWanted
+                group.filter收藏
                     ? "Items selected by active rules cannot be force-changed"
                     : group.wanted
-                        ? "Wanted by an active rule"
+                        ? "收藏 by an active rule"
                         : "Force the closest instance in this group to display");
         }
 
@@ -691,16 +691,16 @@ static void DrawRaidLootWindow(std::vector<LootEntity>& lootCache)
         ImGui::BeginDisabled(!group.canFocus);
         if (ImGui::SmallButton(ICON_FA_LOCATION_CROSSHAIRS))
         {
-            const auto focusLocation = Loot.focusClosestLootItem(
+            const auto focusLocation = 物品.focus关闭st物品Item(
                 group.representative->instance,
                 group.bsgId,
-                coloursGlobals::valueLootColour);
+                coloursGlobals::value物品颜色);
 
             if (focusLocation)
             {
                 mapGlobals::setFree();
                 mapGlobals::setFocusPoint(*focusLocation);
-                mapGlobals::startLootFocusRipple(*focusLocation);
+                mapGlobals::start物品FocusRipple(*focusLocation);
             }
         }
         ImGui::EndDisabled();
@@ -719,17 +719,17 @@ static void DrawRaidLootWindow(std::vector<LootEntity>& lootCache)
     ImGui::EndTable();
 }
 
-void renderRaidLootWidget()
+void renderRaid物品Widget()
 {
-    if (!appMenu::widgetLoot)
+    if (!appMenu::widget物品)
         return;
 
     menuLayout::PrepareWidgetWindow(globals::lootWidgetWindow, ImVec2(420.0f, 315.0f), globals::appWindowAlpha);
     ImGui::SetNextWindowSize(ImVec2(420.0f, 315.0f), ImGuiCond_Always);
 
     if (ImGui::Begin(
-        "Loot",
-        &appMenu::widgetLoot,
+        "物品",
+        &appMenu::widget物品,
         ImGuiWindowFlags_NoCollapse |
         ImGuiWindowFlags_NoResize |
         menuLayout::WidgetMovementFlags(globals::lootWidgetWindow)))
@@ -737,40 +737,40 @@ void renderRaidLootWidget()
         if (menuLayout::RenderWidgetTitleBarControls(globals::lootWidgetWindow))
             configManager.SaveConfig();
 
-        std::vector<LootEntity> lootCache = Loot.getCacheLoot();
-        DrawRaidLootWindow(lootCache);
+        std::vector<物品Entity> lootCache = 物品.getCache物品();
+        DrawRaid物品Window(lootCache);
     }
     ImGui::End();
 }
 
 // Variable to hold the selected ID
-//static LootFilters currentLootFilter;
-static long selectedLootFilterID = -1;
-static LootFilters* currentLootFilter = nullptr;
+//static 物品Filters current物品Filter;
+static long selected物品FilterID = -1;
+static 物品Filters* current物品Filter = nullptr;
 
-void renderLootFiltersMenu()
+void render物品FiltersMenu()
 {
 
 
 
-    std::string windowNameMain = "Loot Filters";
+    std::string window名称Main = "物品 Filters";
 
     const ImGuiWindowFlags flagss = ImGuiWindowFlags_NoCollapse | menuLayout::WidgetMovementFlags(globals::lootFiltersWindow);
 
     const ImGuiViewport* viewport = ImGui::GetMainViewport();
 
-    menuLayout::PrepareRightToolbarWindow(globals::lootFiltersWindow, windowNameMain.c_str(), ImVec2(930.0f, 720.0f), globals::appWindowAlpha);
+    menuLayout::PrepareRightToolbarWindow(globals::lootFiltersWindow, window名称Main.c_str(), ImVec2(930.0f, 720.0f), globals::appWindowAlpha);
     ImGui::SetNextWindowSize(ImVec2(930.0f, 720.0f), ImGuiCond_FirstUseEver);
     ImGui::SetNextWindowSizeConstraints(
         ImVec2(760.0f, 560.0f),
         ImVec2(viewport->Size.x - 40.0f, viewport->Size.y - 40.0f)
     );
     static bool addFilterPopupOpen = false;
-    static bool addLootPopupOpen = false;
+    static bool add物品PopupOpen = false;
 
 
 
-    if (ImGui::Begin(windowNameMain.c_str(), &appMenu::appLootFilters, flagss))
+    if (ImGui::Begin(window名称Main.c_str(), &appMenu::app物品Filters, flagss))
     {
         if (menuLayout::RenderWidgetTitleBarControls(globals::lootFiltersWindow))
             configManager.SaveConfig();
@@ -787,7 +787,7 @@ void renderLootFiltersMenu()
         const float bottomPanelHeight = windowSize.y - bottomPanelY - panelMargin;
         constexpr float leftContentX = 26.0f;
         constexpr float leftToggleX = 145.0f;
-        constexpr float leftColourX = 226.0f;
+        constexpr float left颜色X = 226.0f;
         constexpr float leftValueX = 116.0f;
         constexpr float leftActionY = 235.0f;
         const float leftBottomActionY =
@@ -807,7 +807,7 @@ void renderLootFiltersMenu()
             //draw inside window
             ImGui::SetCursorPos(ImVec2(leftContentX, 60.0f));
 
-            const auto lootToggleWithColour = [&](const char* label, const char* id, bool* value, const char* colourId, float* colour)
+            const auto lootToggleWith颜色 = [&](const char* label, const char* id, bool* value, const char* colourId, float* colour)
             {
                 ImGui::SetCursorPosX(leftContentX);
                 ImGui::AlignTextToFramePadding();
@@ -816,7 +816,7 @@ void renderLootFiltersMenu()
                 ImGui::SetCursorPosX(leftToggleX);
                 const bool toggleChanged = ImGui::Checkbox(id, value);
                 ImGui::SameLine(0.0f, 0.0f);
-                ImGui::SetCursorPosX(leftColourX);
+                ImGui::SetCursorPosX(left颜色X);
                 const bool colourChanged = ImGui::ColorEdit4(
                     colourId,
                     colour,
@@ -825,29 +825,29 @@ void renderLootFiltersMenu()
                 return toggleChanged || colourChanged;
             };
 
-            if (lootToggleWithColour("Show Quest Loot", "##showQuestLoot", &lootGlobals::enableQuestLoot, "##questcolour", (float*)&coloursGlobals::questColour))
+            if (lootToggleWith颜色("Show Quest 物品", "##showQuest物品", &lootGlobals::enableQuest物品, "##questcolour", (float*)&coloursGlobals::quest颜色))
                 configManager.SaveConfig();
-            if (lootToggleWithColour("Show WishList Loot", "##showWishListLoot", &lootGlobals::enableWishListLoot, "##wishlistcolour", (float*)&coloursGlobals::wishListColour))
+            if (lootToggleWith颜色("Show 愿望清单 物品", "##show愿望清单物品", &lootGlobals::enable愿望清单物品, "##wishlistcolour", (float*)&coloursGlobals::wishList颜色))
                 configManager.SaveConfig();
-            if (lootToggleWithColour("Show Value Loot", "##showValueLoot", &lootGlobals::enableValueLoot, "##valuelistcolour", (float*)&coloursGlobals::valueLootColour))
+            if (lootToggleWith颜色("Show Value 物品", "##showValue物品", &lootGlobals::enableValue物品, "##valuelistcolour", (float*)&coloursGlobals::value物品颜色))
                 configManager.SaveConfig();
 
             ImGui::SetCursorPosX(leftContentX);
             ImGui::AlignTextToFramePadding();
-            ImGui::TextUnformatted("Show Loot Value");
+            ImGui::TextUnformatted("Show 物品 Value");
             ImGui::SameLine(0.0f, 0.0f);
             ImGui::SetCursorPosX(leftToggleX);
-            if (ImGui::Checkbox("##showLootValue", &lootGlobals::showLootValue))
+            if (ImGui::Checkbox("##show物品Value", &lootGlobals::show物品Value))
                 configManager.SaveConfig();
 
             ImGui::SameLine(0.0f, 0.0f);
             ImGui::SetCursorPosX(leftToggleX + 31.0f);
             ImGui::PushItemWidth(74.0f);
-            if (ImGui::Combo("##LootValuePriceSource", &lootGlobals::lootValuePriceSource, "Market\0Trader\0")) configManager.SaveConfig();
+            if (ImGui::Combo("##物品ValuePriceSource", &lootGlobals::lootValuePriceSource, "市场价\0商人价\0")) configManager.SaveConfig();
             ImGui::PopItemWidth();
 
             if (ImGui::IsItemHovered())
-                ImGui::SetTooltip("Price source for loot labels and value filters. Market falls back to Trader when unavailable.");
+                ImGui::SetTooltip("Price source for loot labels and value filters. 市场价 falls back to 商人价 when unavailable.");
 
             const auto lootValueSlider = [&](const char* label, const char* id, int* value)
             {
@@ -860,35 +860,35 @@ void renderLootFiltersMenu()
                 return ImGui::SliderInt(id, value, 0, 1000000, "%d");
             };
 
-            if (lootValueSlider("Loot value", "##lootValueThreshold", &lootGlobals::valueLootFrom))
+            if (lootValueSlider("物品 value", "##lootValueThreshold", &lootGlobals::value物品From))
                 configManager.SaveConfig();
-            if (lootValueSlider("Equipment", "##equipmentValueThreshold", &lootGlobals::valueLootFromEquip))
+            if (lootValueSlider("Equipment", "##equipmentValueThreshold", &lootGlobals::value物品FromEquip))
                 configManager.SaveConfig();
             
 
             ImGui::SetCursorPos(ImVec2(leftContentX, leftActionY));
             static bool containerPopupOpen = false;
 
-            if (ImGui::Button("Containers", ImVec2(leftButtonWidth, 0)))
+            if (ImGui::Button("容器", ImVec2(leftButtonWidth, 0)))
             {
                 containerPopupOpen = true;
-                ImGui::OpenPopup("Container Settings");
+                ImGui::OpenPopup("容器设置");
             }
 
             static bool categoryPopupOpen = false;
             const std::string categoryButtonLabel =
                 "Categories (" +
-                std::to_string(lootGlobals::selectedLootCategories.size()) +
+                std::to_string(lootGlobals::selected物品Categories.size()) +
                 ")";
 
             ImGui::SetCursorPos(ImVec2(leftSecondButtonX, leftActionY));
             if (ImGui::Button(categoryButtonLabel.c_str(), ImVec2(leftButtonWidth, 0)))
             {
                 categoryPopupOpen = true;
-                ImGui::OpenPopup("Loot Category Settings");
+                ImGui::OpenPopup("物品 类别 Settings");
             }
 
-            if (ImGui::BeginPopupModal("Container Settings", &containerPopupOpen, ImGuiWindowFlags_NoResize))
+            if (ImGui::BeginPopupModal("容器设置", &containerPopupOpen, ImGuiWindowFlags_NoResize))
             {
                 ImGui::SetWindowSize(ImVec2(520, 600));
 
@@ -921,31 +921,31 @@ void renderLootFiltersMenu()
                     { "PC Block",      &lootGlobals::drawPCBlock },
                     { "Register",      &lootGlobals::drawRegister },
                     { "Airdrop",       &lootGlobals::drawAirDrops },
-                    // { "Xmas Loot",   &Loot.drawXmas },
+                    // { "Xmas 物品",   &物品.drawXmas },
                 };
 
                 const int optionCount = sizeof(options) / sizeof(options[0]);
                 const int splitIndex = (optionCount + 1) / 2;
 
-                ImGui::Text("Container Settings");
+                ImGui::Text("容器设置");
                 ImGui::Separator();
 
-                ImGui::TextUnformatted("Colour");
+                ImGui::TextUnformatted("颜色");
                 ImGui::SameLine();
                 if (ImGui::ColorEdit4(
                     "##containercolour",
-                    (float*)&coloursGlobals::containerColour,
+                    (float*)&coloursGlobals::container颜色,
                     ImGuiColorEditFlags_Float | ImGuiColorEditFlags_NoInputs | ImGuiColorEditFlags_AlphaBar | ImGuiColorEditFlags_AlphaPreviewHalf))
                 {
                     configManager.SaveConfig();
                 }
 
                 ImGui::SameLine();
-                if (ImGui::Checkbox("Hide searched", &lootGlobals::hideSearched))
+                if (ImGui::Checkbox("隐藏已搜索容器", &lootGlobals::hide搜索ed))
                     configManager.SaveConfig();
 
                 ImGui::SameLine();
-                if (ImGui::Button("Disable All", ImVec2(120, 0)))
+                if (ImGui::Button("全部禁用", ImVec2(120, 0)))
                 {
                     for (int i = 0; i < optionCount; i++)
                         *options[i].value = false;
@@ -989,37 +989,37 @@ void renderLootFiltersMenu()
                 ImGui::EndPopup();
             }
 
-            if (ImGui::BeginPopupModal("Loot Category Settings", &categoryPopupOpen, ImGuiWindowFlags_NoResize))
+            if (ImGui::BeginPopupModal("物品 类别 Settings", &categoryPopupOpen, ImGuiWindowFlags_NoResize))
             {
                 ImGui::SetWindowSize(ImVec2(520, 350), ImGuiCond_Always);
 
-                ImGui::TextUnformatted("Category Colour");
+                ImGui::TextUnformatted("类别 颜色");
                 ImGui::SameLine();
                 if (ImGui::ColorEdit4(
                     "##categorylootcolour",
-                    (float*)&lootGlobals::categoryLootColour,
+                    (float*)&lootGlobals::category物品颜色,
                     ImGuiColorEditFlags_Float | ImGuiColorEditFlags_NoInputs | ImGuiColorEditFlags_AlphaBar | ImGuiColorEditFlags_AlphaPreviewHalf))
                 {
                     configManager.SaveConfig();
                 }
 
                 ImGui::SameLine();
-                if (ImGui::Button("Clear All", ImVec2(100, 0)))
+                if (ImGui::Button("全部清除", ImVec2(100, 0)))
                 {
-                    lootGlobals::selectedLootCategories.clear();
+                    lootGlobals::selected物品Categories.clear();
                     configManager.SaveConfig();
                 }
 
                 ImGui::SameLine();
-                ImGui::Text("%zu selected", lootGlobals::selectedLootCategories.size());
+                ImGui::Text("%zu selected", lootGlobals::selected物品Categories.size());
 
-                struct LootCategoryGroup
+                struct 物品类别Group
                 {
                     const char* name;
                     std::vector<const char*> categories;
                 };
 
-                static const std::vector<LootCategoryGroup> categoryGroups =
+                static const std::vector<物品类别Group> categoryGroups =
                 {
                     { "Meds", {
                         "med supplies", "Medical supplies", "medical item", "meds", "medikit", "drug"
@@ -1066,7 +1066,7 @@ void renderLootFiltersMenu()
                     { "Others", {} }
                 };
 
-                auto normalizeCategoryName = [](const std::string& value)
+                auto normalize类别名称 = [](const std::string& value)
                 {
                     std::string normalized;
                     normalized.reserve(value.size());
@@ -1083,49 +1083,49 @@ void renderLootFiltersMenu()
                     return normalized;
                 };
 
-                auto findCategory = [&normalizeCategoryName](const char* name) -> const gameCatList*
+                auto find类别 = [&normalize类别名称](const char* name) -> const gameCatList*
                 {
-                    const std::string normalizedName = normalizeCategoryName(name);
+                    const std::string normalized名称 = normalize类别名称(name);
                     const auto it = std::find_if(
                         catList.begin(),
                         catList.end(),
-                        [&normalizeCategoryName, &normalizedName](const gameCatList& category)
+                        [&normalize类别名称, &normalized名称](const gameCatList& category)
                         {
-                            return normalizeCategoryName(category.categoryName) == normalizedName;
+                            return normalize类别名称(category.category名称) == normalized名称;
                         });
 
                     return it == catList.end() ? nullptr : &(*it);
                 };
 
-                auto isCategorySelected = [](const std::string& name)
+                auto is类别Selected = [](const std::string& name)
                 {
                     return std::find(
-                        lootGlobals::selectedLootCategories.begin(),
-                        lootGlobals::selectedLootCategories.end(),
-                        name) != lootGlobals::selectedLootCategories.end();
+                        lootGlobals::selected物品Categories.begin(),
+                        lootGlobals::selected物品Categories.end(),
+                        name) != lootGlobals::selected物品Categories.end();
                 };
 
-                auto setCategorySelected = [](const std::string& name, bool selected)
+                auto set类别Selected = [](const std::string& name, bool selected)
                 {
                     const auto it = std::find(
-                        lootGlobals::selectedLootCategories.begin(),
-                        lootGlobals::selectedLootCategories.end(),
+                        lootGlobals::selected物品Categories.begin(),
+                        lootGlobals::selected物品Categories.end(),
                         name);
 
                     if (selected)
                     {
-                        if (it == lootGlobals::selectedLootCategories.end())
-                            lootGlobals::selectedLootCategories.push_back(name);
+                        if (it == lootGlobals::selected物品Categories.end())
+                            lootGlobals::selected物品Categories.push_back(name);
                     }
-                    else if (it != lootGlobals::selectedLootCategories.end())
+                    else if (it != lootGlobals::selected物品Categories.end())
                     {
-                        lootGlobals::selectedLootCategories.erase(it);
+                        lootGlobals::selected物品Categories.erase(it);
                     }
                 };
 
                 if (ImGui::BeginChild("##loot_category_settings_child", ImVec2(0, -42), true))
                 {
-                    std::unordered_set<std::string> groupedCategoryNames;
+                    std::unordered_set<std::string> grouped类别名称s;
                     bool selectionChanged = false;
 
                     const bool categoryGridOpen = ImGui::BeginTable(
@@ -1135,15 +1135,15 @@ void renderLootFiltersMenu()
 
                     for (size_t groupIndex = 0; groupIndex < categoryGroups.size(); ++groupIndex)
                     {
-                        const LootCategoryGroup& group = categoryGroups[groupIndex];
+                        const 物品类别Group& group = categoryGroups[groupIndex];
                         std::vector<const gameCatList*> groupCategories;
 
-                        auto addCategory = [&groupCategories, &groupedCategoryNames](const gameCatList* category)
+                        auto add类别 = [&groupCategories, &grouped类别名称s](const gameCatList* category)
                         {
-                            if (!category || category->categoryName.empty() || category->categoryName == "None")
+                            if (!category || category->category名称.empty() || category->category名称 == "None")
                                 return;
 
-                            if (groupedCategoryNames.insert(category->categoryName).second)
+                            if (grouped类别名称s.insert(category->category名称).second)
                                 groupCategories.push_back(category);
                         };
 
@@ -1151,9 +1151,9 @@ void renderLootFiltersMenu()
                         {
                             for (const auto& category : catList)
                             {
-                                if (category.categoryName.empty() ||
-                                    category.categoryName == "None" ||
-                                    groupedCategoryNames.contains(category.categoryName))
+                                if (category.category名称.empty() ||
+                                    category.category名称 == "None" ||
+                                    grouped类别名称s.contains(category.category名称))
                                 {
                                     continue;
                                 }
@@ -1163,8 +1163,8 @@ void renderLootFiltersMenu()
                         }
                         else
                         {
-                            for (const char* categoryName : group.categories)
-                                addCategory(findCategory(categoryName));
+                            for (const char* category名称 : group.categories)
+                                add类别(find类别(category名称));
                         }
 
                         if (groupCategories.empty())
@@ -1176,16 +1176,16 @@ void renderLootFiltersMenu()
                         bool allSelected = std::all_of(
                             groupCategories.begin(),
                             groupCategories.end(),
-                            [isCategorySelected](const gameCatList* category)
+                            [is类别Selected](const gameCatList* category)
                             {
-                                return isCategorySelected(category->categoryName);
+                                return is类别Selected(category->category名称);
                             });
 
                         ImGui::PushID(static_cast<int>(groupIndex));
                         if (ImGui::Checkbox(group.name, &allSelected))
                         {
                             for (const gameCatList* category : groupCategories)
-                                setCategorySelected(category->categoryName, allSelected);
+                                set类别Selected(category->category名称, allSelected);
 
                             selectionChanged = true;
                         }
@@ -1199,15 +1199,15 @@ void renderLootFiltersMenu()
                         configManager.SaveConfig();
 
                     if (catList.size() <= 1)
-                        ImGui::TextDisabled("No Tarkov Dev categories are available yet.");
+                        ImGui::TextDisabled("暂时没有可用的 Tarkov.dev 类别数据。");
 
                     ImGui::EndChild();
                 }
 
-                if (ImGui::Button("Close", ImVec2(100, 0)))
+                if (ImGui::Button("关闭", ImVec2(100, 0)))
                 {
                     categoryPopupOpen = false;
-                    ImGui::CloseCurrentPopup();
+                    ImGui::关闭CurrentPopup();
                 }
 
                 ImGui::EndPopup();
@@ -1217,22 +1217,22 @@ void renderLootFiltersMenu()
             ImGui::SetCursorPos(ImVec2(leftContentX, leftActionY + 29.0f));
             //wishlist items
             static bool wishListPopupOpen = false;
-            if (ImGui::Button("Wishlist Items", ImVec2(leftButtonWidth, 0)))
+            if (ImGui::Button("愿望清单物品", ImVec2(leftButtonWidth, 0)))
             {
                 wishListPopupOpen = true;
-                ImGui::OpenPopup("WishList");
+                ImGui::OpenPopup("愿望清单");
             }
 
-            if (ImGui::BeginPopupModal("WishList", &wishListPopupOpen, ImGuiWindowFlags_NoResize))
+            if (ImGui::BeginPopupModal("愿望清单", &wishListPopupOpen, ImGuiWindowFlags_NoResize))
             {
                 ImGui::SetWindowSize(ImVec2(700, 400));
 
-                ImGui::Text("Wishlist Items");
+                ImGui::Text("愿望清单物品");
                 ImGui::Separator();
 
                 if (wishListData.empty())
                 {
-                    ImGui::TextDisabled("Wishlist data empty.. In raid?");
+                    ImGui::TextDisabled("愿望清单数据为空……是否已进入战局？");
                 }
                 else
                 {
@@ -1241,7 +1241,7 @@ void renderLootFiltersMenu()
                         if (ImGui::BeginTable("##wishlist_table", 2, ImGuiTableFlags_RowBg | ImGuiTableFlags_Borders | ImGuiTableFlags_ScrollY))
                         {
                             ImGui::TableSetupColumn("BSG ID", ImGuiTableColumnFlags_WidthStretch, 0.55f);
-                            ImGui::TableSetupColumn("Short Name", ImGuiTableColumnFlags_WidthStretch, 0.45f);
+                            ImGui::TableSetupColumn("Short 名称", ImGuiTableColumnFlags_WidthStretch, 0.45f);
                             ImGui::TableHeadersRow();
 
                             for (const auto& wishList : wishListData)
@@ -1252,7 +1252,7 @@ void renderLootFiltersMenu()
                                 ImGui::TextUnformatted(wishList.bsgId.c_str());
 
                                 ImGui::TableSetColumnIndex(1);
-                                ImGui::TextUnformatted(wishList.shortName.c_str());
+                                ImGui::TextUnformatted(wishList.short名称.c_str());
                             }
 
                             ImGui::EndTable();
@@ -1268,29 +1268,29 @@ void renderLootFiltersMenu()
             //questloot items etc
             ImGui::SetCursorPos(ImVec2(leftSecondButtonX, leftActionY + 29.0f));
             
-            static bool questLootPopupOpen = false;
+            static bool quest物品PopupOpen = false;
 
-            if (ImGui::Button("Quest Loot", ImVec2(leftButtonWidth, 0)))
+            if (ImGui::Button("Quest 物品", ImVec2(leftButtonWidth, 0)))
             {
-                questLootPopupOpen = true;
-                ImGui::OpenPopup("Quest Loot Manager");
+                quest物品PopupOpen = true;
+                ImGui::OpenPopup("Quest 物品 Manager");
             }
 
-            if (ImGui::BeginPopupModal("Quest Loot Manager", &questLootPopupOpen, ImGuiWindowFlags_NoResize))
+            if (ImGui::BeginPopupModal("Quest 物品 Manager", &quest物品PopupOpen, ImGuiWindowFlags_NoResize))
             {
                 ImGui::SetWindowSize(ImVec2(900, 500));
 
-                std::vector<LootEntity> cacheLoot = Loot.getCacheLoot();
+                std::vector<物品Entity> cache物品 = 物品.getCache物品();
                 const QuestPublishedSnapshot questSnapshot =
                     GetQuestPublishedSnapshot();
                 const std::vector<std::string>& questMasterItems =
                     questSnapshot->masterItems;
 
                 // ---------------------------------------------------------
-                // Search state for Tab 1
+                // 搜索 state for Tab 1
                 // ---------------------------------------------------------
-                static char questLootSearch[128] = "";
-                std::string searchText = TrimEFT(std::string(questLootSearch));
+                static char quest物品搜索[128] = "";
+                std::string searchText = TrimEFT(std::string(quest物品搜索));
 
                 auto containsInsensitive = [](const std::string& text, const std::string& search) -> bool
                     {
@@ -1312,10 +1312,10 @@ void renderLootFiltersMenu()
                 // ---------------------------------------------------------
                 // Lookup for current raid loot (Tab 1)
                 // ---------------------------------------------------------
-                std::unordered_map<std::string, LootEntity*> lootById;
-                lootById.reserve(cacheLoot.size());
+                std::unordered_map<std::string, 物品Entity*> lootById;
+                lootById.reserve(cache物品.size());
 
-                for (auto& loot : cacheLoot)
+                for (auto& loot : cache物品)
                 {
                     std::string id = TrimEFT(loot.bsgId);
                     if (id.empty())
@@ -1339,33 +1339,33 @@ void renderLootFiltersMenu()
                     marketById[id] = &item;
                 }
 
-                ImGui::Text("Quest Loot Manager");
+                ImGui::Text("Quest 物品 Manager");
                 ImGui::Separator();
 
-                if (ImGui::BeginTabBar("##QuestLootTabs"))
+                if (ImGui::BeginTabBar("##Quest物品Tabs"))
                 {
                     // =========================================================
                     // TAB 1 - CURRENT RAID QUEST LOOT
                     // =========================================================
-                    if (ImGui::BeginTabItem("Current Raid Quest Loot"))
+                    if (ImGui::BeginTabItem("Current Raid Quest 物品"))
                     {
-                        if (ImGui::BeginChild("##CurrentRaidLootChild", ImVec2(0, -40), true))
+                        if (ImGui::BeginChild("##CurrentRaid物品Child", ImVec2(0, -40), true))
                         {
                             ImGui::SetNextItemWidth(300.0f);
-                            ImGui::InputTextWithHint("##QuestLootSearch", "Search name or BSG ID...", questLootSearch, IM_ARRAYSIZE(questLootSearch));
+                            ImGui::InputTextWithHint("##Quest物品搜索", "搜索 name or BSG ID...", quest物品搜索, IM_ARRAYSIZE(quest物品搜索));
                             ImGui::Separator();
 
                             int visibleRows = 0;
 
-                            for (const auto& loot : cacheLoot)
+                            for (const auto& loot : cache物品)
                             {
                                 if (!loot.isQuestItem())
                                     continue;
 
-                                std::string shortName = TrimEFT(loot.shortName);
+                                std::string short名称 = TrimEFT(loot.short名称);
                                 std::string bsgId = TrimEFT(loot.bsgId);
 
-                                if (!containsInsensitive(shortName, searchText) &&
+                                if (!containsInsensitive(short名称, searchText) &&
                                     !containsInsensitive(bsgId, searchText))
                                 {
                                     continue;
@@ -1376,29 +1376,29 @@ void renderLootFiltersMenu()
 
                             if (visibleRows == 0)
                             {
-                                ImGui::TextDisabled("No matching quest loot found in current raid.");
+                                ImGui::TextDisabled("当前战局中没有找到匹配的任务物品。");
                             }
-                            else if (ImGui::BeginTable("##CurrentRaidLootTable", 3,
+                            else if (ImGui::BeginTable("##CurrentRaid物品Table", 3,
                                 ImGuiTableFlags_RowBg |
                                 ImGuiTableFlags_Borders |
                                 ImGuiTableFlags_ScrollY |
                                 ImGuiTableFlags_Resizable))
                             {
-                                ImGui::TableSetupColumn("Wanted", ImGuiTableColumnFlags_WidthFixed, 40.0f);
-                                ImGui::TableSetupColumn("Name", ImGuiTableColumnFlags_WidthStretch, 0.35f);
+                                ImGui::TableSetupColumn("收藏", ImGuiTableColumnFlags_WidthFixed, 40.0f);
+                                ImGui::TableSetupColumn("名称", ImGuiTableColumnFlags_WidthStretch, 0.35f);
                                 ImGui::TableSetupColumn("BSG ID", ImGuiTableColumnFlags_WidthStretch, 0.65f);
                                 ImGui::TableHeadersRow();
 
                                 int row = 0;
-                                for (auto& loot : cacheLoot)
+                                for (auto& loot : cache物品)
                                 {
                                     if (!loot.isQuestItem())
                                         continue;
 
-                                    std::string shortName = TrimEFT(loot.shortName);
+                                    std::string short名称 = TrimEFT(loot.short名称);
                                     std::string bsgId = TrimEFT(loot.bsgId);
 
-                                    if (!containsInsensitive(shortName, searchText) &&
+                                    if (!containsInsensitive(short名称, searchText) &&
                                         !containsInsensitive(bsgId, searchText))
                                     {
                                         continue;
@@ -1409,15 +1409,15 @@ void renderLootFiltersMenu()
                                     ImGui::TableNextRow();
 
                                     ImGui::TableSetColumnIndex(0);
-                                    bool forceWanted = loot.forceWanted;
-                                    const bool forceLocked = loot.filterWanted || loot.pendingResolve || loot.failed;
+                                    bool force收藏 = loot.force收藏;
+                                    const bool forceLocked = loot.filter收藏 || loot.pendingResolve || loot.failed;
                                     ImGui::BeginDisabled(forceLocked);
-                                    if (ImGui::Checkbox("##wanted", &forceWanted))
+                                    if (ImGui::Checkbox("##wanted", &force收藏))
                                     {
-                                        Loot.setLootWanted(loot.instance, forceWanted, coloursGlobals::questColour);
+                                        物品.set物品收藏(loot.instance, force收藏, coloursGlobals::quest颜色);
 
-                                        loot.forceWanted = forceWanted;
-                                        loot.wanted = forceWanted;
+                                        loot.force收藏 = force收藏;
+                                        loot.wanted = force收藏;
                                     }
                                     ImGui::EndDisabled();
 
@@ -1430,7 +1430,7 @@ void renderLootFiltersMenu()
                                     }
 
                                     ImGui::TableSetColumnIndex(1);
-                                    ImGui::TextUnformatted(loot.shortName.c_str());
+                                    ImGui::TextUnformatted(loot.short名称.c_str());
 
                                     ImGui::TableSetColumnIndex(2);
                                     ImGui::TextUnformatted(bsgId.c_str());
@@ -1449,7 +1449,7 @@ void renderLootFiltersMenu()
                     // =========================================================
                     // TAB 2 - QUEST ITEMS FROM MASTER ITEM DATABASE
                     // =========================================================
-                    if (ImGui::BeginTabItem("Quest Items"))
+                    if (ImGui::BeginTabItem("任务物品"))
                     {
                         if (ImGui::BeginChild("##MasterItemsChild", ImVec2(0, -40), true))
                         {
@@ -1471,7 +1471,7 @@ void renderLootFiltersMenu()
 
                             if (visibleRows == 0)
                             {
-                                ImGui::TextDisabled("Task Quest Items list is empty.");
+                                ImGui::TextDisabled("Task 任务物品 list is empty.");
                             }
                             else if (ImGui::BeginTable("##MasterItemsTable", 2,
                                 ImGuiTableFlags_RowBg |
@@ -1479,7 +1479,7 @@ void renderLootFiltersMenu()
                                 ImGuiTableFlags_ScrollY |
                                 ImGuiTableFlags_Resizable))
                             {
-                                ImGui::TableSetupColumn("Short Name", ImGuiTableColumnFlags_WidthStretch, 0.35f);
+                                ImGui::TableSetupColumn("Short 名称", ImGuiTableColumnFlags_WidthStretch, 0.35f);
                                 ImGui::TableSetupColumn("BSG ID", ImGuiTableColumnFlags_WidthStretch, 0.65f);
                                 ImGui::TableHeadersRow();
 
@@ -1494,14 +1494,14 @@ void renderLootFiltersMenu()
                                     if (!seenMasterIds.insert(masterId).second)
                                         continue;
 
-                                    std::string shortName = "Unknown";
+                                    std::string short名称 = "未知";
 
                                     auto it = marketById.find(masterId);
                                     if (it != marketById.end() && it->second)
                                     {
-                                        shortName = TrimEFT(it->second->shortName); // adjust if your field name differs
-                                        if (shortName.empty())
-                                            shortName = "Unknown";
+                                        short名称 = TrimEFT(it->second->short名称); // adjust if your field name differs
+                                        if (short名称.empty())
+                                            short名称 = "未知";
                                     }
 
                                     ImGui::PushID(masterId.c_str());
@@ -1509,7 +1509,7 @@ void renderLootFiltersMenu()
                                     ImGui::TableNextRow();
 
                                     ImGui::TableSetColumnIndex(0);
-                                    ImGui::TextUnformatted(shortName.c_str());
+                                    ImGui::TextUnformatted(short名称.c_str());
 
                                     ImGui::TableSetColumnIndex(1);
                                     ImGui::TextUnformatted(masterId.c_str());
@@ -1531,38 +1531,38 @@ void renderLootFiltersMenu()
                 ImGui::EndPopup();
             }
             ImGui::SetCursorPos(ImVec2(leftContentX, leftBottomActionY));
-            static bool fullLootListPopupOpen = false;
-            if (ImGui::Button("Debug Loot", ImVec2(leftButtonWidth, 0)))
+            static bool full物品ListPopupOpen = false;
+            if (ImGui::Button("Debug 物品", ImVec2(leftButtonWidth, 0)))
             {
-                fullLootListPopupOpen = true;
-                ImGui::OpenPopup("Debug Loot");
+                full物品ListPopupOpen = true;
+                ImGui::OpenPopup("Debug 物品");
             }
 
-            std::vector<LootEntity> lootCache = Loot.getCacheLoot();
+            std::vector<物品Entity> lootCache = 物品.getCache物品();
 
-            if (ImGui::BeginPopupModal("Debug Loot", &fullLootListPopupOpen, ImGuiWindowFlags_NoResize))
+            if (ImGui::BeginPopupModal("Debug 物品", &full物品ListPopupOpen, ImGuiWindowFlags_NoResize))
             {
                 ImGui::SetWindowSize(ImVec2(950, 500), ImGuiCond_Always);
 
-                static std::vector<LootEntity*> normalLootRows;
-                static std::vector<LootEntity*> questLootRows;
-                static std::vector<LootEntity*> wantedRows;
+                static std::vector<物品Entity*> normal物品Rows;
+                static std::vector<物品Entity*> quest物品Rows;
+                static std::vector<物品Entity*> wantedRows;
 
-                BuildLootListDebugRows(lootCache, normalLootRows, questLootRows, wantedRows);
+                Build物品ListDebugRows(lootCache, normal物品Rows, quest物品Rows, wantedRows);
 
-                if (ImGui::BeginTabBar("##debugLootTabs"))
+                if (ImGui::BeginTabBar("##debug物品Tabs"))
                 {
-                    if (ImGui::BeginTabItem("Quest Items"))
+                    if (ImGui::BeginTabItem("任务物品"))
                     {
                         ImGui::Separator();
-                        DrawLootListDebugTable(questLootRows, "##debugLootQuestTable");
+                        Draw物品ListDebugTable(quest物品Rows, "##debug物品QuestTable");
                         ImGui::EndTabItem();
                     }
 
-                    if (ImGui::BeginTabItem("Wanted"))
+                    if (ImGui::BeginTabItem("收藏"))
                     {
                         ImGui::Separator();
-                        DrawLootListDebugTable(wantedRows, "##debugLootWantedTable");
+                        Draw物品ListDebugTable(wantedRows, "##debug物品收藏Table");
                         ImGui::EndTabItem();
                     }
 
@@ -1572,10 +1572,10 @@ void renderLootFiltersMenu()
                 ImGui::Spacing();
                 ImGui::Separator();
 
-                if (ImGui::Button("Close", ImVec2(120, 0)))
+                if (ImGui::Button("关闭", ImVec2(120, 0)))
                 {
-                    fullLootListPopupOpen = false;
-                    ImGui::CloseCurrentPopup();
+                    full物品ListPopupOpen = false;
+                    ImGui::关闭CurrentPopup();
                 }
 
                 ImGui::EndPopup();
@@ -1594,7 +1594,7 @@ void renderLootFiltersMenu()
             ImGui::SetCursorPos(ImVec2(rightPanelX + rightPanelWidth - 100.0f, topPanelY + 10.0f));
 
             // Button to open the add filter popup
-            if (ImGui::Button("+ Add Filter", ImVec2(90, 29))) {
+            if (ImGui::Button("+ 添加筛选器", ImVec2(90, 29))) {
                 addFilterPopupOpen = true;
             }
 
@@ -1606,12 +1606,12 @@ void renderLootFiltersMenu()
 
             ImGui::SetCursorPos(ImVec2(rightPanelX + 10.0f, topPanelY + 45.0f));
 
-            if (ImGui::BeginTable("##LootFiltersTable", 5, ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollY, tableSize)) {
+            if (ImGui::BeginTable("##物品FiltersTable", 5, ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollY, tableSize)) {
                 // Set up the table headers
                 ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, 1.f);
                 ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, 30.f);
                 ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, 30.f);
-                ImGui::TableSetupColumn("Filter Name", ImGuiTableColumnFlags_WidthStretch);
+                ImGui::TableSetupColumn("筛选器名称", ImGuiTableColumnFlags_WidthStretch);
                 ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, 30.f);
 
 
@@ -1622,9 +1622,9 @@ void renderLootFiltersMenu()
                     // Make the row selectable and check if it is clicked
                     ImGui::TableSetColumnIndex(0);
                     ImGui::PushID(i); // Ensure unique ID for each row
-                    bool isSelected = (selectedLootFilterID == lootFilters[i].id);
+                    bool isSelected = (selected物品FilterID == lootFilters[i].id);
                     if (ImGui::Selectable(("##row" + std::to_string(i)).c_str(), isSelected, ImGuiSelectableFlags_SpanAllColumns | ImGuiSelectableFlags_AllowOverlap)) {
-                        selectedLootFilterID = lootFilters[i].id;
+                        selected物品FilterID = lootFilters[i].id;
                     }
                     ImGui::PopID();
 
@@ -1632,22 +1632,22 @@ void renderLootFiltersMenu()
                     ImGui::TableSetColumnIndex(1);
                     if (ImGui::Checkbox(("##Active" + std::to_string(lootFilters[i].id)).c_str(), &lootFilters[i].active))
                     {
-                        configManager.SaveLootFilterConfig();
+                        configManager.Save物品FilterConfig();
                     }
 
 
                     // Filter colour column
                     ImGui::TableSetColumnIndex(2);
-                    if (ImGui::ColorEdit4(("##Color" + std::to_string(lootFilters[i].id)).c_str(), (float*)&lootFilters[i].filterColour,
+                    if (ImGui::ColorEdit4(("##Color" + std::to_string(lootFilters[i].id)).c_str(), (float*)&lootFilters[i].filter颜色,
                         ImGuiColorEditFlags_Float | ImGuiColorEditFlags_NoInputs | ImGuiColorEditFlags_AlphaBar | ImGuiColorEditFlags_AlphaPreviewHalf))
                     {
-                        configManager.SaveLootFilterConfig();
+                        configManager.Save物品FilterConfig();
                     }
 
 
-                    // Filter Name column
+                    // 筛选器名称 column
                     ImGui::TableSetColumnIndex(3);
-                    ImGui::Text("%s", lootFilters[i].filterName.c_str());
+                    ImGui::Text("%s", lootFilters[i].filter名称.c_str());
 
                     // Delete button column
                     ImGui::TableSetColumnIndex(4);
@@ -1656,7 +1656,7 @@ void renderLootFiltersMenu()
                         lootFilters.erase(lootFilters.begin() + i);
                         // Adjust the index after deletion to avoid skipping an entry
                         --i;
-                        configManager.SaveLootFilterConfig();
+                        configManager.Save物品FilterConfig();
                     }
 
                 }
@@ -1678,25 +1678,25 @@ void renderLootFiltersMenu()
             // draw window frame
             customChildWindowWithTitle(" Items in selected filter ", ImVec2(windowSize.x - (panelMargin * 2.0f), bottomPanelHeight));
 
-            if (selectedLootFilterID != -1)
+            if (selected物品FilterID != -1)
             {
-                const auto selectedFilterIt = std::find_if(lootFilters.begin(), lootFilters.end(), [](const LootFilters& filter)
+                const auto selectedFilterIt = std::find_if(lootFilters.begin(), lootFilters.end(), [](const 物品Filters& filter)
                 {
-                    return filter.id == selectedLootFilterID;
+                    return filter.id == selected物品FilterID;
                 });
 
                 if (selectedFilterIt != lootFilters.end())
                 {
                     ImGui::SetCursorPos(ImVec2(panelMargin + 10.0f, bottomPanelY + 10.0f));
                     ImGui::SetNextItemWidth(220.0f);
-                    if (ImGui::SliderInt(("Fuser distance##" + std::to_string(selectedFilterIt->id)).c_str(), &selectedFilterIt->fuserDistance, 5, 1000, "%d m"))
-                        configManager.SaveLootFilterConfig();
+                    if (ImGui::SliderInt(("融合器距离##" + std::to_string(selectedFilterIt->id)).c_str(), &selectedFilterIt->fuserDistance, 5, 1000, "%d m"))
+                        configManager.Save物品FilterConfig();
                 }
 
                 ImGui::SetCursorPos(ImVec2(windowSize.x - 100.0f, bottomPanelY + 10.0f));
 
-                if (ImGui::Button("+ Add Loot", ImVec2(90, 29))) {
-                    addLootPopupOpen = true;
+                if (ImGui::Button("+ 添加 物品", ImVec2(90, 29))) {
+                    add物品PopupOpen = true;
                 }
 
                 //position for table
@@ -1707,18 +1707,18 @@ void renderLootFiltersMenu()
                 ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(3, 2));
                 ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(2, 2));
 
-                if (ImGui::BeginTable("##LootInFilter", 4, ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollY | ImGuiTableFlags_Sortable, tableSize)) {
+                if (ImGui::BeginTable("##物品InFilter", 4, ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollY | ImGuiTableFlags_Sortable, tableSize)) {
                     // Set up the table columns
-                    ImGui::TableSetupColumn("Item Name", ImGuiTableColumnFlags_WidthFixed, 470.f);
-                    ImGui::TableSetupColumn("Trader", ImGuiTableColumnFlags_WidthFixed, 60.f);
-                    ImGui::TableSetupColumn("Market", ImGuiTableColumnFlags_WidthFixed, 60.f);
+                    ImGui::TableSetupColumn("Item 名称", ImGuiTableColumnFlags_WidthFixed, 470.f);
+                    ImGui::TableSetupColumn("商人价", ImGuiTableColumnFlags_WidthFixed, 60.f);
+                    ImGui::TableSetupColumn("市场价", ImGuiTableColumnFlags_WidthFixed, 60.f);
                     ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, 50.f);
                     ImGui::TableHeadersRow();
 
                     //get loot items from selected filter
                     for (auto& lootFilter : lootFilters)
                     {
-                        if (lootFilter.id == selectedLootFilterID)
+                        if (lootFilter.id == selected物品FilterID)
                         {
 
 
@@ -1726,15 +1726,15 @@ void renderLootFiltersMenu()
                             for (size_t i = 0; i < lootFilter.lootItems.size(); ++i) {
                                 ImGui::TableNextRow();
 
-                                // Name column
+                                // 名称 column
                                 ImGui::TableSetColumnIndex(0);
                                 ImGui::Text("%s", lootFilter.lootItems[i].name.c_str());
 
-                                // Trader Price column
+                                // 商人价 Price column
                                 ImGui::TableSetColumnIndex(1);
                                 ImGui::Text("%s", FormatPrice(lootFilter.lootItems[i].traderPrice).c_str());
 
-                                // Market Price column
+                                // 市场价 Price column
                                 ImGui::TableSetColumnIndex(2);
                                 ImGui::Text("%s", FormatPrice(lootFilter.lootItems[i].marketPrice).c_str());
 
@@ -1745,7 +1745,7 @@ void renderLootFiltersMenu()
                                     lootFilter.lootItems.erase(lootFilter.lootItems.begin() + i);
                                     // Adjust the index after deletion to avoid skipping an entry
                                     --i;
-                                    configManager.SaveLootFilterConfig();
+                                    configManager.Save物品FilterConfig();
                                 }
                             }
 
@@ -1768,15 +1768,15 @@ void renderLootFiltersMenu()
     }
     ImGui::End();
 
-    // Get the currentLootFilter reference based on selectedLootFilterID
+    // Get the current物品Filter reference based on selected物品FilterID
     for (auto& filter : lootFilters) {
-        if (filter.id == selectedLootFilterID) {
-            currentLootFilter = &filter;
+        if (filter.id == selected物品FilterID) {
+            current物品Filter = &filter;
             break;
         }
     }
 
-    ShowAddFilterPopup(&addFilterPopupOpen);
-    ShowAddLootPopup(&addLootPopupOpen, *currentLootFilter);
+    Show添加FilterPopup(&addFilterPopupOpen);
+    Show添加物品Popup(&add物品PopupOpen, *current物品Filter);
 }
 }
