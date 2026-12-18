@@ -1447,7 +1447,7 @@ static void renderMenuSettings()
     static bool apiKeyLoaded = false;
     static bool apiKeyChecked = false;
     static bool apiKeyValid = false;
-    static std::string apiKeyStatus = "Not checked";
+    static std::string apiKeyStatus = "尚未检查";
     static std::string apiKeyError;
 
     ImGuiViewport* viewport = ImGui::GetMainViewport();
@@ -1480,13 +1480,13 @@ static void renderMenuSettings()
         ImGui::SameLine();
     };
 
-    navigationItem(ICON_FA_DISPLAY, "App", SettingsPage::App);
+    navigationItem(ICON_FA_DISPLAY, "应用", SettingsPage::App);
     navigationItem(ICON_FA_GEARS, "设置", SettingsPage::Settings);
-    navigationItem(ICON_FA_DUMBBELL, "Hideout", SettingsPage::Hideout);
-    navigationItem(ICON_FA_PALETTE, "Appearance", SettingsPage::Appearance);
-    navigationItem(ICON_FA_KEY, "Keybinds", SettingsPage::Keybinds);
-    navigationItem(ICON_FA_ARROWS_ROTATE, "Updates", SettingsPage::Updates);
-    navigationItem(ICON_FA_SLIDERS, "Advanced", SettingsPage::Advanced);
+    navigationItem(ICON_FA_DUMBBELL, "藏身处", SettingsPage::Hideout);
+    navigationItem(ICON_FA_PALETTE, "外观", SettingsPage::Appearance);
+    navigationItem(ICON_FA_KEY, "快捷键", SettingsPage::Keybinds);
+    navigationItem(ICON_FA_ARROWS_ROTATE, "更新", SettingsPage::Updates);
+    navigationItem(ICON_FA_SLIDERS, "高级", SettingsPage::Advanced);
     ImGui::EndChild();
     ImGui::BeginChild("##settingsContent", ImVec2(0.0f, 0.0f), false);
     menuLayout::PushContentInset();
@@ -1500,7 +1500,7 @@ static void renderMenuSettings()
         if (menuLayout::BeginTwoColumns("##appColumns"))
         {
             menuLayout::NextColumn();
-            if (menuLayout::Section("DMA Connection"))
+            if (menuLayout::Section("DMA 连接"))
             {
                 if (working)
                 {
@@ -1527,29 +1527,29 @@ static void renderMenuSettings()
 
                 if (!dmaConnected)
                 {
-                    saveIfChanged(menuLayout::ToggleRow("Connect automatically", "autoConnect", &memoryGlobals::dmaAutoConnect));
-                    saveIfChanged(menuLayout::ToggleRow("Close connections", "closeConnections", &memoryGlobals::dmaCloseAll));
+                    saveIfChanged(menuLayout::ToggleRow("自动连接", "autoConnect", &memoryGlobals::dmaAutoConnect));
+                    saveIfChanged(menuLayout::ToggleRow("关闭所有连接", "closeConnections", &memoryGlobals::dmaCloseAll));
                 }
-                saveIfChanged(menuLayout::ToggleRow("Show connection stats", "showStats", &memoryGlobals::dmaShowStats));
+                saveIfChanged(menuLayout::ToggleRow("显示连接状态", "showStats", &memoryGlobals::dmaShowStats));
             }
 
-            if (menuLayout::Section("Application"))
+            if (menuLayout::Section("应用程序"))
             {
-                saveIfChanged(menuLayout::SliderFloatRow("Window opacity", "windowAlpha", &globals::appWindowAlpha, 0.25f, 1.0f, "%.2f"));
+                saveIfChanged(menuLayout::SliderFloatRow("窗口透明度", "windowAlpha", &globals::appWindowAlpha, 0.25f, 1.0f, "%.2f"));
 
                 bool windowSettingsChanged = false;
-                windowSettingsChanged |= menuLayout::ToggleRow("Maximize window", "maximizeWindow", &globals::appMaximizeWindow);
-                windowSettingsChanged |= menuLayout::ToggleRow("Hide titlebar", "hideTitlebar", &globals::appHideTitlebar);
+                windowSettingsChanged |= menuLayout::ToggleRow("最大化窗口", "maximizeWindow", &globals::appMaximizeWindow);
+                windowSettingsChanged |= menuLayout::ToggleRow("隐藏标题栏", "hideTitlebar", &globals::appHideTitlebar);
                 if (windowSettingsChanged)
                 {
                     ApplyRadarWindowSettings(static_cast<HWND>(viewport->PlatformHandleRaw));
                     configManager.SaveConfig();
                 }
 
-                saveIfChanged(menuLayout::ToggleRow("Use Meaty JSON mirror", "useMeatyJsonMirror", &globals::useMeatyJsonMirror));
+                saveIfChanged(menuLayout::ToggleRow("使用 Meaty JSON 镜像源", "useMeatyJsonMirror", &globals::useMeatyJsonMirror));
                 ImGui::TextWrapped(
-                    "When disabled, item and task JSON is downloaded directly from Tarkov.dev. "
-                    "The selected source is used the next time the local JSON cache needs refreshing.");
+                    "关闭后，物品和任务 JSON 将直接从 Tarkov.dev 下载。"
+                    "下次需要刷新本地 JSON 缓存时，将使用所选数据源。");
             }
 
             if (menuLayout::Section("WebRadar"))
@@ -1947,7 +1947,7 @@ static void renderMenuSettings()
                 ImGui::BeginDisabled(!radarGlobals::drawAimLineTargets);
                 saveIfChanged(menuLayout::SliderIntRow("Looking at you range", "aimTargetRange", &radarGlobals::aimLineTargetMaxDistance, 10, 2000, "%d m"));
 
-                static const char* const aimOverlayAlertOptions[] = {"Off", "All", "玩家列表"};
+                static const char* const aimOverlayAlertOptions[] = {"Off", "全部", "玩家列表"};
 
                 saveIfChanged(menuLayout::ComboRow("Fuser edge alert", "aimOverlayAlert", &espGlobals::aimOverlayAlert, aimOverlayAlertOptions,
                                                    IM_ARRAYSIZE(aimOverlayAlertOptions)));
