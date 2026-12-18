@@ -39,7 +39,7 @@ namespace
         case WindowsKey::Mouse2: return "鼠标中键";
         case WindowsKey::Mouse3: return "鼠标侧键 1";
         case WindowsKey::Mouse4: return "鼠标侧键 2";
-        case WindowsKey::Enter: return "Enter";
+        case WindowsKey::Enter: return "回车";
         case WindowsKey::F10: return "F10";
         case WindowsKey::F11: return "F11";
         case WindowsKey::F12: return "F12";
