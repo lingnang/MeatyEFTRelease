@@ -18,6 +18,7 @@ EXTERNAL = APP / "external"
 CONFIG = (APP / "UI/config.cpp").read_text(encoding="utf-8-sig")
 AIM = (APP / "Tarkov/Features/Aim/ReadOnlyAim.cpp").read_text(encoding="utf-8-sig")
 AIMVIEW = (APP / "UI/aimview.cpp").read_text(encoding="utf-8-sig")
+HANDS = (APP / "Tarkov/GameWorld/Player/PlayerHands.cpp").read_text(encoding="utf-8-sig")
 
 def extract_function(source: str, signature: str) -> str:
     start = source.index(signature)
@@ -56,6 +57,10 @@ BALLISTICS = (APP / "Tarkov/Features/Aim/Ballistics.h").read_text(encoding="utf-
 assert 'std::floor(mach / 0.05f)' in BALLISTICS
 assert 'interpolated.z < shotDistance' in BALLISTICS
 assert 'lerpMax - lerpMin > 0.001f' in BALLISTICS
+assert 'output.bulletSpeed = initialSpeed * velocityFactor;' in HANDS
+assert 'kMaximumAttachmentDepth = 8' in HANDS
+assert 'kMaximumAttachmentItems = 64' in HANDS
+assert 'sdk::WeaponTemplate::Velocity' in HANDS
 g1_rows = re.findall(r"\{\s*([-\d.]+)f,\s*([-\d.]+)f\s*\}", BALLISTICS)
 assert len(g1_rows) == 79
 assert tuple(map(float, g1_rows[0])) == (0.0, 0.2629)
