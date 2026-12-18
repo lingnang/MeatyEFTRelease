@@ -541,7 +541,7 @@ void FileUpdater::ProcessEntry(const ManifestEntry& entry, const fs::path& appli
     
     if (mode == "replace" && localPathExists)
     {
-        ReportStatus(statusCallback, MakeStatus(L"Checking ", relativePath));
+        ReportStatus(statusCallback, MakeStatus(L"正在检查 ", relativePath));
 
         const std::string localHash = NormaliseHash( CalculateSha256(localPath));
 
@@ -574,13 +574,13 @@ void FileUpdater::ProcessEntry(const ManifestEntry& entry, const fs::path& appli
 
     fs::remove(temporaryPath, fileError);
 
-    ReportStatus(statusCallback, MakeStatus(L"Downloading ", relativePath));
+    ReportStatus(statusCallback, MakeStatus(L"正在下载 ", relativePath));
 
     try
     {
         DownloadFile(entry.url, temporaryPath);
 
-        ReportStatus(statusCallback, MakeStatus(L"Verifying ", relativePath));
+        ReportStatus(statusCallback, MakeStatus(L"正在校验 ", relativePath));
 
         const std::string downloadedHash = NormaliseHash(CalculateSha256(temporaryPath));
 
@@ -589,7 +589,7 @@ void FileUpdater::ProcessEntry(const ManifestEntry& entry, const fs::path& appli
             throw std::runtime_error("下载文件校验失败：" + entry.path);
         }
 
-        ReportStatus(statusCallback, MakeStatus(L"Installing ", relativePath));
+        ReportStatus(statusCallback, MakeStatus(L"正在安装 ", relativePath));
 
         ReplaceFileAtomically(temporaryPath, localPath);
 
