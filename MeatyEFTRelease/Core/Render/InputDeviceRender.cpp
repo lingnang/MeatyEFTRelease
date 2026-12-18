@@ -95,7 +95,7 @@ namespace
                 return BuildPortLabel(port);
         }
 
-        return normalizedPort.empty() ? "Select a COM port" : normalizedPort + "  -  saved selection";
+        return normalizedPort.empty() ? "请选择 COM 端口" : normalizedPort + "  -  saved selection";
     }
 
     const char* BoneToString(boneListIndexes key) {
@@ -122,7 +122,7 @@ namespace
 
         if (!target.has_value())
         {
-            ImGui::TextDisabled("No valid target");
+            ImGui::TextDisabled("没有有效目标");
             return;
         }
 
@@ -279,9 +279,9 @@ void RenderInputDeviceWindow(bool* pOpen, float backgroundAlpha, const std::func
             activePage = page;
         ImGui::SameLine();
     };
-    nav(ICON_FA_PLUG, "Connection", InputDevicePage::Connection);
-    nav(ICON_FA_CROSSHAIRS, "Aim", InputDevicePage::Aim);
-    nav(ICON_FA_BUG, "Diagnostics", InputDevicePage::Diagnostics);
+    nav(ICON_FA_PLUG, "连接", InputDevicePage::Connection);
+    nav(ICON_FA_CROSSHAIRS, "瞄准", InputDevicePage::Aim);
+    nav(ICON_FA_BUG, "诊断", InputDevicePage::Diagnostics);
     ImGui::EndChild();
     ImGui::BeginChild("##inputDeviceContent", ImVec2(0.0f, 0.0f), false);
     menuLayout::PushContentInset();
@@ -291,7 +291,7 @@ void RenderInputDeviceWindow(bool* pOpen, float backgroundAlpha, const std::func
         {
             bool configChanged = false;
 
-            ImGui::SeparatorText("Device");
+            ImGui::SeparatorText("设备");
             constexpr float deviceButtonWidth = 190.0f;
             constexpr float deviceButtonGap = 16.0f;
             const float selectorWidth = (deviceButtonWidth * 2.0f) + deviceButtonGap;
@@ -319,14 +319,14 @@ void RenderInputDeviceWindow(bool* pOpen, float backgroundAlpha, const std::func
             deviceButton("FERRUM", InputDeviceType::Ferrum);
 
             if (connectedDevice != InputDeviceType::None)
-                ImGui::TextDisabled("%s is connected. Disconnect it before selecting another device.", inputDevice.GetConnectedName());
+                ImGui::TextDisabled("%s 已连接。选择其他设备前请先断开当前连接。", inputDevice.GetConnectedName());
 
             ImGui::Spacing();
 
             if (selectedDevice == InputDeviceType::Makcu)
             {
 
-            ImGui::SeparatorText("Serial Port");
+            ImGui::SeparatorText("串口");
 
             const std::string selectedPreview =
                 GetSelectedPortPreview(
@@ -341,7 +341,7 @@ void RenderInputDeviceWindow(bool* pOpen, float backgroundAlpha, const std::func
             ImGui::SetNextItemWidth(310.0f);
 
             if (ImGui::BeginCombo(
-                "COM Port",
+                "COM 端口",
                 selectedPreview.c_str()
             ))
             {
@@ -371,7 +371,7 @@ void RenderInputDeviceWindow(bool* pOpen, float backgroundAlpha, const std::func
 
             ImGui::Spacing();
 
-            if (ImGui::Button("Scan Ports"))
+            if (ImGui::Button("扫描端口"))
             {
                 serialPorts = MakcuController::EnumerateSerialPorts();
             }
@@ -379,7 +379,7 @@ void RenderInputDeviceWindow(bool* pOpen, float backgroundAlpha, const std::func
             if (serialPorts.empty())
             {
                 ImGui::TextDisabled(
-                    "No active serial ports were found."
+                    "未发现可用的串口。"
                 );
             }
             else
@@ -400,7 +400,7 @@ void RenderInputDeviceWindow(bool* pOpen, float backgroundAlpha, const std::func
                 {
                     ImGui::TextColored(
                         ImVec4(0.20f, 1.00f, 0.20f, 1.00f),
-                        "%zu MAKCU USB-serial found",
+                        "发现 %zu 个 MAKCU USB 串口设备",
                         makcuCandidates
                     );
                 }
@@ -409,9 +409,9 @@ void RenderInputDeviceWindow(bool* pOpen, float backgroundAlpha, const std::func
             if (hasSelectedPort)
             {
                 ImGui::Spacing();
-                ImGui::SeparatorText("Connection Preferences");
+                ImGui::SeparatorText("连接偏好设置");
 
-                if (ImGui::Checkbox("Connect on startup", &makcuConfig.connectOnStartup))
+                if (ImGui::Checkbox("启动时自动连接", &makcuConfig.connectOnStartup))
                 {
                     if (makcuConfig.connectOnStartup)
                         ferrumConfig.connectOnStartup = false;
@@ -419,7 +419,7 @@ void RenderInputDeviceWindow(bool* pOpen, float backgroundAlpha, const std::func
                 }
 
                 ImGui::TextDisabled(
-                    "Attempts to connect to %s when the application starts.",
+                    "应用程序启动时尝试连接到 %s。",
                     selectedPort.c_str()
                 );
             }
@@ -427,7 +427,7 @@ void RenderInputDeviceWindow(bool* pOpen, float backgroundAlpha, const std::func
             {
                 ImGui::Spacing();
                 ImGui::TextDisabled(
-                    "Select a COM port to configure automatic connection."
+                    "请选择 COM 端口以配置自动连接。"
                 );
             }
 
@@ -435,14 +435,14 @@ void RenderInputDeviceWindow(bool* pOpen, float backgroundAlpha, const std::func
                 onConfigChanged();
 
             ImGui::Spacing();
-            ImGui::SeparatorText("Native Connection");
+            ImGui::SeparatorText("原生连接");
 
             ImGui::TextUnformatted(
-                "Automatic: 4Mbaud probe, then 115200"
+                "自动连接：先尝试 4M 波特率，再尝试 115200"
             );
 
             ImGui::TextDisabled(
-                "Baud rate is handled internally."
+                "波特率由程序内部自动处理。"
             );
 
             ImGui::Spacing();
@@ -454,7 +454,7 @@ void RenderInputDeviceWindow(bool* pOpen, float backgroundAlpha, const std::func
                 ImGui::BeginDisabled(!hasSelectedPort);
 
                 if (ImGui::Button(
-                    "Connect",
+                    "连接",
                     ImVec2(150.0f, 30.0f)
                 ))
                 {
@@ -466,7 +466,7 @@ void RenderInputDeviceWindow(bool* pOpen, float backgroundAlpha, const std::func
             else
             {
                 if (ImGui::Button(
-                    "Disconnect",
+                    "断开连接",
                     ImVec2(150.0f, 30.0f)
                 ))
                 {
@@ -480,34 +480,34 @@ void RenderInputDeviceWindow(bool* pOpen, float backgroundAlpha, const std::func
             {
                 ImGui::TextColored(
                     ImVec4(0.20f, 1.00f, 0.20f, 1.00f),
-                    "Connected"
+                    "已连接"
                 );
             }
             else if (!hasSelectedPort)
             {
                 ImGui::TextDisabled(
-                    "Select a COM port"
+                    "请选择 COM 端口"
                 );
             }
             else
             {
                 ImGui::TextColored(
                     ImVec4(1.00f, 0.35f, 0.35f, 1.00f),
-                    "Disconnected"
+                    "未连接"
                 );
             }
 
             }
             else
             {
-                ImGui::SeparatorText("Serial Port");
+                ImGui::SeparatorText("串口");
 
                 const std::string selectedPreview = GetSelectedPortPreview(ferrumSerialPorts, ferrumConfig.comPort);
                 const std::string selectedPort = NormalizeComPort(ferrumConfig.comPort);
                 const bool hasSelectedPort = !selectedPort.empty();
 
                 ImGui::SetNextItemWidth(310.0f);
-                if (ImGui::BeginCombo("COM Port", selectedPreview.c_str()))
+                if (ImGui::BeginCombo("COM 端口", selectedPreview.c_str()))
                 {
                     for (const FerrumSerialPort& port : ferrumSerialPorts)
                     {
@@ -525,12 +525,12 @@ void RenderInputDeviceWindow(bool* pOpen, float backgroundAlpha, const std::func
                 }
 
                 ImGui::Spacing();
-                if (ImGui::Button("Scan Ports"))
+                if (ImGui::Button("扫描端口"))
                     ferrumSerialPorts = FerrumController::EnumerateSerialPorts();
 
                 if (ferrumSerialPorts.empty())
                 {
-                    ImGui::TextDisabled("No active serial ports were found.");
+                    ImGui::TextDisabled("未发现可用的串口。");
                 }
                 else
                 {
@@ -538,57 +538,57 @@ void RenderInputDeviceWindow(bool* pOpen, float backgroundAlpha, const std::func
                         [](const FerrumSerialPort& port) { return port.isFerrumCandidate; }));
                     if (ferrumCandidates > 0)
                     {
-                        ImGui::TextColored(ImVec4(0.20f, 1.00f, 0.20f, 1.00f), "%zu Ferrum USB-serial found", ferrumCandidates);
+                        ImGui::TextColored(ImVec4(0.20f, 1.00f, 0.20f, 1.00f), "发现 %zu 个 Ferrum USB 串口设备", ferrumCandidates);
                     }
                 }
 
                 if (hasSelectedPort)
                 {
                     ImGui::Spacing();
-                    ImGui::SeparatorText("Connection Preferences");
-                    if (ImGui::Checkbox("Connect on startup", &ferrumConfig.connectOnStartup))
+                    ImGui::SeparatorText("连接偏好设置");
+                    if (ImGui::Checkbox("启动时自动连接", &ferrumConfig.connectOnStartup))
                     {
                         if (ferrumConfig.connectOnStartup)
                             makcuConfig.connectOnStartup = false;
                         configChanged = true;
                     }
-                    ImGui::TextDisabled("Attempts to connect to %s when the application starts.", selectedPort.c_str());
+                    ImGui::TextDisabled("应用程序启动时尝试连接到 %s。", selectedPort.c_str());
                 }
                 else
                 {
                     ImGui::Spacing();
-                    ImGui::TextDisabled("Select a COM port to configure automatic connection.");
+                    ImGui::TextDisabled("请选择 COM 端口以配置自动连接。");
                 }
 
                 if (configChanged && onConfigChanged)
                     onConfigChanged();
 
                 ImGui::Spacing();
-                ImGui::SeparatorText("Ferrum Connection");
-                ImGui::TextUnformatted("Automatic Ferrum probe: 115200, 3M, then 4Mbaud");
-                ImGui::TextDisabled("Connection is verified with km.version().");
+                ImGui::SeparatorText("Ferrum 连接");
+                ImGui::TextUnformatted("Ferrum 自动探测：依次尝试 115200、3M、4M 波特率");
+                ImGui::TextDisabled("通过 km.version() 验证连接状态。");
                 ImGui::Spacing();
 
                 const bool connected = ferrum.IsConnected();
                 if (!connected)
                 {
                     ImGui::BeginDisabled(!hasSelectedPort || makcu.IsConnected());
-                    if (ImGui::Button("Connect", ImVec2(150.0f, 30.0f)))
+                    if (ImGui::Button("连接", ImVec2(150.0f, 30.0f)))
                         inputDevice.ConnectFerrum();
                     ImGui::EndDisabled();
                 }
-                else if (ImGui::Button("Disconnect", ImVec2(150.0f, 30.0f)))
+                else if (ImGui::Button("断开连接", ImVec2(150.0f, 30.0f)))
                 {
                     ferrum.Disconnect();
                 }
 
                 ImGui::SameLine();
                 if (connected)
-                    ImGui::TextColored(ImVec4(0.20f, 1.00f, 0.20f, 1.00f), "Connected");
+                    ImGui::TextColored(ImVec4(0.20f, 1.00f, 0.20f, 1.00f), "已连接");
                 else if (!hasSelectedPort)
-                    ImGui::TextDisabled("Select a COM port");
+                    ImGui::TextDisabled("请选择 COM 端口");
                 else
-                    ImGui::TextColored(ImVec4(1.00f, 0.35f, 0.35f, 1.00f), "Disconnected");
+                    ImGui::TextColored(ImVec4(1.00f, 0.35f, 0.35f, 1.00f), "未连接");
             }
 
         }
@@ -600,10 +600,10 @@ void RenderInputDeviceWindow(bool* pOpen, float backgroundAlpha, const std::func
             const bool configureFerrum = selectedDevice == InputDeviceType::Ferrum;
             const char* deviceName = configureFerrum ? "Ferrum" : "MAKCU";
 
-            ImGui::SeparatorText("Aim Settings");
+            ImGui::SeparatorText("瞄准设置");
 
             configChanged |= ImGui::Checkbox(
-                "Enable aim",
+                "启用瞄准",
                 &aimGlobals::aimEnabled
             );
 
@@ -611,11 +611,11 @@ void RenderInputDeviceWindow(bool* pOpen, float backgroundAlpha, const std::func
             ImGui::PushItemWidth(ImGui::GetContentRegionAvail().x * 0.5f);
 
             configChanged |= ImGui::Checkbox(
-                "Prediction",
+                "弹道预测",
                 &aimGlobals::predictionEnabled
             );
             ShowSettingsTooltip(
-                "Lead targets using measured world-position movement and compensate for bullet drop using the chambered round and weapon/attachment velocity modifiers."
+                "根据测得的世界坐标移动速度预判目标，并结合当前装填弹药及武器/配件的速度修正参数补偿子弹下坠。"
             );
 
             if (aimGlobals::predictionEnabled)
@@ -637,7 +637,7 @@ void RenderInputDeviceWindow(bool* pOpen, float backgroundAlpha, const std::func
                         localPlayer->observedHandsInfo.ballistics;
 
                     ImGui::TextDisabled(
-                        "Ballistics: %.0f m/s | %.2f g | BC %.3f | %.2f mm",
+                        "弹道参数：%.0f 米/秒 | %.2f 克 | 弹道系数 %.3f | 直径 %.2f 毫米",
                         ballistics.bulletSpeed,
                         ballistics.bulletMassGrams,
                         ballistics.ballisticCoefficient,
@@ -648,7 +648,7 @@ void RenderInputDeviceWindow(bool* pOpen, float backgroundAlpha, const std::func
                 {
                     ImGui::TextColored(
                         ImVec4(1.0f, 0.55f, 0.31f, 1.0f),
-                        "Prediction waiting for valid local weapon/ammo data"
+                        "弹道预测正在等待有效的本地武器/弹药数据"
                     );
                 }
 
@@ -664,16 +664,16 @@ void RenderInputDeviceWindow(bool* pOpen, float backgroundAlpha, const std::func
                         std::chrono::milliseconds(250))
                 {
                     ImGui::TextDisabled(
-                        "Prediction velocity: %.2f m/s (world movement)",
+                        "预测速度：%.2f 米/秒（世界坐标移动）",
                         glm::length(activeTarget->player.worldVelocity)
                     );
                     if (activeTarget->player.velocityValid)
-                        ImGui::TextDisabled("Read velocity: %.2f m/s", glm::length(activeTarget->player.velocity));
+                        ImGui::TextDisabled("读取速度：%.2f 米/秒", glm::length(activeTarget->player.velocity));
                 }
             }
 
             configChanged |= ImGui::DragFloat(
-                "Aim FOV",
+                "瞄准视野（FOV）",
                 &aimGlobals::aimFOV,
                 1.0f,
                 1.0f,
@@ -681,10 +681,10 @@ void RenderInputDeviceWindow(bool* pOpen, float backgroundAlpha, const std::func
                 "%.0f px"
             );
             ShowSettingsTooltip(
-                "Maximum screen-pixel radius used to find a target from the projected fireport endpoint."
+                "从投影后的枪口端点开始搜索目标时使用的最大屏幕像素半径。"
             );
 
-            ImGui::SeparatorText("Fireport Reference");
+            ImGui::SeparatorText("枪口参考点");
             const FireportPose fireport = g_fireport.snapshot();
             const AimReferencePoint fireportReference = readOnlyAim.resolveAimReference();
 
@@ -692,26 +692,26 @@ void RenderInputDeviceWindow(bool* pOpen, float backgroundAlpha, const std::func
             {
                 ImGui::TextColored(
                     ImVec4(0.35f, 0.90f, 0.45f, 1.0f),
-                    "Fireport tracker: READY | Path: %s",
+                    "枪口跟踪器：就绪 | 路径：%s",
                     fireport.pathUsed);
             }
             else
             {
                 ImGui::TextColored(
                     ImVec4(1.0f, 0.55f, 0.31f, 1.0f),
-                    "Fireport tracker: RUNNING | Waiting for a valid barrel ray");
+                    "枪口跟踪器：运行中 | 正在等待有效的枪管射线");
             }
 
-            ImGui::TextDisabled("%s uses the projected fireport endpoint. Target movement pauses while it is unavailable.", deviceName);
+            ImGui::TextDisabled("%s 使用投影后的枪口端点。该端点不可用时，将暂停目标移动。", deviceName);
 
             configChanged |= ImGui::Checkbox(
-                "Show aim FOV ring",
+                "显示瞄准视野圈",
                 &aimGlobals::showAimFovRing
             );
-            ShowSettingsTooltip("Draw the configured FOV circle around the projected fireport endpoint while aim is enabled and an input device is connected.");
+            ShowSettingsTooltip("启用瞄准且输入设备已连接时，在投影后的枪口端点周围绘制设定的视野圆圈。");
 
             configChanged |= ImGui::DragInt(
-                "Aim distance",
+                "瞄准距离",
                 &aimGlobals::aimDistance,
                 1.0f,
                 1,
@@ -719,11 +719,11 @@ void RenderInputDeviceWindow(bool* pOpen, float backgroundAlpha, const std::func
                 "%d m"
             );
             ShowSettingsTooltip(
-                "Maximum world distance at which targets may be selected."
+                "允许选择目标的最大世界距离。"
             );
 
             configChanged |= ImGui::DragFloat(
-                "Aim smoothing",
+                "瞄准平滑度",
                 &aimGlobals::aimSmooth,
                 0.1f,
                 1.0f,
@@ -731,11 +731,11 @@ void RenderInputDeviceWindow(bool* pOpen, float backgroundAlpha, const std::func
                 "%.1f"
             );
             ShowSettingsTooltip(
-                "Response divisor. Lower values react more sharply; the separate speed limit prevents large jumps."
+                "响应除数。数值越低，响应越灵敏；独立的速度上限用于防止大幅跳动。"
             );
 
             configChanged |= ImGui::DragFloat(
-                "Aim speed",
+                "瞄准速度",
                 &aimGlobals::aimSpeedPixelsPerSecond,
                 25.0f,
                 50.0f,
@@ -743,11 +743,11 @@ void RenderInputDeviceWindow(bool* pOpen, float backgroundAlpha, const std::func
                 "%.0f px/s"
             );
             ShowSettingsTooltip(
-                "Maximum aim movement in screen pixels per second. Lower this to slow the approach without changing calibration."
+                "每秒最大瞄准移动像素数。降低此值可减慢接近速度，而不会改变校准参数。"
             );
 
             configChanged |= ImGui::DragFloat(
-                "Aim deadzone",
+                "瞄准死区",
                 &aimGlobals::aimDeadzonePixels,
                 0.25f,
                 0.1f,
@@ -755,16 +755,16 @@ void RenderInputDeviceWindow(bool* pOpen, float backgroundAlpha, const std::func
                 "%.1f px"
             );
             ShowSettingsTooltip(
-                "Aim stops correcting when the desired point is inside this radius, allowing a small amount of float."
+                "目标点进入此半径后停止修正，允许保留少量浮动空间。"
             );
 
             ImGui::Spacing();
-            ImGui::SeparatorText("Target Selection");
+            ImGui::SeparatorText("目标选择");
 
             static constexpr const char* targetModeOptions[] =
             {
-                "FOV - closest to fireport",
-                "CQB - closest to local player"
+                "FOV - 最接近枪口端点",
+                "CQB - 最接近本地玩家"
             };
 
             int targetModeIndex = static_cast<int>(aimGlobals::targetMode);
@@ -776,7 +776,7 @@ void RenderInputDeviceWindow(bool* pOpen, float backgroundAlpha, const std::func
             );
 
             if (ImGui::Combo(
-                "Target mode",
+                "目标模式",
                 &targetModeIndex,
                 targetModeOptions,
                 IM_ARRAYSIZE(targetModeOptions)
@@ -790,58 +790,58 @@ void RenderInputDeviceWindow(bool* pOpen, float backgroundAlpha, const std::func
                 configChanged = true;
             }
             ShowSettingsTooltip(
-                "FOV selects the target nearest the fireport endpoint. CQB selects the nearest target in world distance."
+                "FOV 模式选择最接近枪口端点的目标；CQB 模式选择世界距离最近的目标。"
             );
 
             configChanged |= ImGui::Checkbox(
-                "Lock target while key is held",
+                "按住按键时锁定目标",
                 &aimGlobals::targetLock
             );
             ShowSettingsTooltip(
-                "When enabled, the first valid target remains selected until the key is released or the target becomes invalid."
+                "启用后，第一个有效目标将持续被选中，直到松开按键或目标失效。"
             );
 
             ImGui::Spacing();
-            ImGui::SeparatorText("Target Bone");
+            ImGui::SeparatorText("目标骨骼");
 
             configChanged |= ImGui::Checkbox(
-                "Closest Bone",
+                "最近骨骼",
                 &aimGlobals::aimClosestBoneToFireport);
             ShowSettingsTooltip(
-                "Uses the valid player bone nearest the projected fireport endpoint. Disable it to use the selected AI and PMC bones below."
+                "使用距离投影枪口端点最近的有效玩家骨骼。关闭后，将使用下方选定的 AI 和 PMC 骨骼。"
             );
 
             ImGui::BeginDisabled(aimGlobals::aimClosestBoneToFireport);
-            configChanged |= ImGui::Checkbox("Weighted Bone Areas", &aimGlobals::aimWeightedBoneZones);
+            configChanged |= ImGui::Checkbox("按权重选择骨骼区域", &aimGlobals::aimWeightedBoneZones);
             ImGui::EndDisabled();
-            ShowSettingsTooltip("Chooses a target area by its weight, then aims at the valid bone in that area nearest the fireport. Head includes head and neck; center includes pelvis, spine and arms; lower includes legs and feet.");
+            ShowSettingsTooltip("根据权重选择目标区域，再瞄准该区域内距离枪口最近的有效骨骼。头部区域包括头和颈；中心区域包括骨盆、脊柱和手臂；下部区域包括腿和脚。");
             if (aimGlobals::aimWeightedBoneZones && !aimGlobals::aimClosestBoneToFireport)
             {
-                configChanged |= ImGui::SliderInt("Head / Neck weight", &aimGlobals::headZonePercent, 0, 100);
-                configChanged |= ImGui::SliderInt("Center weight", &aimGlobals::centerZonePercent, 0, 100);
-                configChanged |= ImGui::SliderInt("Lower body weight", &aimGlobals::lowerZonePercent, 0, 100);
+                configChanged |= ImGui::SliderInt("头部/颈部权重", &aimGlobals::headZonePercent, 0, 100);
+                configChanged |= ImGui::SliderInt("中心区域权重", &aimGlobals::centerZonePercent, 0, 100);
+                configChanged |= ImGui::SliderInt("下半身权重", &aimGlobals::lowerZonePercent, 0, 100);
             }
 
             const float boneComboWidth = ImGui::GetContentRegionAvail().x * 0.50f;
             ImGui::PushItemWidth(boneComboWidth);
-            configChanged |= ShowBoneSelectionBox(aimGlobals::aiBone, "AI target bone");
+            configChanged |= ShowBoneSelectionBox(aimGlobals::aiBone, "AI 目标骨骼");
             if (aimGlobals::aimClosestBoneToFireport)
             {
                 ImGui::SameLine();
-                configChanged |= ImGui::Checkbox("Ignore Closest##AI", &aimGlobals::aiIgnoreClosestBone);
+                configChanged |= ImGui::Checkbox("忽略最近骨骼##AI", &aimGlobals::aiIgnoreClosestBone);
             }
             ShowSettingsTooltip(
-                "When Ignore Closest is checked, AI and Scav targets use this selected bone even while Closest Bone is enabled."
+                "勾选“忽略最近骨骼”后，即使启用了“最近骨骼”，AI 和 Scav 目标仍会使用此处选择的骨骼。"
             );
 
-            configChanged |= ShowBoneSelectionBox(aimGlobals::pmcBone, "PMC target bone");
+            configChanged |= ShowBoneSelectionBox(aimGlobals::pmcBone, "PMC 目标骨骼");
             if (aimGlobals::aimClosestBoneToFireport)
             {
                 ImGui::SameLine();
-                configChanged |= ImGui::Checkbox("Ignore Closest##PMC", &aimGlobals::pmcIgnoreClosestBone);
+                configChanged |= ImGui::Checkbox("忽略最近骨骼##PMC", &aimGlobals::pmcIgnoreClosestBone);
             }
             ShowSettingsTooltip(
-                "When Ignore Closest is checked, PMC targets use this selected bone even while Closest Bone is enabled."
+                "勾选“忽略最近骨骼”后，即使启用了“最近骨骼”，PMC 目标仍会使用此处选择的骨骼。"
             );
             ImGui::PopItemWidth();
 
@@ -873,60 +873,60 @@ void RenderInputDeviceWindow(bool* pOpen, float backgroundAlpha, const std::func
             const std::optional<TargetResult> activeTarget =
                 readOnlyAim.getActiveTarget();
 
-            ImGui::SeparatorText("Aim State");
+            ImGui::SeparatorText("瞄准状态");
 
             ImGui::Text(
-                "Aim enabled: %s",
+                "瞄准已启用：%s",
                 aimGlobals::aimEnabled
                 ? "true"
                 : "false"
             );
 
             ImGui::Text(
-                "Target lock: %s",
+                "目标锁定：%s",
                 aimGlobals::targetLock
                 ? "true"
                 : "false"
             );
 
             ImGui::Text(
-                "Target mode: %s",
+                "目标模式：%s",
                 aimGlobals::targetMode == TargetMode::CQB
                 ? "CQB"
                 : "FOV"
             );
 
             ImGui::Text(
-                "Aim FOV: %.0f px",
+                "瞄准视野：%.0f 像素",
                 aimGlobals::aimFOV
             );
 
             ImGui::Text(
-                "Aim distance: %d m",
+                "瞄准距离：%d 米",
                 aimGlobals::aimDistance
             );
 
-            ImGui::Text("Aim reference: Fireport (required)");
+            ImGui::Text("瞄准参考点：枪口位置（必需）");
 
             ImGui::Text(
-                "Aim smoothing: %.2f",
+                "瞄准平滑度：%.2f",
                 aimGlobals::aimSmooth
             );
 
             ImGui::Text(
-                "Aim speed/deadzone: %.0f px/s | %.1f px",
+                "瞄准速度/死区：%.0f 像素/秒 | %.1f 像素",
                 aimGlobals::aimSpeedPixelsPerSecond,
                 aimGlobals::aimDeadzonePixels
             );
 
             ImGui::Text(
-                "Closest fireport bone: %s",
-                aimGlobals::aimClosestBoneToFireport ? "Enabled" : "Disabled");
+                "最近枪口骨骼：%s",
+                aimGlobals::aimClosestBoneToFireport ? "已启用" : "已禁用");
 
             if (!aimGlobals::aimClosestBoneToFireport)
             {
                 ImGui::Text(
-                    "AI / Scav bone: %s | PMC bone: %s",
+                    "AI / Scav 骨骼：%s | PMC 骨骼：%s",
                     BoneToString(aimGlobals::aiBone),
                     BoneToString(aimGlobals::pmcBone));
             }
@@ -934,32 +934,32 @@ void RenderInputDeviceWindow(bool* pOpen, float backgroundAlpha, const std::func
             ImGui::Spacing();
 
             DrawTargetDebugBlock(
-                "Best Target (Live)",
+                "最佳目标（实时）",
                 bestTarget
             );
 
             ImGui::Spacing();
 
             DrawTargetDebugBlock(
-                "Active Target",
+                "当前目标",
                 activeTarget
             );
 
             ImGui::Spacing();
-            ImGui::SeparatorText(showFerrum ? "Ferrum Runtime" : "MAKCU Runtime");
+            ImGui::SeparatorText(showFerrum ? "Ferrum 运行状态" : "MAKCU 运行状态");
 
             ImGui::Text(
-                "Connection state: %s",
+                "连接状态：%s",
                 connected
-                ? "Connected"
-                : "Disconnected"
+                ? "已连接"
+                : "未连接"
             );
 
             if (connected)
             {
                 ImGui::TextColored(
                     ImVec4(0.20f, 1.00f, 0.20f, 1.00f),
-                    "Connected: %s @ %u baud",
+                    "已连接：%s @ %u 波特率",
                     connectedPort.c_str(),
                     connectedBaudRate
                 );
@@ -968,20 +968,20 @@ void RenderInputDeviceWindow(bool* pOpen, float backgroundAlpha, const std::func
             {
                 ImGui::TextColored(
                     ImVec4(1.00f, 0.35f, 0.35f, 1.00f),
-                    "No active %s connection",
+                    "没有活动的 %s 连接",
                     deviceName
                 );
             }
 
             ImGui::Text(
-                "Firmware: %s",
+                "固件版本：%s",
                 firmwareVersion.empty()
-                ? "Not queried"
+                ? "尚未查询"
                 : firmwareVersion.c_str()
             );
 
             if (ImGui::Button(
-                "Refresh Diagnostics",
+                "刷新诊断信息",
                 ImVec2(170.0f, 28.0f)
             ))
             {
@@ -997,30 +997,30 @@ void RenderInputDeviceWindow(bool* pOpen, float backgroundAlpha, const std::func
             static std::string mouseTestResult;
 
             ImGui::Spacing();
-            ImGui::SeparatorText("Mouse Movement Test");
+            ImGui::SeparatorText("鼠标移动测试");
             ImGui::TextDisabled(
-                "Sends one randomized M path: roughly 260-340 by 130-170 hardware units."
+                "发送一条随机 M 形路径：硬件单位约为 260-340 × 130-170。"
             );
 
             ImGui::BeginDisabled(!connected || aimGlobals::aimEnabled);
             if (ImGui::Button(
-                "Test randomized M movement",
+                "测试随机 M 形移动",
                 ImVec2(220.0f, 28.0f)
             ))
             {
                 const bool testSucceeded = showFerrum ? ferrum.TestMouseMovement() : makcu.TestMouseMovement();
                 mouseTestResult = testSucceeded
-                    ? "M movement test completed"
-                    : "M movement test failed; see Last Error";
+                    ? "M 形移动测试完成"
+                    : "M 形移动测试失败；请查看“上次错误”";
             }
             ImGui::EndDisabled();
             ShowSettingsTooltip(
-                "Moves the mouse only after this button is clicked. Disable aim first so the test has exclusive access to the device."
+                "仅在点击此按钮后移动鼠标。请先关闭瞄准功能，以便测试独占使用设备。"
             );
 
             if (aimGlobals::aimEnabled)
             {
-                ImGui::TextDisabled("Disable aim to run the mouse movement test.");
+                ImGui::TextDisabled("请先关闭瞄准功能，再运行鼠标移动测试。");
             }
 
             if (!mouseTestResult.empty())
@@ -1035,7 +1035,7 @@ void RenderInputDeviceWindow(bool* pOpen, float backgroundAlpha, const std::func
             if (!lastError.empty())
             {
                 ImGui::Spacing();
-                ImGui::SeparatorText("Last Error");
+                ImGui::SeparatorText("上次错误");
 
                 ImGui::TextWrapped(
                     "%s",
