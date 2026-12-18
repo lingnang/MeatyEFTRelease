@@ -698,8 +698,13 @@ void from_json(const nlohmann::json& j, aimGlobals& a) {
     a.predictionEnabled = j.value("predictionEnabled", a.predictionEnabled);
     a.aimFOV = j.value("aimFOV", a.aimFOV);
     a.aimDistance = j.value("aimDistance", a.aimDistance);
-    a.aiBone = j.value("aiBone", a.aiBone);
-    a.pmcBone = j.value("pmcBone", a.pmcBone);
+    const int aiBone = j.value("aiBone", static_cast<int>(a.aiBone));
+    const int pmcBone = j.value("pmcBone", static_cast<int>(a.pmcBone));
+    constexpr int maxConfiguredBone = static_cast<int>(boneListIndexes::RToe);
+    if (aiBone >= static_cast<int>(boneListIndexes::Pelvis) && aiBone <= maxConfiguredBone)
+        a.aiBone = static_cast<boneListIndexes>(aiBone);
+    if (pmcBone >= static_cast<int>(boneListIndexes::Pelvis) && pmcBone <= maxConfiguredBone)
+        a.pmcBone = static_cast<boneListIndexes>(pmcBone);
     a.targetLock = j.value("targetLock", a.targetLock);
     a.aimClosestBoneToFireport =
         j.value("aimClosestBoneToFireport", a.aimClosestBoneToFireport);
@@ -709,17 +714,15 @@ void from_json(const nlohmann::json& j, aimGlobals& a) {
     a.lowerZonePercent = j.value("lowerZonePercent", a.lowerZonePercent);
     a.aiIgnoreClosestBone = j.value("aiIgnoreClosestBone", a.aiIgnoreClosestBone);
     a.pmcIgnoreClosestBone = j.value("pmcIgnoreClosestBone", a.pmcIgnoreClosestBone);
-    a.targetMode = j.value("targetMode", a.targetMode);
+    const int targetMode = j.value("targetMode", static_cast<int>(a.targetMode));
+    if (targetMode >= static_cast<int>(TargetMode::FOV) &&
+        targetMode <= static_cast<int>(TargetMode::CQB))
+        a.targetMode = static_cast<TargetMode>(targetMode);
     a.aimSmooth = j.value("aimSmooth", a.aimSmooth);
     a.aimSpeedPixelsPerSecond = j.value("aimSpeedPixelsPerSecond", a.aimSpeedPixelsPerSecond);
     a.aimDeadzonePixels = j.value("aimDeadzonePixels", a.aimDeadzonePixels);
     a.showAimFovRing = j.value("showAimFovRing", a.showAimFovRing);
 
-    if (j.contains("drawFireportLine"))
-    {
-        espGlobals::drawFireportLine =
-            j.value("drawFireportLine", espGlobals::drawFireportLine);
-    }
 }
 
 
