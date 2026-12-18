@@ -3650,7 +3650,7 @@ static void renderDebugWindow()
                         if (player.isPlayer)
                             return "PMC";
 
-                        return "UNKNOWN";
+                        return "未知";
                     };
 
                     auto GetStateText = [](const Player& player) -> const char*
@@ -3659,7 +3659,7 @@ static void renderDebugWindow()
                             return "无效";
 
                         if (player.hasExfiled)
-                            return "EXFIL";
+                            return "已撤离";
 
                         if (player.isDead)
                             return "已阵亡";
