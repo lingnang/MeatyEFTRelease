@@ -60,7 +60,22 @@ static std::string LootCategoryDisplayName(const std::string& category)
         {"Battle Pass", "战斗通行证"}, {"battle pass doc", "战斗通行证文件"},
         {"Battle Pass Document", "战斗通行证文件"}, {"None", "无"}
     };
-    const auto it = names.find(category);
+    std::string normalized = category;
+    std::transform(normalized.begin(), normalized.end(), normalized.begin(),
+        [](unsigned char value) { return static_cast<char>(std::tolower(value)); });
+
+    static const std::unordered_map<std::string, std::string> aliases =
+    {
+        {"meds", "药品"}, {"stims", "兴奋剂"}, {"weapons", "武器"},
+        {"attachments", "武器配件"}, {"wearables", "穿戴装备"}, {"barter", "杂物与交易物品"},
+        {"keys", "钥匙"}, {"quest misc", "任务杂项"}, {"repair kits", "维修套件"},
+        {"battle pass", "战斗通行证"}, {"others", "其他"}, {"none", "无"}
+    };
+    const auto alias = aliases.find(normalized);
+    if (alias != aliases.end())
+        return alias->second;
+
+    const auto it = names.find(normalized);
     return it == names.end() ? category : it->second;
 }
 
