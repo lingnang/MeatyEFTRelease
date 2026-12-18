@@ -21,6 +21,27 @@ using json = nlohmann::json;
 // Global instance.
 WatchListManager watchListManager{};
 
+namespace
+{
+    const char* GetRaidMapDisplayName(const std::string& mapId)
+    {
+        if (mapId == "bigmap" || mapId == "Customs") return "海关";
+        if (mapId == "factory4_day" || mapId == "factory4_night" || mapId == "factory_event" || mapId == "Factory") return "工厂";
+        if (mapId == "interchange" || mapId == "Interchange") return "立交桥";
+        if (mapId == "laboratory" || mapId == "laboratory_dark" || mapId == "laboratory_event" || mapId == "Laboratory") return "实验室";
+        if (mapId == "lighthouse" || mapId == "Lighthouse") return "灯塔";
+        if (mapId == "RezervBase" || mapId == "Reserve") return "储备站";
+        if (mapId == "Shoreline") return "海岸线";
+        if (mapId == "TarkovStreets" || mapId == "tarkovstreets" || mapId == "Streets") return "塔科夫街区";
+        if (mapId == "Woods") return "森林";
+        if (mapId == "Sandbox" || mapId == "Sandbox_high" || mapId == "Ground Zero") return "零点地带";
+        if (mapId == "Labyrinth") return "迷宫";
+        if (mapId == "Terminal") return "终端";
+        if (mapId == "Icebreaker") return "破冰船";
+        return mapId.empty() ? "未知地图" : mapId.c_str();
+    }
+}
+
 WatchListManager::WatchListManager(std::filesystem::path watchListPath) : watchListPath_(std::move(watchListPath))
 {
     raidHistory_.clear();
@@ -1552,7 +1573,7 @@ void WatchListManager::RenderWindow()
                                 std::string raidHeader =
                                     raid.raidId +
                                     "  |  " +
-                                    raid.mapName +
+                                    GetRaidMapDisplayName(raid.mapName) +
                                     "  |  " +
                                     std::to_string(
                                         raid.players.size()
