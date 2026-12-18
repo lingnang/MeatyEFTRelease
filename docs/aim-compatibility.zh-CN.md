@@ -15,6 +15,7 @@ does not prove live-game behavior.
 | Bone selection | Source Unity transform IDs | Compact `boneListIndexes` slots | Explicit legacy mapping added for supported bones |
 | Velocity | Multiple memory probes, then >=30 ms bone-position delta fallback; applies travel time plus latency and scale | Tracked world velocity plus per-instance >=30 ms bone-position delta fallback; applies migrated latency/scale and sample age | Partial: source-specific memory probes and patch-loop timing are not equivalent |
 | Velocity freshness | Source uses cached/probed values and sampled fallback | World velocity accepted for at most 250 ms; sampled velocity used when direct value is stale/invalid | Code path aligned in principle; live velocity validation pending |
+| Ammo selection | Source resolves the loaded ammo template through `MagazineManager.GetAmmoTemplateFromWeapon` | Target inspects chamber, magazine stacks and cylinder-style chambers to resolve an ammo template | Different retrieval implementation; chamber/reload edge cases need runtime validation |
 | Muzzle velocity | Ammo initial speed multiplied by base weapon modifier plus recursively summed attachment modifiers | Same base + recursive attachment percentage model; traversal is bounded to depth 8 / 64 items and modifier refreshes every 10 s | Algorithm aligned with safer traversal bounds; attachment edge cases need runtime comparison |
 | Ballistic integration | 10 ms step, 1300 iterations, gravity -9.81, 79-row G1 table and fixed 0.05-Mach index lookup | Same constants, exact 79-row table and source lookup semantics | Matched at code level |
 | Ballistic interpolation | Detects radial-distance crossing, then binary-searches interpolated Z against shot distance with 0.001 tolerance | Same crossing and Z-axis binary-search contract | Matched at code level |
@@ -85,7 +86,7 @@ The Windows Release workflow runs this regression test before MSBuild.
 ## Remaining acceptance work
 
 - Verify source and target ammunition/attachment velocity calculations with
-  representative weapon and ammo snapshots, especially deeply nested attachments and cache refresh timing.
+  representative weapon and ammo snapshots, especially chamber/magazine transitions, deeply nested attachments and cache refresh timing.
 - Compare target velocity tracker output against source observed movement
   velocity and bone-delta samples in a controlled test environment.
 - Compare numerical outputs over representative ammo and short/medium/long ranges; the source interpolation algorithm has now been ported, but runtime numerical parity still needs validation.
