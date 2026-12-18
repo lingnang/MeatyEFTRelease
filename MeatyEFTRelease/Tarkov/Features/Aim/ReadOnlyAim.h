@@ -50,6 +50,7 @@ private:
         glm::vec3 position{};
         glm::vec3 velocity{};
         std::chrono::steady_clock::time_point timestamp{};
+        boneListIndexes bone = boneListIndexes::Head;
         bool velocityValid = false;
     };
 
