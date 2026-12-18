@@ -445,7 +445,7 @@ std::optional<TargetResult> ReadOnlyAim::refreshTargetByInstance(const std::vect
     for (const Player& entity : snapshot) {
         if (entity.instance != instance)
             continue;
-        return buildTargetResult(
+        const auto refreshed = buildTargetResult(
             entity,
             maxDistance,
             fovRadiusPx,
@@ -455,6 +455,27 @@ std::optional<TargetResult> ReadOnlyAim::refreshTargetByInstance(const std::vect
             prediction,
             useClosestBoneToFireport,
             false);
+        if (!refreshed || !aimGlobals::safeLock)
+            return refreshed;
+
+        // Source SafeLock keeps the lock only while at least one valid bone
+        // remains inside the configured FOV.
+        for (const boneListIndexes bone : kAimBones)
+        {
+            glm::vec3 bonePosition{};
+            if (!getSelectedBonePosition(entity, bone, bonePosition))
+                continue;
+            glm::vec2 screenPosition{};
+            if (!CameraManager::worldToScreen(
+                camera, bonePosition, screenPosition,
+                espGlobals::gameRes.x, espGlobals::gameRes.y))
+                continue;
+            const glm::vec2 delta = screenPosition - aimRef;
+            const float distanceSq = glm::dot(delta, delta);
+            if (std::isfinite(distanceSq) && distanceSq <= fovRadiusPx * fovRadiusPx)
+                return refreshed;
+        }
+        return std::nullopt;
     }
 
     return std::nullopt;
@@ -479,6 +500,7 @@ void ReadOnlyAim::clearTargetState(bool keyIsHeld)
     m_liveTarget.reset();
     m_activeTarget.reset();
     m_lockedInstance = 0;
+    m_relockBlocked = false;
     m_wasKeyHeld = keyIsHeld;
     resetMovementState();
 }
@@ -616,6 +638,10 @@ void ReadOnlyAim::aimTask()
     if (!keyIsHeld) {
         newActiveTarget.reset();
         lockedInstance = 0;
+        m_relockBlocked = false;
+    } else if (m_relockBlocked) {
+        newActiveTarget.reset();
+        lockedInstance = 0;
     } else if (!targetLockEnabled) {
         newActiveTarget = liveTarget;
         lockedInstance = 0;
@@ -645,8 +671,17 @@ void ReadOnlyAim::aimTask()
                 // Drop the stale instance and allow the current best candidate to take over.
                 if (!newActiveTarget)
                 {
-                    lockedInstance = liveTarget ? liveTarget->player.instance : 0;
-                    newActiveTarget = liveTarget;
+                    if (aimGlobals::disableReLock)
+                    {
+                        m_relockBlocked = true;
+                        lockedInstance = 0;
+                        newActiveTarget.reset();
+                    }
+                    else
+                    {
+                        lockedInstance = liveTarget ? liveTarget->player.instance : 0;
+                        newActiveTarget = liveTarget;
+                    }
                 }
             }
         }
