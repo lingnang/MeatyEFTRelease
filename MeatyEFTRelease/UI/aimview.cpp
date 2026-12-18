@@ -119,7 +119,7 @@ void AimViewWidget::Render(const ImVec2& sourceResolution) {
         ImGuiWindowFlags_NoCollapse |
         ImGuiWindowFlags_NoMove;
 
-    if (!ImGui::Begin("Aim View", nullptr, windowFlags)) {
+    if (!ImGui::Begin("瞄准视图", nullptr, windowFlags)) {
         ImGui::End();
         return;
     }
@@ -333,7 +333,7 @@ void AimViewWidget::Render(const ImVec2& sourceResolution) {
         ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
 
         ImGui::BeginTooltip();
-        ImGui::TextUnformatted("Settings");
+        ImGui::TextUnformatted("设置");
         ImGui::EndTooltip();
 
         if (ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
@@ -347,7 +347,7 @@ void AimViewWidget::Render(const ImVec2& sourceResolution) {
         ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
 
         ImGui::BeginTooltip();
-        ImGui::TextUnformatted("Close");
+        ImGui::TextUnformatted("关闭");
         ImGui::EndTooltip();
 
         if (ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
@@ -415,12 +415,12 @@ void AimViewWidget::Render(const ImVec2& sourceResolution) {
         ImGui::Separator();
         ImGui::Spacing();
 
-        ImGui::TextDisabled("Visibility, styles and ranges use ESP settings.");
+        ImGui::TextDisabled("可见性、样式和距离范围沿用 ESP 设置。");
         ImGui::Separator();
         ImGui::Spacing();
 
         ImGui::AlignTextToFramePadding();
-        ImGui::TextUnformatted("Zoom");
+        ImGui::TextUnformatted("缩放");
 
         constexpr float zoomControlWidth = 105.0f;
         const float zoomPositionX = ImGui::GetWindowContentRegionMax().x - zoomControlWidth;
@@ -443,7 +443,7 @@ void AimViewWidget::Render(const ImVec2& sourceResolution) {
 
         ImGui::Spacing();
 
-        if (ImGui::Button("Reset zoom", ImVec2(-1.0f, 0.0f))) {
+        if (ImGui::Button("重置缩放", ImVec2(-1.0f, 0.0f))) {
             config_.zoom = 2.5f;
         }
 
@@ -680,11 +680,11 @@ void AimViewWidget::DrawPlayers(ImDrawList* drawList) {
         if (playerName.empty())
         {
             if (player.isBlackDivision)
-                playerName = "Black Division";
+                playerName = "黑色部门";
             else if (player.isBoss)
-                playerName = "Boss";
+                playerName = "首领";
             else if (player.isPlayerScav)
-                playerName = "Player scav";
+                playerName = "Scav 玩家";
             else if (player.isPlayer && !player.isAi)
                 playerName = "PMC";
             else
@@ -937,7 +937,7 @@ void AimViewWidget::DrawLoot(ImDrawList* drawList) {
         const glm::vec4 aimViewColour = isQuestItem ? coloursGlobals::questMarker : (isCorpse ? coloursGlobals::playerCorpse : loot.color);
         std::string aimViewName = CleanText(GetLootDisplayName(loot));
         if (aimViewName.empty())
-            aimViewName = isCorpse ? "Corpse" : "Loot";
+            aimViewName = isCorpse ? "尸体" : "战利品";
         const MarkerStyle aimViewStyle = appearanceManager.GetStyle(markerCategory);
         DrawRadarMarkerShape(drawList, widgetPosition, 0.0f, markerCategory, aimViewColour, 0.75f);
         DrawRadarStyledText(drawList, ImGui::GetFont(), ImVec2(widgetPosition.x,
@@ -1076,7 +1076,7 @@ void AimViewWidget::DrawContainers(ImDrawList* drawList) {
         const glm::vec4 aimViewColour = loot.color;
         std::string aimViewName = CleanText(loot.shortName);
         if (aimViewName.empty())
-            aimViewName = loot.isAirdrop() ? "Airdrop" : "Container";
+            aimViewName = loot.isAirdrop() ? "空投" : "容器";
         const MarkerStyle aimViewStyle = appearanceManager.GetStyle(MarkerCategory::Container);
         DrawRadarMarkerShape(drawList, widgetPosition, 0.0f, MarkerCategory::Container, aimViewColour, 0.75f);
         DrawRadarStyledText(drawList, ImGui::GetFont(), ImVec2(widgetPosition.x,
@@ -1099,8 +1099,8 @@ void AimViewWidget::DrawContainers(ImDrawList* drawList) {
 
         if (containerName.empty()) {
             containerName = loot.isAirdrop()
-                ? "Airdrop"
-                : "Container";
+                ? "空投"
+                : "容器";
         }
 
         constexpr float dotRadius = 3.0f;
