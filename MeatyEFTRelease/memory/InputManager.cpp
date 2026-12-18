@@ -96,7 +96,7 @@ bool c_keys::InitKeyboard()
 
         Log(
             false,
-            "[KEYS][INIT] mem.vHandle = 0x%llX",
+            "[按键][初始化] mem.vHandle = 0x%llX",
             static_cast<unsigned long long>(
                 reinterpret_cast<uintptr_t>(mem.vHandle)
                 )
@@ -224,7 +224,7 @@ bool c_keys::InitKeyboard()
                         {
                             Log(
                                 true,
-                                "[KEYS][READ] %s invalid arguments | addr=0x%llX size=%u",
+                                "[按键][读取] %s invalid arguments | addr=0x%llX size=%u",
                                 label,
                                 static_cast<unsigned long long>(address),
                                 size
@@ -243,7 +243,7 @@ bool c_keys::InitKeyboard()
 
                         Log(
                             false,
-                            "[KEYS][READ] %s | pid=0x%X addr=0x%llX size=%u ok=%s bytesRead=%u",
+                            "[按键][读取] %s | pid=0x%X addr=0x%llX size=%u ok=%s bytesRead=%u",
                             label,
                             kernelPid,
                             static_cast<unsigned long long>(address),
@@ -347,10 +347,10 @@ bool c_keys::InitKeyboard()
                         return 0;
                     };
 
-                Log(false, "[KEYS][WIN11] ----------------------------------------");
+                Log(false, "[按键][WIN11] ----------------------------------------");
                 Log(
                     false,
-                    "[KEYS][WIN11] Processing csrss index %zu | PID=%u | kernelPid=0x%X",
+                    "[按键][WIN11] Processing csrss index %zu | PID=%u | kernelPid=0x%X",
                     index,
                     static_cast<unsigned int>(pid),
                     kernelPid
@@ -449,7 +449,7 @@ bool c_keys::InitKeyboard()
 
                 Log(
                     false,
-                    "[KEYS][WIN11] g_session signature result: 0x%llX",
+                    "[按键][WIN11] g_session signature result: 0x%llX",
                     static_cast<unsigned long long>(g_session_ptr)
                 );
 
@@ -485,7 +485,7 @@ bool c_keys::InitKeyboard()
 
                 Log(
                     false,
-                    "[KEYS][WIN11] g_session relative displacement: 0x%X (%d)",
+                    "[按键][WIN11] g_session relative displacement: 0x%X (%d)",
                     static_cast<uint32_t>(relative),
                     relative
                 );
@@ -497,7 +497,7 @@ bool c_keys::InitKeyboard()
 
                 Log(
                     false,
-                    "[KEYS][WIN11] g_session_global_slots: 0x%llX",
+                    "[按键][WIN11] g_session_global_slots: 0x%llX",
                     static_cast<unsigned long long>(g_session_global_slots)
                 );
 
@@ -527,7 +527,7 @@ bool c_keys::InitKeyboard()
 
                 Log(
                     false,
-                    "[KEYS][WIN11] sessionSlotsTable: 0x%llX",
+                    "[按键][WIN11] sessionSlotsTable: 0x%llX",
                     static_cast<unsigned long long>(sessionSlotsTable)
                 );
 
@@ -559,7 +559,7 @@ bool c_keys::InitKeyboard()
 
                     Log(
                         false,
-                        "[KEYS][WIN11] slot=%d slotAddress=0x%llX slotPointer=0x%llX",
+                        "[按键][WIN11] slot=%d slotAddress=0x%llX slotPointer=0x%llX",
                         slot,
                         static_cast<unsigned long long>(slotAddress),
                         static_cast<unsigned long long>(slotPointer)
@@ -585,7 +585,7 @@ bool c_keys::InitKeyboard()
 
                     Log(
                         false,
-                        "[KEYS][WIN11] slot=%d candidate user_session_state=0x%llX",
+                        "[按键][WIN11] slot=%d candidate user_session_state=0x%llX",
                         slot,
                         static_cast<unsigned long long>(candidateSessionState)
                     );
@@ -666,7 +666,7 @@ bool c_keys::InitKeyboard()
 
                 Log(
                     false,
-                    "[KEYS][WIN11] gafAsyncKeyStateExport signature result: 0x%llX",
+                    "[按键][WIN11] gafAsyncKeyStateExport signature result: 0x%llX",
                     static_cast<unsigned long long>(ptr)
                 );
 
@@ -702,7 +702,7 @@ bool c_keys::InitKeyboard()
 
                 Log(
                     false,
-                    "[KEYS][WIN11] session_offset: 0x%X (%d)",
+                    "[按键][WIN11] session_offset: 0x%X (%d)",
                     static_cast<uint32_t>(session_offset),
                     session_offset
                 );
@@ -714,7 +714,7 @@ bool c_keys::InitKeyboard()
 
                 Log(
                     false,
-                    "[KEYS][WIN11] candidate gafAsyncKeyStateExport: 0x%llX",
+                    "[按键][WIN11] candidate gafAsyncKeyStateExport: 0x%llX",
                     static_cast<unsigned long long>(gafAsyncKeyStateExport)
                 );
 
@@ -833,7 +833,7 @@ bool c_keys::InitKeyboard()
 
             Log(
                 false,
-                "[KEYS][LEGACY] Found gafAsyncKeyState in EAT index=%u address=0x%llX",
+                "[按键][旧版] Found gafAsyncKeyState in EAT index=%u address=0x%llX",
                 i,
                 static_cast<unsigned long long>(gafAsyncKeyStateExport)
             );
