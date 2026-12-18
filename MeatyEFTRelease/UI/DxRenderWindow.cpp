@@ -1137,14 +1137,14 @@ void DxRenderWindow::RenderLoop()
     {
         if (!CreateAppWindow())
         {
-            LogFuserRenderer("CreateAppWindow failed.");
+            LogFuserRenderer("创建应用程序窗口失败。");
             cleanupAndExit();
             return;
         }
 
         if (!CreateDeviceResources())
         {
-            LogFuserRenderer("CreateDeviceResources failed.");
+            LogFuserRenderer("创建设备资源失败。");
             cleanupAndExit();
             return;
         }
@@ -1196,7 +1196,7 @@ void DxRenderWindow::RenderLoop()
                     ++consecutiveFailures;
                     if (consecutiveFailures >= 10)
                     {
-                        LogFuserCrash("Too many consecutive render failures. Stopping DX window.");
+                        LogFuserCrash("连续渲染失败次数过多，正在停止 DX 窗口。");
                         m_stopRequested.store(true, std::memory_order_release);
                     }
                 }
@@ -1211,25 +1211,25 @@ void DxRenderWindow::RenderLoop()
             catch (const FuserSehException& e)
             {
                 ++consecutiveFailures;
-                LogFuserCrash(std::string("Render thread SEH crash: ") + e.what() + " Stage: " + fuserRender::GetCurrentStage());
+                LogFuserCrash(std::string("渲染线程发生 SEH 崩溃：") + e.what() + " 阶段：" + fuserRender::GetCurrentStage());
                 ClearDrawLists();
             }
             catch (const std::exception& e)
             {
                 ++consecutiveFailures;
-                LogFuserCrash(std::string("Render thread std exception: ") + e.what() + " Stage: " + fuserRender::GetCurrentStage());
+                LogFuserCrash(std::string("渲染线程标准异常：") + e.what() + " 阶段：" + fuserRender::GetCurrentStage());
                 ClearDrawLists();
             }
             catch (...)
             {
                 ++consecutiveFailures;
-                LogFuserCrash(std::string("Render thread unknown exception. Stage: ") + fuserRender::GetCurrentStage());
+                LogFuserCrash(std::string("渲染线程发生未知异常。阶段：") + fuserRender::GetCurrentStage());
                 ClearDrawLists();
             }
 
             if (consecutiveFailures >= 10)
             {
-                LogFuserCrash("Too many consecutive render crashes. Stopping DX window.");
+                LogFuserCrash("连续渲染崩溃次数过多，正在停止 DX 窗口。");
                 m_stopRequested.store(true, std::memory_order_release);
                 break;
             }
@@ -1239,7 +1239,7 @@ void DxRenderWindow::RenderLoop()
     }
     catch (...)
     {
-        LogFuserCrash("Fatal exception escaped RenderLoop cleanup boundary.");
+        LogFuserCrash("致命异常逃逸出 RenderLoop 清理边界。");
     }
 
     cleanupAndExit();
@@ -1301,7 +1301,7 @@ bool DxRenderWindow::RenderFrame()
 
     if (FAILED(hr))
     {
-        LogFuserRenderer("Direct2D EndDraw failed. Recreating render targets.");
+        LogFuserRenderer("Direct2D EndDraw 失败，正在重新创建渲染目标。");
         return RecreateRenderTargets();
     }
 
@@ -1319,13 +1319,13 @@ bool DxRenderWindow::RenderFrame()
 
     if (hr == DXGI_ERROR_DEVICE_REMOVED || hr == DXGI_ERROR_DEVICE_RESET)
     {
-        LogFuserRenderer("DXGI device removed/reset. Recreating device resources.");
+        LogFuserRenderer("DXGI 设备已移除或重置，正在重新创建设备资源。");
         return RecreateDeviceResources();
     }
 
     if (FAILED(hr))
     {
-        LogFuserRenderer("SwapChain Present failed.");
+        LogFuserRenderer("SwapChain Present 调用失败。");
         return false;
     }
 
@@ -1484,7 +1484,7 @@ void DxRenderWindow::PushDrawCommand(DrawCommand&& command)
 
         if (dropped <= 20 || (dropped % 1000) == 0)
         {
-            LOGS.logWarn("[FUSER][DX11] Dropped unsafe draw command. Total dropped: " + std::to_string(dropped));
+            LOGS.logWarn("[FUSER][DX11] 已丢弃不安全的绘制命令。累计丢弃：" + std::to_string(dropped));
         }
 
         return;
