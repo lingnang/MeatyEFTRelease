@@ -314,12 +314,19 @@ void renderQuestsWindow() {
     }
 
     const auto mapDisplayName = [](const std::string& mapId) -> const char* {
-        if (mapId == "bigmap") return "Customs";
-        if (mapId == "factory4_day" || mapId == "factory4_night" || mapId == "factory_event") return "Factory";
-        if (mapId == "laboratory" || mapId == "laboratory_dark" || mapId == "laboratory_event") return "The Lab";
-        if (mapId == "RezervBase") return "Reserve";
-        if (mapId == "TarkovStreets" || mapId == "tarkovstreets") return "Streets of Tarkov";
-        if (mapId == "Sandbox" || mapId == "Sandbox_high") return "Ground Zero";
+        if (mapId == "bigmap") return "海关";
+        if (mapId == "factory4_day" || mapId == "factory4_night" || mapId == "factory_event") return "工厂";
+        if (mapId == "interchange") return "立交桥";
+        if (mapId == "laboratory" || mapId == "laboratory_dark" || mapId == "laboratory_event") return "实验室";
+        if (mapId == "lighthouse") return "灯塔";
+        if (mapId == "RezervBase") return "储备站";
+        if (mapId == "Shoreline") return "海岸线";
+        if (mapId == "TarkovStreets" || mapId == "tarkovstreets") return "塔科夫街区";
+        if (mapId == "Woods") return "森林";
+        if (mapId == "Sandbox" || mapId == "Sandbox_high") return "零点地带";
+        if (mapId == "Labyrinth") return "迷宫";
+        if (mapId == "Terminal") return "终端";
+        if (mapId == "Icebreaker") return "破冰船";
         return mapId.empty() ? "未知地图" : mapId.c_str();
         };
 
