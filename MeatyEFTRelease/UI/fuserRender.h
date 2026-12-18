@@ -125,12 +125,12 @@ namespace fuserRender
 
     //exception tracking
 
-    inline std::atomic<const char*> g_currentStage = "Idle";
+    inline std::atomic<const char*> g_currentStage = "空闲";
 
     static inline const char* GetCurrentStage()
     {
         const char* stage = g_currentStage.load(std::memory_order_relaxed);
-        return stage ? stage : "Unknown";
+        return stage ? stage : "未知";
     }
 
     class RenderStageScope
@@ -148,7 +148,7 @@ namespace fuserRender
         }
 
     private:
-        const char* m_previousStage = "Idle";
+        const char* m_previousStage = "空闲";
     };
 
     static inline void LogStageError(const std::string& message)
@@ -169,9 +169,9 @@ namespace fuserRender
         catch (const std::exception& e)
         {
             LogStageError(
-                std::string("Stage failed: ") +
+                std::string("阶段执行失败：") +
                 stageName +
-                " Exception: " +
+                " 异常：" +
                 e.what()
             );
 
@@ -180,9 +180,9 @@ namespace fuserRender
         catch (...)
         {
             LogStageError(
-                std::string("Stage failed: ") +
+                std::string("阶段执行失败：") +
                 stageName +
-                " Unknown exception"
+                " 未知异常"
             );
 
             return false;
@@ -317,7 +317,7 @@ namespace fuserRender
         );
 
         g_DxWindow.DrawString(
-            "Moving Box",
+            "移动方框",
             x + (drawnBoxW * 0.5f),
             y + drawnBoxH + (8.0f * renderScale),
             15.0f,
@@ -368,7 +368,7 @@ namespace fuserRender
         );
 
         g_DxWindow.DrawString(
-            "Orbit",
+            "环绕",
             x,
             y + 28.0f,
             14.0f,
@@ -422,7 +422,7 @@ namespace fuserRender
             screenW * 0.25f,
             screenH * 0.72f,
             pulse,
-            "Marker A",
+            "标记点 A",
             markerOutline,
             markerFill,
             textColour,
@@ -435,7 +435,7 @@ namespace fuserRender
             screenW * 0.50f,
             screenH * 0.78f,
             8.0f,
-            "Marker B",
+            "标记点 B",
             markerOutline,
             markerFill,
             textColour,
@@ -448,7 +448,7 @@ namespace fuserRender
             screenW * 0.75f,
             screenH * 0.72f,
             pulse,
-            "Marker C",
+            "标记点 C",
             markerOutline,
             markerFill,
             textColour,
@@ -523,7 +523,7 @@ namespace fuserRender
         const glm::vec4 fpsColour = glm::vec4(0.25f, 1.0f, 0.35f, 1.0f);
 
         g_DxWindow.DrawString(
-            "Fuser Render Test",
+            "Fuser 渲染测试",
             20.0f,
             20.0f,
             22.0f,
@@ -533,7 +533,7 @@ namespace fuserRender
         );
 
         g_DxWindow.DrawString(
-            "DX window draw queue is active",
+            "DX 窗口绘制队列已启用",
             20.0f,
             48.0f,
             14.0f,
@@ -543,7 +543,7 @@ namespace fuserRender
         );
 
         g_DxWindow.DrawString(
-            "Time: " + std::to_string(static_cast<int>(time)) + "s",
+            "时间：" + std::to_string(static_cast<int>(time)) + "s",
             20.0f,
             70.0f,
             13.0f,
@@ -559,7 +559,7 @@ namespace fuserRender
             fpsStream << std::fixed << fps;
 
             g_DxWindow.DrawString(
-                "FPS: " + fpsStream.str(),
+                "帧率：" + fpsStream.str(),
                 20.0f,
                 90.0f,
                 13.0f,
@@ -716,7 +716,7 @@ namespace fuserRender
         if (g_DxWindow.GetConfig().showFPS)
         {
             const std::string fpsText =
-                "FPS: " + std::to_string(static_cast<int>(fps));
+                "帧率：" + std::to_string(static_cast<int>(fps));
 
             g_DxWindow.DrawString(
                 fpsText,
@@ -736,8 +736,8 @@ namespace fuserRender
         if (!status.possibleMissingEntities)
             return;
 
-        const std::string text = "POSSIBLE MISSING ENTITIES  Registered: " + std::to_string(status.registeredCount) +
-            " | Cached: " + std::to_string(status.cachedRegisteredCount);
+        const std::string text = "可能缺失的实体  已注册：" + std::to_string(status.registeredCount) +
+            " | 已缓存：" + std::to_string(status.cachedRegisteredCount);
         constexpr float fontSize = 18.0f;
         constexpr float boxHeight = 34.0f;
         const float screenCenterX = ScreenWidth() * 0.5f;
@@ -1123,7 +1123,7 @@ namespace fuserRender
         if (closeGrenade)
         {
             g_DxWindow.DrawString(
-                "!! WARNING: GRENADE NEAR YOU !!",
+                "!! 警告：附近有手榴弹 !!",
                 screenW * 0.5f,
                 screenH - 60.0f,
                 18.0f,
@@ -1181,7 +1181,7 @@ namespace fuserRender
                     2.0f);
             }
 
-            const std::string label = "TRIPWIRE " +
+            const std::string label = "绊线 " +
                 std::to_string(static_cast<int>(distance)) + "m";
 
             RenderStyledWorldLabel(MarkerCategory::Tripwire, glm::vec2(toScreen.x, toScreen.y + 3.0f), label, tripwireColour);
@@ -1725,7 +1725,7 @@ namespace fuserRender
                         &headPos))
                     {
                         g_DxWindow.DrawString(
-                            "VISIBLE",
+                            "可见",
                             headPos.x,
                             headPos.y - 15.0f,
                             12.0f,
@@ -2030,7 +2030,7 @@ namespace fuserRender
         g_DxWindow.SubmitDrawList();
         ReleaseFrameSnapshots();
 
-        g_currentStage.store("Idle", std::memory_order_relaxed);
+        g_currentStage.store("空闲", std::memory_order_relaxed);
 
         return activeScene;
     }
