@@ -9,12 +9,12 @@ namespace
 {
 	void MemoryLogError(const std::string& message)
 	{
-		LOGS.logError("[Memory] " + message);
+		LOGS.logError("[内存] " + message);
 	}
 
 	void MemoryLogInfo(const std::string& message)
 	{
-		LOGS.logInfo("[Memory] " + message);
+		LOGS.logInfo("[内存] " + message);
 	}
 
     void MemoryLogNotice(NoticeColour colour, const std::string& message)
@@ -29,13 +29,13 @@ namespace
         {
             if (succeeded_)
             {
-                MemoryLogInfo("[KEYS] Keyboard initialised successfully via " + successPath_);
-                MemoryLogNotice(NoticeColour::GREEN, "Keyboard initialised successfully");
+                MemoryLogInfo("[按键] 键盘已通过以下方式成功初始化：" + successPath_);
+                MemoryLogNotice(NoticeColour::GREEN, "键盘初始化成功");
                 return;
             }
 
-            MemoryLogError("[KEYS] Keyboard initialisation failed: " + lastFailure_ + " | Hotkeys disabled");
-            MemoryLogNotice(NoticeColour::RED, "Keyboard initialisation failed, Hotkeys and AIM will not function! Reboot Main PC to resolve!");
+            MemoryLogError("[按键] 键盘初始化失败：" + lastFailure_ + " | 快捷键已禁用");
+            MemoryLogNotice(NoticeColour::RED, "键盘初始化失败，快捷键和瞄准功能将无法使用！请重启主机解决此问题！");
         }
 
         void SetFailure(std::string reason)
@@ -52,7 +52,7 @@ namespace
     private:
         bool succeeded_ = false;
         std::string successPath_;
-        std::string lastFailure_ = "initialisation did not complete";
+        std::string lastFailure_ = "初始化未完成";
     };
 }
 
@@ -83,14 +83,14 @@ bool c_keys::InitKeyboard()
 
     try
     {
-        Log(false, "[KEYS][INIT] ===== InitKeyboard started =====");
+        Log(false, "[按键][初始化] ===== 开始 InitKeyboard =====");
 
         gafAsyncKeyStateExport = 0;
         this->win_logon_pid = 0;
 
         if (!mem.vHandle)
         {
-            Log(true, "[KEYS][INIT] mem.vHandle is null");
+            Log(true, "[按键][初始化] mem.vHandle 为空");
             return false;
         }
 
@@ -108,11 +108,11 @@ bool c_keys::InitKeyboard()
             e_registry_type::sz
         );
 
-        Log(false, "[KEYS][REGISTRY] CurrentBuild raw value: '%s'", win.c_str());
+        Log(false, "[按键][注册表] CurrentBuild 原始值：'%s'", win.c_str());
 
         if (win.empty())
         {
-            Log(true, "[KEYS][REGISTRY] CurrentBuild was empty");
+            Log(true, "[按键][注册表] CurrentBuild 为空");
             return false;
         }
 
@@ -126,14 +126,14 @@ bool c_keys::InitKeyboard()
         {
             Log(
                 true,
-                "[KEYS][REGISTRY] Failed parsing CurrentBuild '%s': %s",
+                "[按键][注册表] 解析 CurrentBuild '%s' 失败：%s",
                 win.c_str(),
                 ex.what()
             );
             return false;
         }
 
-        Log(false, "[KEYS][REGISTRY] Windows build parsed: %d", Winver);
+        Log(false, "[按键][注册表] Windows 内部版本号：%d", Winver);
 
         // Registry: UBR
         const std::string ubr = registry.QueryValue(
@@ -141,11 +141,11 @@ bool c_keys::InitKeyboard()
             e_registry_type::dword
         );
 
-        Log(false, "[KEYS][REGISTRY] UBR raw value: '%s'", ubr.c_str());
+        Log(false, "[按键][注册表] UBR 原始值：'%s'", ubr.c_str());
 
         if (ubr.empty())
         {
-            Log(true, "[KEYS][REGISTRY] UBR was empty");
+            Log(true, "[按键][注册表] UBR 为空");
             return false;
         }
 
@@ -159,28 +159,28 @@ bool c_keys::InitKeyboard()
         {
             Log(
                 true,
-                "[KEYS][REGISTRY] Failed parsing UBR '%s': %s",
+                "[按键][注册表] 解析 UBR '%s' 失败：%s",
                 ubr.c_str(),
                 ex.what()
             );
             return false;
         }
 
-        Log(false, "[KEYS][REGISTRY] UBR parsed: %d", Ubr);
+        Log(false, "[按键][注册表] UBR 解析结果：%d", Ubr);
 
         // winlogon
         this->win_logon_pid = mem.GetPidFromName("winlogon.exe");
 
         Log(
             false,
-            "[KEYS][INIT] winlogon.exe PID: %u",
+            "[按键][初始化] winlogon.exe PID：%u",
             static_cast<unsigned int>(this->win_logon_pid)
         );
 
         // Windows 11 / newer
         if (Winver > 22000)
         {
-            Log(false, "[KEYS][WIN11] Windows build > 22000. Using CSRSS session-state path.");
+            Log(false, "[按键][WIN11] Windows 内部版本高于 22000，使用 CSRSS 会话状态路径。");
 
             static constexpr uint8_t kWin32ksgdSessionSignature[] =
             {
@@ -202,11 +202,11 @@ bool c_keys::InitKeyboard()
             {
                 const auto pids = mem.GetPidListFromName("csrss.exe");
 
-                Log(false, "[KEYS][WIN11] csrss.exe PID count: %zu", pids.size());
+                Log(false, "[按键][WIN11] csrss.exe 进程数量：%zu", pids.size());
 
                 if (pids.empty())
                 {
-                    Log(true, "[KEYS][WIN11] No csrss.exe processes found");
+                    Log(true, "[按键][WIN11] 未找到 csrss.exe 进程");
                     return false;
                 }
 
@@ -360,7 +360,7 @@ bool c_keys::InitKeyboard()
                 PVMMDLL_MAP_MODULEENTRY win32k_module_info = nullptr;
                 bool usingWin32ksgd = false;
 
-                Log(false, "[KEYS][WIN11] Looking for win32ksgd.sys");
+                Log(false, "[按键][WIN11] 正在查找 win32ksgd.sys");
 
                 if (VMMDLL_Map_GetModuleFromNameW(
                     mem.vHandle,
@@ -370,11 +370,11 @@ bool c_keys::InitKeyboard()
                     VMMDLL_MODULE_FLAG_NORMAL))
                 {
                     usingWin32ksgd = true;
-                    Log(false, "[KEYS][WIN11] Found win32ksgd.sys");
+                    Log(false, "[按键][WIN11] 已找到 win32ksgd.sys");
                 }
                 else
                 {
-                    Log(false, "[KEYS][WIN11] win32ksgd.sys not found. Trying win32k.sys");
+                    Log(false, "[按键][WIN11] 未找到 win32ksgd.sys，尝试使用 win32k.sys");
 
                     if (!VMMDLL_Map_GetModuleFromNameW(
                         mem.vHandle,
@@ -383,7 +383,7 @@ bool c_keys::InitKeyboard()
                         &win32k_module_info,
                         VMMDLL_MODULE_FLAG_NORMAL))
                     {
-                        Log(true, "[KEYS][WIN11] Failed to resolve win32ksgd.sys or win32k.sys");
+                        Log(true, "[按键][WIN11] 无法解析 win32ksgd.sys 或 win32k.sys");
                         continue;
                     }
 
@@ -392,7 +392,7 @@ bool c_keys::InitKeyboard()
 
                 if (!win32k_module_info)
                 {
-                    Log(true, "[KEYS][WIN11] win32k module info pointer was null");
+                    Log(true, "[按键][WIN11] win32k 模块信息指针为空");
                     continue;
                 }
 
@@ -413,7 +413,7 @@ bool c_keys::InitKeyboard()
 
                 if (!win32k_base || !win32k_size)
                 {
-                    Log(true, "[KEYS][WIN11] Invalid win32k module range");
+                    Log(true, "[按键][WIN11] win32k 模块范围无效");
                     continue;
                 }
 
@@ -422,7 +422,7 @@ bool c_keys::InitKeyboard()
 
                 if (usingWin32ksgd)
                 {
-                    Log(false, "[KEYS][WIN11] Searching win32ksgd signature");
+                    Log(false, "[按键][WIN11] 正在搜索 win32ksgd 特征码");
 
                     g_session_ptr = FindKernelSignatureExact(
                         win32k_base,
@@ -435,7 +435,7 @@ bool c_keys::InitKeyboard()
                 }
                 else
                 {
-                    Log(false, "[KEYS][WIN11] Searching win32k signature");
+                    Log(false, "[按键][WIN11] 正在搜索 win32k 特征码");
 
                     g_session_ptr = FindKernelSignatureExact(
                         win32k_base,
@@ -455,7 +455,7 @@ bool c_keys::InitKeyboard()
 
                 if (!g_session_ptr)
                 {
-                    Log(true, "[KEYS][WIN11] Failed to find g_session_global_slots signature");
+                    Log(true, "[按键][WIN11] 未找到 g_session_global_slots 特征码");
                     continue;
                 }
 
@@ -467,7 +467,7 @@ bool c_keys::InitKeyboard()
                     sizeof(gSessionBytes),
                     "g_session signature bytes"))
                 {
-                    Log(true, "[KEYS][WIN11] Could not read g_session instruction bytes");
+                    Log(true, "[按键][WIN11] 无法读取 g_session 指令字节");
                     continue;
                 }
 
@@ -479,7 +479,7 @@ bool c_keys::InitKeyboard()
                     sizeof(relative),
                     "g_session RIP displacement"))
                 {
-                    Log(true, "[KEYS][WIN11] Could not read g_session RIP displacement");
+                    Log(true, "[按键][WIN11] 无法读取 g_session RIP 相对位移");
                     continue;
                 }
 
@@ -503,7 +503,7 @@ bool c_keys::InitKeyboard()
 
                 if (!IsKernelPointer(g_session_global_slots))
                 {
-                    Log(true, "[KEYS][WIN11] g_session_global_slots was not a kernel address");
+                    Log(true, "[按键][WIN11] g_session_global_slots 不是内核地址");
                     continue;
                 }
 
@@ -521,7 +521,7 @@ bool c_keys::InitKeyboard()
                     sizeof(sessionSlotsTable),
                     "g_session_global_slots dereference"))
                 {
-                    Log(true, "[KEYS][WIN11] Failed reading sessionSlotsTable");
+                    Log(true, "[按键][WIN11] 读取 sessionSlotsTable 失败");
                     continue;
                 }
 
@@ -533,7 +533,7 @@ bool c_keys::InitKeyboard()
 
                 if (!IsKernelPointer(sessionSlotsTable))
                 {
-                    Log(true, "[KEYS][WIN11] sessionSlotsTable was not a valid kernel pointer");
+                    Log(true, "[按键][WIN11] sessionSlotsTable 不是有效的内核指针");
                     continue;
                 }
 
@@ -553,7 +553,7 @@ bool c_keys::InitKeyboard()
                         sizeof(slotPointer),
                         "session slot pointer"))
                     {
-                        Log(true, "[KEYS][WIN11] Failed reading slot %d pointer", slot);
+                        Log(true, "[按键][WIN11] 读取槽位 %d 指针失败", slot);
                         continue;
                     }
 
@@ -567,7 +567,7 @@ bool c_keys::InitKeyboard()
 
                     if (!IsKernelPointer(slotPointer))
                     {
-                        Log(false, "[KEYS][WIN11] slot=%d pointer is not kernel-space", slot);
+                        Log(false, "[按键][WIN11] 槽位 %d 指针不在内核空间", slot);
                         continue;
                     }
 
@@ -579,7 +579,7 @@ bool c_keys::InitKeyboard()
                         sizeof(candidateSessionState),
                         "user_session_state dereference"))
                     {
-                        Log(true, "[KEYS][WIN11] Failed reading session state for slot %d", slot);
+                        Log(true, "[按键][WIN11] 读取槽位 %d 的会话状态失败", slot);
                         continue;
                     }
 
@@ -596,7 +596,7 @@ bool c_keys::InitKeyboard()
 
                         Log(
                             false,
-                            "[KEYS][WIN11] Valid user_session_state found in slot %d",
+                            "[按键][WIN11] 在槽位 %d 中找到有效的 user_session_state",
                             slot
                         );
 
@@ -606,14 +606,14 @@ bool c_keys::InitKeyboard()
 
                 if (!IsKernelPointer(user_session_state))
                 {
-                    Log(true, "[KEYS][WIN11] Failed to resolve a valid user_session_state");
+                    Log(true, "[按键][WIN11] 无法解析有效的 user_session_state");
                     continue;
                 }
 
                 // Resolve win32kbase.sys
                 PVMMDLL_MAP_MODULEENTRY win32kbase_module_info = nullptr;
 
-                Log(false, "[KEYS][WIN11] Looking for win32kbase.sys");
+                Log(false, "[按键][WIN11] 正在查找 win32kbase.sys");
 
                 if (!VMMDLL_Map_GetModuleFromNameW(
                     mem.vHandle,
@@ -622,13 +622,13 @@ bool c_keys::InitKeyboard()
                     &win32kbase_module_info,
                     VMMDLL_MODULE_FLAG_NORMAL))
                 {
-                    Log(true, "[KEYS][WIN11] Failed to get win32kbase.sys module info");
+                    Log(true, "[按键][WIN11] 无法获取 win32kbase.sys 模块信息");
                     continue;
                 }
 
                 if (!win32kbase_module_info)
                 {
-                    Log(true, "[KEYS][WIN11] win32kbase module info pointer was null");
+                    Log(true, "[按键][WIN11] win32kbase 模块信息指针为空");
                     continue;
                 }
 
@@ -648,12 +648,12 @@ bool c_keys::InitKeyboard()
 
                 if (!win32kbase_base || !win32kbase_size)
                 {
-                    Log(true, "[KEYS][WIN11] Invalid win32kbase module range");
+                    Log(true, "[按键][WIN11] win32kbase 模块范围无效");
                     continue;
                 }
 
                 // Resolve gafAsyncKeyState offset from user_session_state
-                Log(false, "[KEYS][WIN11] Searching gafAsyncKeyStateExport signature");
+                Log(false, "[按键][WIN11] 正在搜索 gafAsyncKeyStateExport 特征码");
 
                 const uintptr_t ptr = FindKernelSignatureExact(
                     win32kbase_base,
@@ -672,7 +672,7 @@ bool c_keys::InitKeyboard()
 
                 if (!ptr)
                 {
-                    Log(true, "[KEYS][WIN11] Failed to find gafAsyncKeyStateExport signature");
+                    Log(true, "[按键][WIN11] 未找到 gafAsyncKeyStateExport 特征码");
                     continue;
                 }
 
@@ -684,7 +684,7 @@ bool c_keys::InitKeyboard()
                     sizeof(gafBytes),
                     "gafAsyncKeyState signature bytes"))
                 {
-                    Log(true, "[KEYS][WIN11] Could not read gafAsyncKeyState instruction bytes");
+                    Log(true, "[按键][WIN11] 无法读取 gafAsyncKeyState 指令字节");
                     continue;
                 }
 
@@ -696,7 +696,7 @@ bool c_keys::InitKeyboard()
                     sizeof(session_offset),
                     "gafAsyncKeyState session offset"))
                 {
-                    Log(true, "[KEYS][WIN11] Could not read gafAsyncKeyState session offset");
+                    Log(true, "[按键][WIN11] 无法读取 gafAsyncKeyState 会话偏移量");
                     continue;
                 }
 
@@ -724,7 +724,7 @@ bool c_keys::InitKeyboard()
                     return true;
                 }
 
-                Log(true, "[KEYS][WIN11] Candidate gafAsyncKeyStateExport was not kernel-space");
+                Log(true, "[按键][WIN11] gafAsyncKeyStateExport 候选地址不在内核空间");
                 }
 
                 return false;
@@ -746,7 +746,7 @@ bool c_keys::InitKeyboard()
                 // retrying the CSRSS session mappings.
                 if (!mem.RefreshProcessInformationNow())
                 {
-                    Log(true, "[KEYS][WIN11] VMM refresh before retry failed");
+                    Log(true, "[按键][WIN11] 重试前刷新 VMM 失败");
                 }
 
                 std::this_thread::sleep_for(
@@ -757,11 +757,11 @@ bool c_keys::InitKeyboard()
         }
 
         // Windows 10 / older
-        Log(false, "[KEYS][LEGACY] Windows build <= 22000. Using EAT/PDB path.");
+        Log(false, "[按键][旧版] Windows 内部版本不高于 22000，使用 EAT/PDB 路径。");
 
         if (!this->win_logon_pid)
         {
-            Log(true, "[KEYS][LEGACY] winlogon.exe PID was zero");
+            Log(true, "[按键][旧版] winlogon.exe PID 为 0");
             return false;
         }
 
@@ -796,7 +796,7 @@ bool c_keys::InitKeyboard()
 
         if (!eatResult || !eat_map)
         {
-            Log(true, "[KEYS][LEGACY] Failed getting win32kbase.sys EAT map");
+            Log(true, "[按键][旧版] 获取 win32kbase.sys EAT 映射失败");
             return false;
         }
 
@@ -810,7 +810,7 @@ bool c_keys::InitKeyboard()
 
         if (eat_map->dwVersion != VMMDLL_MAP_EAT_VERSION)
         {
-            Log(true, "[KEYS][LEGACY] EAT version mismatch");
+            Log(true, "[按键][旧版] EAT 版本不匹配");
 
             VMMDLL_MemFree(eat_map);
             return false;
@@ -846,7 +846,7 @@ bool c_keys::InitKeyboard()
 
         if (!exportFound)
         {
-            Log(true, "[KEYS][LEGACY] gafAsyncKeyState was not present in EAT");
+            Log(true, "[按键][旧版] EAT 中不存在 gafAsyncKeyState");
             return false;
         }
 
@@ -858,7 +858,7 @@ bool c_keys::InitKeyboard()
 
         Log(
             false,
-            "[KEYS][LEGACY] EAT address was not kernel-space. Trying PDB lookup."
+            "[按键][旧版] EAT 地址不在内核空间，尝试通过 PDB 查找"
         );
 
         PVMMDLL_MAP_MODULEENTRY module_info = nullptr;
@@ -882,7 +882,7 @@ bool c_keys::InitKeyboard()
 
         if (!moduleResult || !module_info)
         {
-            Log(true, "[KEYS][LEGACY] Failed to resolve win32kbase.sys module info");
+            Log(true, "[按键][旧版] 无法解析 win32kbase.sys 模块信息");
             return false;
         }
 
@@ -910,7 +910,7 @@ bool c_keys::InitKeyboard()
 
         if (!pdbLoadResult)
         {
-            Log(true, "[KEYS][LEGACY] Failed to load PDB");
+            Log(true, "[按键][旧版] 加载 PDB 失败");
             return false;
         }
 
@@ -932,7 +932,7 @@ bool c_keys::InitKeyboard()
 
         if (!symbolResult)
         {
-            Log(true, "[KEYS][LEGACY] Failed to resolve gafAsyncKeyState through PDB");
+            Log(true, "[按键][旧版] 无法通过 PDB 解析 gafAsyncKeyState");
             return false;
         }
 
@@ -954,12 +954,12 @@ bool c_keys::InitKeyboard()
     }
     catch (const std::exception& ex)
     {
-        Log(true, "[KEYS][EXCEPTION] InitKeyboard std::exception: %s", ex.what());
+        Log(true, "[按键][异常] InitKeyboard 标准异常：%s", ex.what());
         return false;
     }
     catch (...)
     {
-        Log(true, "[KEYS][EXCEPTION] InitKeyboard unknown exception");
+        Log(true, "[按键][异常] InitKeyboard 未知异常");
         return false;
     }
 }
