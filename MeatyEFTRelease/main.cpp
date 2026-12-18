@@ -209,7 +209,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR pCmdLine, 
                 if (!UnityOffsetService::Instance().Load())
                     throw std::runtime_error("无法加载已验证的 Unity 偏移量：" + UnityOffsetService::Instance().LastError());
 
-                splash.SetStatus(L"Configuring services...");
+                splash.SetStatus(L"正在配置服务…");
 
                 g_DogTagAPI.setApiKey(globals::dogTagAPIKey);
 
