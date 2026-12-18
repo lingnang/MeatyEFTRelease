@@ -5733,8 +5733,29 @@ bool renderThread()
     {
         for (int weightIndex = 0; weightIndex < RadarFontWeightCount; ++weightIndex)
         {
-            ImFont* const radarFont =
+            ImFont* radarFont =
                 io.Fonts->AddFontFromFileTTF(radarFontPaths[familyIndex][weightIndex], RadarFontSize, NULL, io.Fonts->GetGlyphRangesChineseSimplifiedCommon());
+
+            if (!radarFont && familyIndex == RadarFontFamilyCount - 1)
+            {
+                static const char* const chineseRadarFallbacks[] =
+                {
+                    "C:\\Windows\\Fonts\\simhei.ttf",
+                    "C:\\Windows\\Fonts\\simsun.ttc",
+                    "C:\\Windows\\Fonts\\simkai.ttf"
+                };
+                for (const char* fallbackPath : chineseRadarFallbacks)
+                {
+                    radarFont = io.Fonts->AddFontFromFileTTF(
+                        fallbackPath,
+                        RadarFontSize,
+                        NULL,
+                        io.Fonts->GetGlyphRangesChineseSimplifiedCommon());
+                    if (radarFont)
+                        break;
+                }
+            }
+
             radarFonts[familyIndex][weightIndex] = radarFont;
 
             if (radarFont == nullptr)
