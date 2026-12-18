@@ -9,6 +9,7 @@ does not prove live-game behavior.
 
 | Area | Source behavior | Target behavior | Status |
 |---|---|---|---|
+| Execution model | Source writes predicted shot direction and weapon animation fields (silent aim) | Target `ReadOnlyAim` only moves the screen-space pointer through the input device; it does not write shot-direction or weapon-memory fields | Intentional architecture boundary; not 1:1 feature parity |
 | Target filtering | Active hostile players; excludes BTR operators | Excludes local, friend, dead, exfiltrated, BTR and same-group players | Partial: hostile/friend semantics need runtime comparison |
 | Target lock | Clears lock when target dies or becomes invalid; can relock | Clears stale instance and falls back to the current best candidate | Code fix applied; runtime lifecycle test pending |
 | Bone selection | Source Unity transform IDs | Compact `boneListIndexes` slots | Explicit legacy mapping added for supported bones |
@@ -51,7 +52,10 @@ back to Spine rather than being cast into an unrelated target enum.
 The native `aimGlobals` block takes precedence if both formats are present.
 The source repository stores this object under `dmaToolkit.aimbot` (not at
 the JSON root); the loader and regression fixture use that exact nesting.
-The following source setting still has no equivalent target behavior and is
+The source's memory-write silent-aim execution path is intentionally not
+ported into the read-only target architecture. Consequently, this branch does
+not reproduce shot-direction writes or weapon-animation field changes. The
+following source setting also has no equivalent target behavior and is
 intentionally not copied: `randomBone` (the target has no shot-index-driven
 bone switching lifecycle). Source `headshotAI` is represented by selecting Head for AI;
 this does not reproduce the source's full dynamic/random bone behavior.
