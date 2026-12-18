@@ -153,7 +153,7 @@ namespace fuserRender
 
     static inline void LogStageError(const std::string& message)
     {
-        LOGS.logError("[FUSER][RENDER] " + message);
+        LOGS.logError("[融合器][渲染] " + message);
     }
 
     template <typename Fn>
@@ -639,7 +639,7 @@ namespace fuserRender
                 entry.category = MarkerCategory::Corpse;
                 entry.corpseOwnerName = CleanText(GetRenderableCorpseOwnerLabel(loot));
                 entry.corpseHasWantedEquipment = loot.getCorpseState().hasWantedEquipment();
-                entry.markerText = "Corpse";
+                entry.markerText = "尸体";
 
                 const std::string corpseValue = FormatLootPrice(loot.getCorpseValue());
                 if (!corpseValue.empty())
@@ -954,9 +954,9 @@ namespace fuserRender
 
             if (loc.objectiveType == "plantItem" ||
                 loc.objectiveType == "plantQuestItem")
-                questText += " (PLANT)";
+                questText += "（放置）";
             else if (loc.objectiveType == "mark")
-                questText += " (MARK)";
+                questText += "（标记）";
 
             RenderStyledWorldMarker(MarkerCategory::Quest, screenPos, questText, questColour);
         }
@@ -1009,7 +1009,7 @@ namespace fuserRender
 
             const std::string statusText =
                 currentExfil.type == ExfilType::Transit
-                ? "Transit"
+                ? "转运点"
                 : exfil.getExfilStatusText(currentExfil.statusRaw);
 
             glm::vec4 statusColour = coloursGlobals::exfils;
@@ -1117,7 +1117,7 @@ namespace fuserRender
                 continue;
             }
 
-            RenderStyledWorldLabel(MarkerCategory::Grenade, glm::vec2(screenPos.x, screenPos.y + 3.0f), "NADE", coloursGlobals::grenades);
+            RenderStyledWorldLabel(MarkerCategory::Grenade, glm::vec2(screenPos.x, screenPos.y + 3.0f), "手雷", coloursGlobals::grenades);
         }
 
         if (closeGrenade)
