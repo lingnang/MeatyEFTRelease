@@ -89,12 +89,23 @@ public:
 
             if (currentDistance >= shotDistance)
             {
-                const float segmentDistance = currentDistance - glm::length(previousPosition);
-                const float lerp = segmentDistance > 0.0001f
-                    ? std::clamp((shotDistance - glm::length(previousPosition)) / segmentDistance,
-                        0.0f,
-                        1.0f)
-                    : 1.0f;
+                // Match the source's Z-axis binary search, including its
+                // 0.001 interpolation tolerance. The outer crossing test remains
+                // radial distance, as in the source implementation.
+                float lerpMin = 0.0f;
+                float lerpMax = 1.0f;
+                float lerp = 0.5f;
+                while (lerpMax - lerpMin > 0.001f)
+                {
+                    const glm::vec3 interpolated =
+                        previousPosition + (currentPosition - previousPosition) * lerp;
+                    if (interpolated.z < shotDistance)
+                        lerpMin = lerp;
+                    else
+                        lerpMax = lerp;
+                    lerp = (lerpMin + lerpMax) * 0.5f;
+                }
+
                 const glm::vec3 impactPosition = previousPosition + (currentPosition - previousPosition) * lerp;
                 const float travelTime = previousTravelTime + (time + kSimulationTimeStep - previousTravelTime) * lerp;
 
