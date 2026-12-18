@@ -108,7 +108,7 @@ public:
             lastLogByMetric[name] = now;
         }
 
-        std::string message = "[PERF] " + name + " took " + std::to_string(static_cast<int>(durationMs)) + "ms";
+        std::string message = "[性能] " + name + " 耗时 " + std::to_string(static_cast<int>(durationMs)) + "ms";
         if (!detail.empty())
             message += " (" + detail + ")";
 
