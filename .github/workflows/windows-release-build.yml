@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/chinese-i18n
+      - feature/aim-compat-port
   pull_request:
     branches:
       - master
