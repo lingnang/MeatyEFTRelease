@@ -1,6 +1,7 @@
 #include "includes.h"
 
 #include <glm/glm.hpp>
+#include <cmath>
 #include "../external/nlohmann/json.hpp"
 
 #include "render.h"
