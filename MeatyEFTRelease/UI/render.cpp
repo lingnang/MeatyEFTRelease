@@ -488,8 +488,8 @@ void renderRadarPlayerCounts()
 
     const Counter counters[] = {
         {counts.pmcs, "PMC Players", coloursGlobals::playerPMC},  {counts.playerScavs, "Player Scav", coloursGlobals::playerScav},
-        {counts.scavs, "Scav", coloursGlobals::playerAI},         {counts.bosses, "Boss", coloursGlobals::playerBoss},
-        {counts.usecs, "USEC Raiders", coloursGlobals::playerAI}, {counts.blackDivision, "Black Division", coloursGlobals::playerBlackDiv}};
+        {counts.scavs, "Scav", coloursGlobals::playerAI},         {counts.bosses, "首领", coloursGlobals::playerBoss},
+        {counts.usecs, "USEC Raiders", coloursGlobals::playerAI}, {counts.blackDivision, "黑色部门", coloursGlobals::playerBlackDiv}};
 
     constexpr float boxWidth = 34.0f;
     constexpr float boxHeight = 28.0f;
@@ -3615,7 +3615,7 @@ static void renderDebugWindow()
 
                     ImGui::EndTabItem();
                 }
-                if (ImGui::BeginTabItem("Players"))
+                if (ImGui::BeginTabItem("玩家列表"))
                 {
                     const PlayerSnapshot cacheSnapshot = registeredPlayers.getCacheSnapshot();
                     const PlayerCollection& cache = *cacheSnapshot;
@@ -3756,7 +3756,7 @@ static void renderDebugWindow()
                         ImGui::Text("修正旋转：%.2f, %.2f", player.rotation.x, player.rotation.y);
 
                         ImGui::Separator();
-                        ImGui::TextUnformatted("Pointers");
+                        ImGui::TextUnformatted("指针");
 
                         DrawPointerLine("Bone Matrix", player.playerBoneMatrixPtr);
 
@@ -4101,9 +4101,9 @@ static void renderDebugWindow()
                         {
                             ImGui::Text("坐标：%.3f, %.3f, %.3f", player.location.x, player.location.y, player.location.z);
 
-                            ImGui::Text("Distance: %dm", player.distance);
+                            ImGui::Text("距离：%d 米", player.distance);
 
-                            ImGui::Text("Rotation Raw: %.3f, %.3f", player.rotationRAW.x, player.rotationRAW.y);
+                            ImGui::Text("原始旋转：%.3f, %.3f", player.rotationRAW.x, player.rotationRAW.y);
 
                             ImGui::Text("修正旋转：%.3f, %.3f", player.rotation.x, player.rotation.y);
 
@@ -4169,7 +4169,7 @@ static void renderDebugWindow()
                             DrawPointerLine("Corpse Class", player.P_CorpseClass);
                         }
 
-                        if (ImGui::CollapsingHeader("Bones"))
+                        if (ImGui::CollapsingHeader("骨骼"))
                         {
                             ImGui::Text("骨骼指针：%zu / %zu", CountValidBonePtrs(player), player.bonePtrs.size());
 
@@ -4495,7 +4495,7 @@ static void renderDebugWindow()
 
                     ImGui::EndTabItem();
                 }
-                if (ImGui::BeginTabItem("Loot"))
+                if (ImGui::BeginTabItem("战利品"))
                 {
                     const std::vector<LootEntity> cacheLoot = Loot.getCacheLoot();
 
@@ -5170,7 +5170,7 @@ static void renderLeftIcons()
         drawList->AddText(font, noticeFontSize, textPosition, textColour, label);
 
         if (ImGui::IsMouseHoveringRect(position, bottomRight, true))
-            ImGui::SetTooltip("Detected in this raid");
+            ImGui::SetTooltip("本局战局中检测到");
 
         noticeY += noticeHeight + noticeSpacing;
     };
@@ -5179,7 +5179,7 @@ static void renderLeftIcons()
         renderRaidNotice("Black Division", coloursGlobals::playerBlackDiv);
 
     if (hasCultist)
-        renderRaidNotice("Cultist", coloursGlobals::playerBoss);
+        renderRaidNotice("邪教徒", coloursGlobals::playerBoss);
 
     if (hasBoss)
         renderRaidNotice("Boss", coloursGlobals::playerBoss);
