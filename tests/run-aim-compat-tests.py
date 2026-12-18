@@ -6,6 +6,7 @@ The test compiles the production config migration helpers and Ballistics.h,
 then checks source-level integration guards for prediction fallback and Aimview.
 """
 from pathlib import Path
+import re
 import os
 import shutil
 import subprocess
@@ -54,6 +55,10 @@ BALLISTICS = (APP / "Tarkov/Features/Aim/Ballistics.h").read_text(encoding="utf-
 assert 'std::floor(mach / 0.05f)' in BALLISTICS
 assert 'interpolated.z < shotDistance' in BALLISTICS
 assert 'lerpMax - lerpMin > 0.001f' in BALLISTICS
+g1_rows = re.findall(r"\\{\\s*([-\\d.]+)f,\\s*([-\\d.]+)f\\s*\\}", BALLISTICS)
+assert len(g1_rows) == 79
+assert tuple(map(float, g1_rows[0])) == (0.0, 0.2629)
+assert tuple(map(float, g1_rows[-1])) == (5.0, 0.4988)
 assert 'activeAimTarget->player.instance == player.instance' in AIMVIEW
 assert AIMVIEW.count('readOnlyAim.getActiveTarget()') == 1
 assert 'getCorpseState().ownerName' in AIMVIEW
