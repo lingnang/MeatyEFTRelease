@@ -138,13 +138,13 @@ namespace
         {
             if (!mem.IsDmaOperational())
             {
-                error = "Connect DMA and wait for EscapeFromTarkov.exe before resolving active-raid offsets";
+                error = "解析战局内偏移量前，请连接 DMA 并等待 EscapeFromTarkov.exe 启动";
                 return false;
             }
 
             if (!RefreshAll())
             {
-                error = "The shared DMA session could not complete its initial full cache refresh";
+                error = "共享 DMA 会话无法完成首次完整缓存刷新";
                 return false;
             }
 
@@ -156,31 +156,31 @@ namespace
             }
             if (!pid_)
             {
-                error = "EscapeFromTarkov.exe was not found. Open the game and enter an active raid before resolving";
+                error = "未找到 EscapeFromTarkov.exe。请启动游戏并进入战局后再解析";
                 return false;
             }
 
             if (!RefreshAll())
             {
-                error = "The shared DMA session could not refresh memory, translations and process information";
+                error = "共享 DMA 会话无法刷新内存、地址转换和进程信息";
                 return false;
             }
             pid_ = 0;
             pid_ = mem.GetPidFromName(kProcessName);
             if (!pid_)
             {
-                error = "EscapeFromTarkov.exe disappeared during the full refresh.";
+                error = "完整刷新期间 EscapeFromTarkov.exe 已退出。";
                 return false;
             }
 
             if (!mem.GetModuleInfo(kUnityPlayerName, moduleBase_, moduleSize_))
             {
-                error = "UnityPlayer.dll was not available in the target process";
+                error = "目标进程中不存在 UnityPlayer.dll";
                 return false;
             }
             if (!IsPointer(moduleBase_) || !moduleSize_)
             {
-                error = "UnityPlayer.dll returned invalid module information";
+                error = "UnityPlayer.dll 返回了无效的模块信息";
                 return false;
             }
             return true;
@@ -606,7 +606,7 @@ namespace
         std::filesystem::create_directories(path.parent_path(), fileError);
         if (fileError)
         {
-            error = "Could not create the configs folder: " + fileError.message();
+            error = "无法创建 configs 文件夹：" + fileError.message();
             return false;
         }
         auto temporary = path;
@@ -617,13 +617,13 @@ namespace
             output.flush();
             if (!output.good())
             {
-                error = "Could not write the temporary offsets file.";
+                error = "无法写入临时偏移量文件。";
                 return false;
             }
         }
         if (!MoveFileExW(temporary.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
         {
-            error = "Could not replace offsets.json (Windows error " + std::to_string(GetLastError()) + ")";
+            error = "无法替换 offsets.json（Windows 错误码 " + std::to_string(GetLastError()) + ")";
             std::filesystem::remove(temporary, fileError);
             return false;
         }
@@ -675,7 +675,7 @@ bool UnityOffsetService::Load()
     std::ifstream input(FilePath(), std::ios::binary);
     if (!input.is_open())
     {
-        SetStatus("Unity offsets unavailable", "configs/offsets.json was not found");
+        SetStatus("Unity 偏移量不可用", "未找到 configs/offsets.json");
         return false;
     }
 
@@ -685,7 +685,7 @@ bool UnityOffsetService::Load()
         if (document.value("schemaVersion", 0) != 2 || !document.contains("unity") ||
             !document.contains("target") || document.at("target").value("process", std::string{}) != "EscapeFromTarkov.exe" ||
             document.at("target").value("module", std::string{}) != "GameAssembly.dll")
-            throw std::runtime_error("unsupported or incomplete schema");
+            throw std::runtime_error("不支持的架构版本或架构不完整");
 
         const auto& unity = document.at("unity");
         const auto& descriptors = Descriptors();
@@ -696,14 +696,14 @@ bool UnityOffsetService::Load()
         {
             const auto& descriptor = descriptors[i];
             if (!ParseValue(unity.at(descriptor.jsonCategory).at(descriptor.jsonGroup).at(descriptor.jsonName), values[i]) || !values[i])
-                throw std::runtime_error(std::string("invalid Unity value: ") + descriptor.name);
+                throw std::runtime_error(std::string("Unity 参数值无效：") + descriptor.name);
             if (!unity.contains("resolution") || !unity.at("resolution").contains(descriptor.name))
-                throw std::runtime_error(std::string("missing Unity validation: ") + descriptor.name);
+                throw std::runtime_error(std::string("缺少 Unity 验证信息：") + descriptor.name);
             const auto& resolution = unity.at("resolution").at(descriptor.name);
             methods[i] = resolution.value("method", std::string{});
             validated[i] = resolution.value("runtimeValidated", false);
             if (methods[i].empty() || !validated[i])
-                throw std::runtime_error(std::string("unvalidated Unity value: ") + descriptor.name);
+                throw std::runtime_error(std::string("未经验证的 Unity 参数值：") + descriptor.name);
         }
         ApplyValues(values);
         {
@@ -711,12 +711,12 @@ bool UnityOffsetService::Load()
             entries_ = MakeEntries(values, methods, validated);
         }
         EftOffsetService::Instance().RefreshJsonText();
-        SetStatus("Loaded active-raid offsets from configs/offsets.json");
+        SetStatus("已从 configs/offsets.json 加载战局内偏移量");
         return true;
     }
     catch (const std::exception& exception)
     {
-        SetStatus("Unity offsets unavailable", std::string("offsets.json was rejected: ") + exception.what());
+        SetStatus("Unity 偏移量不可用", std::string("offsets.json 未通过验证：") + exception.what());
         return false;
     }
 }
@@ -725,12 +725,12 @@ bool UnityOffsetService::StartResolve()
 {
     if (EftOffsetService::Instance().IsResolving())
     {
-        SetStatus("Resolver unavailable", "Wait for the EFT SDK resolver to finish.");
+        SetStatus("解析器不可用", "请等待 EFT SDK 解析器完成。");
         return false;
     }
     if (!mem.IsDmaOperational())
     {
-        SetStatus("Resolver unavailable", "Connect DMA and wait for EscapeFromTarkov.exe before resolving active-raid offsets");
+        SetStatus("解析器不可用", "解析战局内偏移量前，请连接 DMA 并等待 EscapeFromTarkov.exe 启动");
         return false;
     }
     bool expected = false;
@@ -738,7 +738,7 @@ bool UnityOffsetService::StartResolve()
         return false;
     if (worker_.joinable())
         worker_.join();
-    SetStatus("Using the shared DMA session and performing a full refresh...");
+    SetStatus("正在使用共享 DMA 会话并执行完整刷新…");
     worker_ = std::thread([this] { ResolveWorker(); });
     return true;
 }
@@ -771,25 +771,25 @@ bool UnityOffsetService::ResolveNow()
     std::string error;
     if (!session.Open(error))
     {
-        SetStatus("Active-raid resolve failed", error);
+        SetStatus("战局内偏移量解析失败", error);
         return false;
     }
 
-    SetStatus("Resolving UnityPlayer globals from signatures...");
+    SetStatus("正在通过特征码解析 UnityPlayer 全局变量…");
     const auto gom = ResolveGom(session);
     if (!gom)
     {
-        SetStatus("Active-raid resolve failed; existing offsets were kept", "GameObjectManager could not be signature-resolved and validated against the live raid");
+        SetStatus("战局内偏移量解析失败；已保留现有偏移量", "无法通过特征码解析 GameObjectManager，或无法通过当前战局验证");
         return false;
     }
     const auto allCameras = ResolveAllCameras(session);
     if (!allCameras)
     {
-        SetStatus("Active-raid resolve failed; existing offsets were kept", "AllCameras could not be signature-resolved and validated. Make sure a raid is fully loaded");
+        SetStatus("战局内偏移量解析失败；已保留现有偏移量", "无法通过特征码解析并验证 AllCameras。请确认战局已完全加载");
         return false;
     }
 
-    SetStatus("Extracting and validating live camera member offsets...");
+    SetStatus("正在提取并验证实时摄像机成员偏移量…");
     std::vector<std::uint64_t> cameras;
     cameras.reserve(allCameras->cameras.count);
     for (std::uint32_t index = 0; index < allCameras->cameras.count; ++index)
@@ -800,13 +800,13 @@ bool UnityOffsetService::ResolveNow()
     }
     if (cameras.empty())
     {
-        SetStatus("Active-raid resolve failed; existing offsets were kept", "AllCameras did not contain any readable camera pointers");
+        SetStatus("战局内偏移量解析失败；已保留现有偏移量", "AllCameras 中没有可读取的摄像机指针");
         return false;
     }
 
-    const MemberPattern viewPattern{"Camera view-matrix getter", "E8 ? ? ? ? 48 3B 58 ? 0F 83 ? ? ? ? ? ? ? 48 8D 0C 5D ? ? ? ? 48 03 CB ? ? ? ? E8 ? ? ? ? 4C 8B C7 49 FF C0 ? ? ? ? ? 75", 0, true, 3};
-    const MemberPattern fovPattern{"Camera FOV getter", "83 B9 ? ? ? ? 02 75 ? F3 0F 10 81 ? ? ? ? C3 F3 0F 10 81 ? ? ? ? C3", 22, false, 0};
-    const MemberPattern aspectPattern{"Camera aspect getter", "E8 ? ? ? ? F3 44 0F 59 05 ? ? ? ? F3 0F 59 C6", 0, true, 4};
+    const MemberPattern viewPattern{"摄像机视图矩阵读取函数", "E8 ? ? ? ? 48 3B 58 ? 0F 83 ? ? ? ? ? ? ? 48 8D 0C 5D ? ? ? ? 48 03 CB ? ? ? ? E8 ? ? ? ? 4C 8B C7 49 FF C0 ? ? ? ? ? 75", 0, true, 3};
+    const MemberPattern fovPattern{"摄像机视场角读取函数", "83 B9 ? ? ? ? 02 75 ? F3 0F 10 81 ? ? ? ? C3 F3 0F 10 81 ? ? ? ? C3", 22, false, 0};
+    const MemberPattern aspectPattern{"摄像机宽高比读取函数", "E8 ? ? ? ? F3 44 0F 59 05 ? ? ? ? F3 0F 59 C6", 0, true, 4};
     const auto view = ResolveMember(session, viewPattern, [&](const auto value)
     {
         return std::any_of(cameras.begin(), cameras.end(), [&](const auto camera) { return ValidateMatrix(session, camera, value); });
@@ -825,7 +825,7 @@ bool UnityOffsetService::ResolveNow()
         if (!view) missing += "ViewMatrix";
         if (!fov) missing += (missing.empty() ? "" : ", ") + std::string("FOV");
         if (!aspect) missing += (missing.empty() ? "" : ", ") + std::string("AspectRatio");
-        SetStatus("Active-raid resolve failed; existing offsets were kept", "Camera offsets not resolved and live-validated: " + missing + ".");
+        SetStatus("战局内偏移量解析失败；已保留现有偏移量", "以下摄像机偏移量未能解析并通过实时验证：" + missing + ".");
         return false;
     }
 
@@ -841,8 +841,8 @@ bool UnityOffsetService::ResolveNow()
     std::array<std::string, kUnityValueCount> methods{};
     methods[Index(UnityValue::GameObjectManager)] = gom->method;
     methods[Index(UnityValue::AllCameras)] = allCameras->method;
-    methods[Index(UnityValue::LastActiveNode)] = "Detected from live GOM layout";
-    methods[Index(UnityValue::ActiveNodes)] = "Detected from live GOM layout";
+    methods[Index(UnityValue::LastActiveNode)] = "根据实时 GOM 布局检测";
+    methods[Index(UnityValue::ActiveNodes)] = "根据实时 GOM 布局检测";
     methods[Index(UnityValue::ViewMatrix)] = view->method;
     methods[Index(UnityValue::Fov)] = fov->method;
     methods[Index(UnityValue::AspectRatio)] = aspect->method;
@@ -893,7 +893,7 @@ bool UnityOffsetService::ResolveNow()
     const std::string jsonText = document.dump(2) + "\n";
     if (!WriteAtomically(FilePath(), jsonText, error))
     {
-        SetStatus("Active-raid resolve failed; existing offsets were kept", error);
+        SetStatus("战局内偏移量解析失败；已保留现有偏移量", error);
         return false;
     }
 
@@ -903,7 +903,7 @@ bool UnityOffsetService::ResolveNow()
         entries_ = MakeEntries(values, methods, validated);
     }
     EftOffsetService::Instance().RefreshJsonText();
-    SetStatus("Resolved and loaded 7 active-raid offsets");
+    SetStatus("已解析并加载 7 个战局内偏移量");
     return true;
 }
 
