@@ -2981,39 +2981,39 @@ static void renderDebugWindow()
             ImGui::SameLine();
             ImGui::Checkbox("错误", &showError);
             ImGui::SameLine();
-            ImGui::Checkbox("Pause", &pauseConsole);
+            ImGui::Checkbox("暂停", &pauseConsole);
             ImGui::SameLine();
-            ImGui::Checkbox("Auto-scroll", &autoScroll);
+            ImGui::Checkbox("自动滚动", &autoScroll);
 
             bool logSlowTimings = PerfMonitor::Instance().IsConsoleLoggingEnabled();
-            if (ImGui::Checkbox("Print slow timings", &logSlowTimings))
+            if (ImGui::Checkbox("输出慢速计时", &logSlowTimings))
                 PerfMonitor::Instance().SetConsoleLoggingEnabled(logSlowTimings);
 
             if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort))
-                ImGui::SetTooltip("Off by default. Timing events are still captured in Performance and support reports.");
+                ImGui::SetTooltip("默认关闭。计时事件仍会记录在“性能”页面和支持报告中。");
 
-            consoleFilter.Draw("Filter", 260.0f);
+            consoleFilter.Draw("筛选", 260.0f);
             ImGui::SameLine();
 
-            if (ImGui::Button("Clear Console"))
+            if (ImGui::Button("清空控制台"))
             {
                 LOGS.clearLog();
                 displayMessages.clear();
             }
 
-            ImGui::Text("%zu info  |  %zu notices  |  %zu warnings  |  %zu errors  |  %zu retained", infoCount, noticeCount, warnCount, errorCount,
+            ImGui::Text("信息 %zu  |  通知 %zu  |  警告 %zu  |  错误 %zu  |  保留 %zu 条", infoCount, noticeCount, warnCount, errorCount,
                         displayMessages.size());
 
             const std::string logPath = LOGS.getErrorLogPath().string();
-            ImGui::TextDisabled("Saved automatically: %s", logPath.empty() ? "<log path unavailable>" : logPath.c_str());
+            ImGui::TextDisabled("自动保存位置：%s", logPath.empty() ? "<日志路径不可用>" : logPath.c_str());
 
             ImGui::Separator();
 
             if (ImGui::BeginTable("DebugTable", 3, ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollY | ImGuiTableFlags_BordersInnerV, ImVec2(0.0f, 0.0f)))
             {
-                ImGui::TableSetupColumn("Time", ImGuiTableColumnFlags_WidthFixed, 70.0f);
+                ImGui::TableSetupColumn("时间", ImGuiTableColumnFlags_WidthFixed, 70.0f);
                 ImGui::TableSetupColumn("等级", ImGuiTableColumnFlags_WidthFixed, 70.0f);
-                ImGui::TableSetupColumn("Message", ImGuiTableColumnFlags_WidthStretch);
+                ImGui::TableSetupColumn("消息", ImGuiTableColumnFlags_WidthStretch);
                 ImGui::TableHeadersRow();
 
                 for (const Message& message : displayMessages)
