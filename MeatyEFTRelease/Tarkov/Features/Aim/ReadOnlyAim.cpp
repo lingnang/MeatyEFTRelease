@@ -138,28 +138,91 @@ std::optional<TargetResult> ReadOnlyAim::buildTargetResult(const Player& entity,
             now >= entity.lastWorldVelocityUpdate &&
             now - entity.lastWorldVelocityUpdate <= std::chrono::milliseconds(250);
 
-        const glm::vec3 velocity = entity.worldVelocity;
-        const float velocityLengthSq = glm::dot(velocity, velocity);
-        const bool usableVelocity = freshVelocity &&
-            std::isfinite(velocity.x) &&
-            std::isfinite(velocity.y) &&
-            std::isfinite(velocity.z) &&
-            std::isfinite(velocityLengthSq) &&
-            velocityLengthSq >= 0.01f &&
-            velocityLengthSq <= 400.0f;
+        glm::vec3 targetVelocity{};
+        bool usableVelocity = false;
+
+        if (freshVelocity)
+        {
+            const glm::vec3 candidate = entity.worldVelocity;
+            const float speedSq = glm::dot(candidate, candidate);
+            usableVelocity = std::isfinite(candidate.x) &&
+                std::isfinite(candidate.y) &&
+                std::isfinite(candidate.z) &&
+                std::isfinite(speedSq) &&
+                speedSq >= 0.01f &&
+                speedSq <= 400.0f;
+            if (usableVelocity)
+                targetVelocity = candidate;
+        }
+
+        // Match the source's >=30 ms bone-position sampling fallback. Keep the last
+        // valid sample between updates so a fast aim loop does not replace velocity
+        // with zero merely because the sampling interval has not elapsed.
+        TargetVelocitySample& sample = m_targetVelocitySamples[entity.instance];
+        if (sample.timestamp == std::chrono::steady_clock::time_point{})
+        {
+            sample.position = selectedBoneWorldPos;
+            sample.timestamp = now;
+        }
+        else if (now > sample.timestamp)
+        {
+            const float elapsed = std::chrono::duration<float>(now - sample.timestamp).count();
+            if (elapsed >= 0.03f)
+            {
+                const glm::vec3 sampled = (selectedBoneWorldPos - sample.position) / elapsed;
+                const float sampledSpeedSq = glm::dot(sampled, sampled);
+                if (std::isfinite(sampled.x) &&
+                    std::isfinite(sampled.y) &&
+                    std::isfinite(sampled.z) &&
+                    std::isfinite(sampledSpeedSq) &&
+                    sampledSpeedSq > 0.09f &&
+                    sampledSpeedSq < 400.0f)
+                {
+                    sample.velocity = sampled;
+                    sample.velocityValid = true;
+                }
+                else
+                {
+                    sample.velocityValid = false;
+                }
+                sample.position = selectedBoneWorldPos;
+                sample.timestamp = now;
+            }
+        }
+
+        if (!usableVelocity && sample.velocityValid)
+        {
+            targetVelocity = sample.velocity;
+            usableVelocity = true;
+        }
+
+        // Bound the cache and discard entries for players no longer observed.
+        if (m_targetVelocitySamples.size() > 128)
+        {
+            for (auto it = m_targetVelocitySamples.begin(); it != m_targetVelocitySamples.end();)
+            {
+                if (now < it->second.timestamp ||
+                    now - it->second.timestamp > std::chrono::seconds(5))
+                    it = m_targetVelocitySamples.erase(it);
+                else
+                    ++it;
+            }
+            if (m_targetVelocitySamples.size() > 128)
+                m_targetVelocitySamples.erase(m_targetVelocitySamples.begin());
+        }
 
         const BallisticSimulationResult simulation = BallisticsCalculator::Simulate(
             prediction.sourcePosition,
             selectedBoneWorldPos,
             prediction.ballistics);
 
-        // Prediction is an enhancement, not a target-availability gate. If velocity
-        // is stale, retain ballistic drop only; if the trajectory cannot be solved,
-        // retain the unadjusted bone position just as the source does with zero output.
+        // Prediction is an enhancement, not a target-availability gate. When the
+        // trajectory is valid, apply available movement lead and drop; otherwise
+        // retain the unadjusted bone position and keep the candidate selectable.
         if (simulation.valid)
         {
             if (usableVelocity)
-                selectedBoneWorldPos += velocity * simulation.travelTime;
+                selectedBoneWorldPos += targetVelocity * simulation.travelTime;
 
             selectedBoneWorldPos.y += simulation.dropCompensation;
         }
