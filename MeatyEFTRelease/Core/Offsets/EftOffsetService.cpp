@@ -196,7 +196,7 @@ namespace
         {
             if (!pid_ || !IsPointer(address) || !buffer || !size || size > MAXDWORD)
                 return false;
-            return mem.Read(address, buffer, size, static_cast<int>(pid_), DmaCacheMode::Uncached, "EFT offset resolver");
+            return mem.Read(address, buffer, size, static_cast<int>(pid_), DmaCacheMode::Uncached, "EFT 偏移量解析器");
         }
 
         template <typename T> bool Read(std::uint64_t address, T& value) const
@@ -217,7 +217,7 @@ namespace
                     continue;
                 requests.push_back({read.address, read.buffer, read.size});
             }
-            return !requests.empty() && mem.ReadScatter(requests.data(), requests.size(), DmaCacheMode::Uncached, "EFT offset resolver", static_cast<int>(pid_));
+            return !requests.empty() && mem.ReadScatter(requests.data(), requests.size(), DmaCacheMode::Uncached, "EFT 偏移量解析器", static_cast<int>(pid_));
         }
 
         [[nodiscard]] std::uint64_t ModuleBase() const { return moduleBase_; }
@@ -631,7 +631,7 @@ namespace
             {
                 auto& missing = descriptor.required ? requiredMissing : optionalMissing;
                 const std::string entry = std::string(descriptor.group) + "." + descriptor.name;
-                missing.push_back(entry + " (class " + descriptor.className + ")");
+                missing.push_back(entry + "（类 " + descriptor.className + ")");
                 missingClasses[descriptor.className].push_back(entry);
                 continue;
             }
@@ -658,8 +658,8 @@ namespace
             {
                 auto& missing = descriptor.required ? requiredMissing : optionalMissing;
                 const std::string entry = std::string(descriptor.group) + "." + descriptor.name;
-                missing.push_back(entry + " (field " + descriptor.fieldName + ")");
-                missingFields[classRecord->address].push_back(entry + " expects " + descriptor.fieldName);
+                missing.push_back(entry + "（字段 " + descriptor.fieldName + ")");
+                missingFields[classRecord->address].push_back(entry + "，预期 " + descriptor.fieldName);
                 missingFieldClasses.try_emplace(classRecord->address, classRecord->fullName);
             }
         }
@@ -677,7 +677,7 @@ namespace
         {
             const auto& entries = missingClasses.at(className);
             std::ostringstream detail;
-            detail << "未找到类：" << className << " (used by ";
+            detail << "未找到类：" << className << "（使用方 ";
             for (std::size_t i = 0; i < entries.size(); ++i)
                 detail << (i ? ", " : "") << entries[i];
             detail << ")";
@@ -686,12 +686,12 @@ namespace
             const auto candidates = classes.shortNames.find(ShortName(className));
             if (candidates == classes.shortNames.end() || candidates->second.empty())
             {
-                diagnostics.push_back("  Short-name candidates: none");
+                diagnostics.push_back("  短名称候选：无");
                 continue;
             }
-            diagnostics.push_back("  Short-name candidates (possible namespace/class move):");
+            diagnostics.push_back("  短名称候选（可能发生命名空间或类迁移）：");
             for (const auto& candidate : candidates->second)
-                diagnostics.push_back("    " + candidate.fullName + " [type index " + Hex(candidate.typeIndex) + "]");
+                diagnostics.push_back("    " + candidate.fullName + " [类型索引 " + Hex(candidate.typeIndex) + "]");
         }
 
         std::vector<std::uint64_t> fieldClasses;
@@ -715,9 +715,9 @@ namespace
             {
                 return left.first != right.first ? left.first < right.first : left.second < right.second;
             });
-            diagnostics.push_back("  Available fields (including inherited fields): " + std::to_string(available.size()));
+            diagnostics.push_back("  可用字段（包括继承字段）：" + std::to_string(available.size()));
             if (available.empty())
-                diagnostics.push_back("    <none read; the IL2CPP class field layout may need updating>");
+                diagnostics.push_back("    <未读取到字段；可能需要更新 IL2CPP 类字段布局>");
             else
                 for (const auto& [offset, name] : available)
                     diagnostics.push_back("    " + Hex(offset) + "  " + name);
@@ -1047,7 +1047,7 @@ void EftOffsetService::SetStatus(std::string status, std::string error)
 void EftOffsetService::BeginResolveLog()
 {
     std::lock_guard lock(mutex_);
-    resolveLog_ = "Meaty EFT full offset resolve log\nStarted: " + LogTime(true) + "\n\n";
+    resolveLog_ = "Meaty EFT 完整偏移量解析日志\n开始时间：" + LogTime(true) + "\n\n";
     resolveLogActive_ = true;
     resolveLogReady_ = false;
 }
@@ -1064,7 +1064,7 @@ void EftOffsetService::FinishResolveLog()
     std::lock_guard lock(mutex_);
     if (!resolveLogActive_)
         return;
-    resolveLog_ += "\nFinished: " + LogTime(true) + "\n";
+    resolveLog_ += "\n结束时间：" + LogTime(true) + "\n";
     resolveLogActive_ = false;
     resolveLogReady_ = true;
 }
