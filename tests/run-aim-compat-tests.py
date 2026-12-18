@@ -43,6 +43,7 @@ assert 'std::isfinite(aimGlobals::leadLatencyMs)' in AIM
 assert 'target.safeLock = silentAim.value("safeLock"' in CONFIG
 assert 'target.disableReLock = legacy.value("disableReLock"' in CONFIG
 assert 'm_relockBlocked' in AIM
+assert AIM.index('else if (!targetLockEnabled)') < AIM.index('else if (m_relockBlocked)')
 assert 'if (!refreshed || !aimGlobals::safeLock)' in AIM
 assert 'if (!freshVelocity)\n            return std::nullopt;' not in AIM
 assert 'if (aimGlobals::predictionEnabled && !prediction.enabled)' not in AIM
