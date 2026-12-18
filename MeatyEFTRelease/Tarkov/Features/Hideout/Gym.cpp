@@ -189,22 +189,22 @@ bool Gym::Update()
 
         if (!state.autoClickEnabled)
         {
-            state.autoClickStatus = "Disabled";
+            state.autoClickStatus = "已禁用";
         }
         else if (state.autoClickStatus.empty())
         {
             if (!state.inputDeviceConnected)
-                state.autoClickStatus = "Waiting for input-device connection";
+                state.autoClickStatus = "等待输入设备连接";
             else if (state.readyToStart)
-                state.autoClickStatus = "Ready - start the gym game";
+                state.autoClickStatus = "已就绪 - 请开始健身房训练";
             else if (!state.resolverReady && !state.shrinkingCircleValid)
-                state.autoClickStatus = "Preparing Gym AutoPress";
+                state.autoClickStatus = "正在准备健身房自动按压";
             else if (!state.shrinkingCircleValid || !state.workoutActive)
-                state.autoClickStatus = "Waiting for live QTE";
+                state.autoClickStatus = "等待实时 QTE";
             else if (!state.circleScaleValid)
-                state.autoClickStatus = "Waiting for valid circle scale";
+                state.autoClickStatus = "等待有效的圆环缩放比例";
             else
-                state.autoClickStatus = "Waiting for success window";
+                state.autoClickStatus = "等待成功判定区间";
         }
 
         if (!state.shrinkingCircleValid)
@@ -416,7 +416,7 @@ bool Gym::Update()
     if (!Utils::valid_pointer(shrinkingCircle))
     {
         ResetCircleTransformCache();
-        state.autoClickStatus = "Spawned QTE present; resolving live component";
+        state.autoClickStatus = "检测到已生成的 QTE；正在解析实时组件";
     }
 
     state.shrinkingCircle = shrinkingCircle;
@@ -474,7 +474,7 @@ bool Gym::Update()
     else
     {
         ResetCircleTransformCache();
-        state.autoClickStatus = "Live QTE fields could not be read";
+        state.autoClickStatus = "无法读取实时 QTE 字段";
         return finish(false);
     }
 
@@ -538,9 +538,9 @@ bool Gym::Update()
     state.predictedSuccess = state.workoutActive && state.circleScaleValid && successRangeValid &&
                              state.circleScale.x >= successMinimum && state.circleScale.x <= successMaximum;
     if (!successRangeValid)
-        state.autoClickStatus = "Invalid success window";
+        state.autoClickStatus = "成功判定区间无效";
     else if (state.workoutActive && !state.predictedSuccess)
-        state.autoClickStatus = "Waiting for success window";
+        state.autoClickStatus = "等待成功判定区间";
 
     if (shrinkingCircle != lastObservedCircle_)
     {
@@ -553,11 +553,11 @@ bool Gym::Update()
 
     if (autoClick && state.predictedSuccess && !inputDevice.IsConnected())
     {
-        state.autoClickStatus = "Success window reached; input device disconnected";
+        state.autoClickStatus = "已进入成功判定区间，但输入设备已断开";
     }
     else if (autoClick && successRisingEdge && ShouldRead(generation) && inputDevice.IsConnected())
     {
-        state.autoClickStatus = "Sending input-device left click";
+        state.autoClickStatus = "正在发送输入设备左键点击";
         const auto clickStarted = std::chrono::steady_clock::now();
         lastClickSampleAgeMilliseconds_ = std::chrono::duration<double, std::milli>(clickStarted - scaleReadStarted).count();
         state.clickAttempted = true;
@@ -568,19 +568,19 @@ bool Gym::Update()
         if (lastAutoClickSucceeded_)
         {
             ++autoClickCount_;
-            lastAutoClickEvent_ = "Left click sent at scale " + std::to_string(state.circleScale.x);
-            state.autoClickStatus = deviceName + " left click sent";
+            lastAutoClickEvent_ = "已发送左键点击，圆环缩放比例：" + std::to_string(state.circleScale.x);
+            state.autoClickStatus = deviceName + " 左键点击已发送";
         }
         else
         {
-            lastAutoClickEvent_ = deviceName + " left click failed";
+            lastAutoClickEvent_ = deviceName + " 左键点击失败";
             state.autoClickStatus = lastAutoClickEvent_;
         }
         lastPredictedSuccess_ = true;
     }
     else if (autoClick && state.predictedSuccess)
     {
-        state.autoClickStatus = "Success window already handled";
+        state.autoClickStatus = "成功判定区间已处理";
     }
     else if (!autoClick || !state.predictedSuccess)
     {
@@ -1226,17 +1226,17 @@ std::uint64_t Gym::ResolveCircleFromQteTemplates(const std::uint64_t controller,
     state.qteTemplateCircleActions = 0;
     if (!Utils::valid_pointer(controller))
     {
-        state.qteTemplateStatus = "QTEController instance unavailable";
+        state.qteTemplateStatus = "QTEController 实例不可用";
         return 0;
     }
     if (!Utils::valid_pointer(expectedClass))
     {
-        state.qteTemplateStatus = "ShrinkingCircleQTE class unresolved";
+        state.qteTemplateStatus = "无法解析 ShrinkingCircleQTE 类";
         return 0;
     }
     if (sdk::QTEController::QteTemplates == 0)
     {
-        state.qteTemplateStatus = "_qteTemplates offset not loaded";
+        state.qteTemplateStatus = "_qteTemplates 偏移量尚未加载";
         return 0;
     }
 
@@ -1245,17 +1245,17 @@ std::uint64_t Gym::ResolveCircleFromQteTemplates(const std::uint64_t controller,
     ScatterReadBatch header(mem, kGymReadMode, "Gym QTE templates");
     if (!header.Add(controller + sdk::QTEController::QteTemplates, templates) || !header.Execute())
     {
-        state.qteTemplateStatus = "_qteTemplates field read failed";
+        state.qteTemplateStatus = "_qteTemplates 字段读取失败";
         return 0;
     }
     if (!Utils::valid_pointer(templates))
     {
-        state.qteTemplateStatus = "_qteTemplates is null or invalid";
+        state.qteTemplateStatus = "_qteTemplates 为空或无效";
         return 0;
     }
     if (!mem.TryRead(templates + 0x18, count, kGymReadMode))
     {
-        state.qteTemplateStatus = "QTE template array length unreadable";
+        state.qteTemplateStatus = "无法读取 QTE 模板数组长度";
         return 0;
     }
     if (count < 0 || count > 32)
@@ -1266,7 +1266,7 @@ std::uint64_t Gym::ResolveCircleFromQteTemplates(const std::uint64_t controller,
     state.qteTemplateCount = count;
     if (count == 0)
     {
-        state.qteTemplateStatus = "No template entries";
+        state.qteTemplateStatus = "没有模板条目";
         return 0;
     }
 
@@ -1275,7 +1275,7 @@ std::uint64_t Gym::ResolveCircleFromQteTemplates(const std::uint64_t controller,
     if (!mem.Read(templates + 0x20, entries.data(), entries.size() * sizeof(QteTemplateEntry),
                   kGymReadMode, "Gym QTE template entries"))
     {
-        state.qteTemplateStatus = "Template entries unreadable";
+        state.qteTemplateStatus = "无法读取模板条目";
         return 0;
     }
 
@@ -1291,7 +1291,7 @@ std::uint64_t Gym::ResolveCircleFromQteTemplates(const std::uint64_t controller,
     }
     if (actions.empty())
     {
-        state.qteTemplateStatus = "Template array has no action pointers";
+        state.qteTemplateStatus = "模板数组中没有动作指针";
         return 0;
     }
 
@@ -1308,7 +1308,7 @@ std::uint64_t Gym::ResolveCircleFromQteTemplates(const std::uint64_t controller,
         if (!observedActions.empty())
             observedActions += ", ";
         observedActions += "type=" + std::to_string(actionTypes[index]) + ":" +
-            (className.empty() ? "unknown" : className);
+            (className.empty() ? "未知" : className);
         if (classes[index] == expectedClass)
         {
             circleTemplateMatched = true;
@@ -1325,15 +1325,15 @@ std::uint64_t Gym::ResolveCircleFromQteTemplates(const std::uint64_t controller,
                 std::isfinite(speed) && speed > 0.0f && std::isfinite(successRange.x) &&
                 std::isfinite(successRange.y) && successRange.x > 0.0f && successRange.y > 0.0f)
             {
-                state.qteTemplateStatus = "Template fields readable (not a live instance); " + observedActions;
+                state.qteTemplateStatus = "模板字段可读（不是实时实例）；" + observedActions;
                 return actions[index];
             }
-            state.qteTemplateStatus = "ShrinkingCircleQTE template matched, fields unavailable; " + observedActions;
+            state.qteTemplateStatus = "已匹配 ShrinkingCircleQTE 模板，但字段不可用；" + observedActions;
         }
     }
 
     if (!circleTemplateMatched)
-        state.qteTemplateStatus = "Read " + std::to_string(count) + " entries; actions: " + observedActions;
+        state.qteTemplateStatus = "已读取 " + std::to_string(count) + " 个条目；动作：" + observedActions;
     return 0;
 }
 
@@ -1345,7 +1345,7 @@ void Gym::ReadQteDataDiagnostics(const std::uint64_t controller, GymSnapshot& st
     state.qteDataStatus.clear();
     if (!Utils::valid_pointer(controller) || sdk::QTEController::QteDatas == 0)
     {
-        state.qteDataStatus = "Controller or _qteDatas offset unavailable";
+        state.qteDataStatus = "控制器或 _qteDatas 偏移量不可用";
         return;
     }
 
@@ -1353,14 +1353,14 @@ void Gym::ReadQteDataDiagnostics(const std::uint64_t controller, GymSnapshot& st
     if (!mem.TryRead(controller + sdk::QTEController::QteDatas, collection, kGymReadMode) ||
         !Utils::valid_pointer(collection))
     {
-        state.qteDataStatus = "_qteDatas is null or unreadable";
+        state.qteDataStatus = "_qteDatas 为空或不可读";
         return;
     }
 
     const std::string collectionType = ReadBehaviourClassName(collection);
     if (_stricmp(collectionType.c_str(), "List`1") != 0)
     {
-        state.qteDataStatus = "_qteDatas type=" + (collectionType.empty() ? "unknown" : collectionType) + " (not List<T>)";
+        state.qteDataStatus = "_qteDatas type=" + (collectionType.empty() ? "未知" : collectionType) + " (not List<T>)";
         return;
     }
 
@@ -1370,21 +1370,21 @@ void Gym::ReadQteDataDiagnostics(const std::uint64_t controller, GymSnapshot& st
         !mem.TryRead(collection + 0x18, count, kGymReadMode) || count < 0 || count > 64 ||
         (count > 0 && !Utils::valid_pointer(array)))
     {
-        state.qteDataStatus = "_qteDatas List<T> header invalid";
+        state.qteDataStatus = "_qteDatas List<T> 头部无效";
         return;
     }
 
     state.qteDataCount = count;
     if (count == 0)
     {
-        state.qteDataStatus = "_qteDatas List<T> is empty";
+        state.qteDataStatus = "_qteDatas List<T> 为空";
         return;
     }
 
     std::vector<std::uint64_t> data(static_cast<std::size_t>(count));
     if (!mem.Read(array + 0x20, data.data(), data.size() * sizeof(std::uint64_t), kGymReadMode, "Gym QTE data list"))
     {
-        state.qteDataStatus = "_qteDatas entries unreadable";
+        state.qteDataStatus = "无法读取 _qteDatas 条目";
         return;
     }
 
@@ -1923,7 +1923,7 @@ void Gym::LearnComponentLinks(const std::uint64_t managedTemplate, GymSnapshot& 
         componentLinkNative_ = 0;
         componentLinkAttempt_ = {};
         componentLinkLog_.clear();
-        state.componentLinkStatus = "Template native pointer unavailable";
+        state.componentLinkStatus = "模板原生指针不可用";
         return;
     }
 
