@@ -645,11 +645,12 @@ void ReadOnlyAim::aimTask()
         newActiveTarget.reset();
         lockedInstance = 0;
         m_relockBlocked = false;
-    } else if (m_relockBlocked) {
-        newActiveTarget.reset();
-        lockedInstance = 0;
     } else if (!targetLockEnabled) {
         newActiveTarget = liveTarget;
+        lockedInstance = 0;
+        m_relockBlocked = false;
+    } else if (m_relockBlocked) {
+        newActiveTarget.reset();
         lockedInstance = 0;
     } else {
         if (keyJustPressed)
