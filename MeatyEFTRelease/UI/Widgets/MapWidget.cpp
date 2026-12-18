@@ -41,14 +41,14 @@ void ensureSelectedMapLoaded()
     {
         failedMapId = selectedMap;
         lastFailureAt = std::chrono::steady_clock::now();
-        LOGS.logError("[MAP] Failed to load map textures for: " + selectedMap);
+        LOGS.logError("[地图] 加载地图纹理失败：" + selectedMap);
         return;
     }
 
     loadedMapId = selectedMap;
     failedMapId.clear();
 
-    LOGS.logInfo("[MAP] Loaded map textures for: " + selectedMap);
+    LOGS.logInfo("[地图] 已加载地图纹理：" + selectedMap);
 }
 
 void renderMapDetails()
