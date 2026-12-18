@@ -141,7 +141,7 @@ void ShowGameItemListTable(LootFilters& currentLootFilter) {
 
     if (ImGui::BeginTable("GameItemListTable", 4, ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollY | ImGuiTableFlags_Sortable, tableSize)) {
         // Set up the table columns
-        ImGui::TableSetupColumn("Item Name", ImGuiTableColumnFlags_WidthFixed, 370.f);
+        ImGui::TableSetupColumn("物品名称", ImGuiTableColumnFlags_WidthFixed, 370.f);
         ImGui::TableSetupColumn("商人价", ImGuiTableColumnFlags_WidthFixed, 60.f);
         ImGui::TableSetupColumn("市场价", ImGuiTableColumnFlags_WidthFixed, 60.f);
         ImGui::TableSetupColumn("添加", ImGuiTableColumnFlags_WidthFixed, 50.f);
@@ -337,9 +337,9 @@ static void DrawLootListDebugTable(std::vector<LootEntity*>& rows, const char* t
         return;
     }
 
-    ImGui::TableSetupColumn("Wanted", ImGuiTableColumnFlags_WidthFixed, 52.0f);
+    ImGui::TableSetupColumn("愿望清单", ImGuiTableColumnFlags_WidthFixed, 52.0f);
     ImGui::TableSetupColumn("强制", ImGuiTableColumnFlags_WidthFixed, 46.0f);
-    ImGui::TableSetupColumn("Short Name", ImGuiTableColumnFlags_WidthStretch, 220.0f);
+    ImGui::TableSetupColumn("简称", ImGuiTableColumnFlags_WidthStretch, 220.0f);
     ImGui::TableSetupColumn("BSG ID", ImGuiTableColumnFlags_WidthStretch, 260.0f);
     ImGui::TableSetupColumn("信息", ImGuiTableColumnFlags_WidthFixed, 30.0f);
     ImGui::TableHeadersRow();
@@ -365,8 +365,8 @@ static void DrawLootListDebugTable(std::vector<LootEntity*>& rows, const char* t
         {
             ImGui::SetTooltip(
                 loot->filterWanted
-                    ? "Wanted by an active loot rule"
-                    : "Currently shown on the radar");
+                    ? "已被启用的战利品规则标记为需要"
+                    : "当前已显示在雷达上");
         }
 
         // Only items not selected by an active rule can be forced manually.
@@ -389,8 +389,8 @@ static void DrawLootListDebugTable(std::vector<LootEntity*>& rows, const char* t
         if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
             ImGui::SetTooltip(
                 forceLocked
-                    ? "Items selected by active rules cannot be force-changed"
-                    : "Force this individual item to display");
+                    ? "已被启用规则选中的物品无法强制更改"
+                    : "强制显示此物品");
 
         // Short Name
         ImGui::TableSetColumnIndex(2);
@@ -635,7 +635,7 @@ static void DrawRaidLootWindow(std::vector<LootEntity>& lootCache)
     }
 
     ImGui::TableSetupColumn("物品", ImGuiTableColumnFlags_WidthStretch);
-    ImGui::TableSetupColumn("Wanted", ImGuiTableColumnFlags_WidthFixed, 56.0f);
+    ImGui::TableSetupColumn("愿望清单", ImGuiTableColumnFlags_WidthFixed, 56.0f);
     ImGui::TableSetupColumn("##map", ImGuiTableColumnFlags_WidthFixed, 42.0f);
     ImGui::TableHeadersRow();
 
@@ -681,10 +681,10 @@ static void DrawRaidLootWindow(std::vector<LootEntity>& lootCache)
         {
             ImGui::SetTooltip(
                 group.filterWanted
-                    ? "Items selected by active rules cannot be force-changed"
+                    ? "已被启用规则选中的物品无法强制更改"
                     : group.wanted
-                        ? "Wanted by an active rule"
-                        : "Force the closest instance in this group to display");
+                        ? "已被启用的规则标记为需要"
+                        : "强制显示此分组中距离最近的实例");
         }
 
         ImGui::TableSetColumnIndex(2);
@@ -709,8 +709,8 @@ static void DrawRaidLootWindow(std::vector<LootEntity>& lootCache)
         {
             ImGui::SetTooltip(
                 group.canFocus
-                    ? "Center the map on the closest matching loot item"
-                    : "This item does not have a valid raid position yet");
+                    ? "将地图中心移动到最近的匹配物品"
+                    : "此物品暂时没有有效的战局坐标");
         }
 
         ImGui::PopID();
@@ -802,7 +802,7 @@ void renderLootFiltersMenu()
             ImGui::SetCursorPos(ImVec2(panelMargin, topPanelY));
 
             // draw window frame
-            customChildWindowWithTitle(" Display & price ", ImVec2(leftPanelWidth, topPanelHeight));
+            customChildWindowWithTitle(" 显示与价格 ", ImVec2(leftPanelWidth, topPanelHeight));
 
             //draw inside window
             ImGui::SetCursorPos(ImVec2(leftContentX, 60.0f));
@@ -843,7 +843,7 @@ void renderLootFiltersMenu()
             ImGui::SameLine(0.0f, 0.0f);
             ImGui::SetCursorPosX(leftToggleX + 31.0f);
             ImGui::PushItemWidth(74.0f);
-            if (ImGui::Combo("##LootValuePriceSource", &lootGlobals::lootValuePriceSource, "Market\0Trader\0")) configManager.SaveConfig();
+            if (ImGui::Combo("##LootValuePriceSource", &lootGlobals::lootValuePriceSource, "市场价\0商人价\0")) configManager.SaveConfig();
             ImGui::PopItemWidth();
 
             if (ImGui::IsItemHovered())
@@ -862,7 +862,7 @@ void renderLootFiltersMenu()
 
             if (lootValueSlider("物品价值", "##lootValueThreshold", &lootGlobals::valueLootFrom))
                 configManager.SaveConfig();
-            if (lootValueSlider("Equipment", "##equipmentValueThreshold", &lootGlobals::valueLootFromEquip))
+            if (lootValueSlider("装备", "##equipmentValueThreshold", &lootGlobals::valueLootFromEquip))
                 configManager.SaveConfig();
             
 
@@ -877,7 +877,7 @@ void renderLootFiltersMenu()
 
             static bool categoryPopupOpen = false;
             const std::string categoryButtonLabel =
-                "Categories (" +
+                "类别（" +
                 std::to_string(lootGlobals::selectedLootCategories.size()) +
                 ")";
 
@@ -900,28 +900,28 @@ void renderLootFiltersMenu()
 
                 ContainerOption options[] =
                 {
-                    { "Drawer",        &lootGlobals::drawDrawer },
-                    { "Duffle",        &lootGlobals::drawDuffle },
-                    { "Safe",          &lootGlobals::drawSafe },
-                    { "Weapon Box",    &lootGlobals::drawWeaponBox },
-                    { "Tech Crate",    &lootGlobals::drawTechCrate },
-                    { "Ration Crate",  &lootGlobals::drawRationCrate },
-                    { "Medical Crate", &lootGlobals::drawMedicalCrate },
-                    { "Jacket",        &lootGlobals::drawJacket },
-                    { "Med Package",   &lootGlobals::drawMedPackage },
-                    { "Med Box",       &lootGlobals::drawMedBox },
-                    { "Toolbox",       &lootGlobals::drawToolbox },
-                    { "Grenade Box",   &lootGlobals::drawGrenadeBox },
-                    { "Buried Stash",  &lootGlobals::drawBuriedStash },
-                    { "Ground Cache",  &lootGlobals::drawGroundCache },
-                    { "Wooden Crate",  &lootGlobals::drawWoodenCrate },
-                    { "Suitcase",      &lootGlobals::drawSuitcase },
-                    { "Ammo Box",      &lootGlobals::drawAmmoBox },
-                    { "Dead Body",     &lootGlobals::drawDeadBody },
-                    { "PC Block",      &lootGlobals::drawPCBlock },
-                    { "Register",      &lootGlobals::drawRegister },
-                    { "Airdrop",       &lootGlobals::drawAirDrops },
-                    // { "Xmas Loot",   &Loot.drawXmas },
+                    { "抽屉",        &lootGlobals::drawDrawer },
+                    { "行李袋",        &lootGlobals::drawDuffle },
+                    { "保险箱",          &lootGlobals::drawSafe },
+                    { "武器箱",    &lootGlobals::drawWeaponBox },
+                    { "科技物资箱",    &lootGlobals::drawTechCrate },
+                    { "口粮箱",  &lootGlobals::drawRationCrate },
+                    { "医疗箱", &lootGlobals::drawMedicalCrate },
+                    { "夹克",        &lootGlobals::drawJacket },
+                    { "医疗包",   &lootGlobals::drawMedPackage },
+                    { "医疗箱",       &lootGlobals::drawMedBox },
+                    { "工具箱",       &lootGlobals::drawToolbox },
+                    { "手雷箱",   &lootGlobals::drawGrenadeBox },
+                    { "埋藏储藏点",  &lootGlobals::drawBuriedStash },
+                    { "地面储藏箱",  &lootGlobals::drawGroundCache },
+                    { "木箱",  &lootGlobals::drawWoodenCrate },
+                    { "手提箱",      &lootGlobals::drawSuitcase },
+                    { "弹药箱",      &lootGlobals::drawAmmoBox },
+                    { "尸体",     &lootGlobals::drawDeadBody },
+                    { "电脑机箱",      &lootGlobals::drawPCBlock },
+                    { "收银机",      &lootGlobals::drawRegister },
+                    { "空投",       &lootGlobals::drawAirDrops },
+                    // { "圣诞物资",   &Loot.drawXmas },
                 };
 
                 const int optionCount = sizeof(options) / sizeof(options[0]);
@@ -1011,7 +1011,7 @@ void renderLootFiltersMenu()
                 }
 
                 ImGui::SameLine();
-                ImGui::Text("%zu selected", lootGlobals::selectedLootCategories.size());
+                ImGui::Text("已选择 %zu 项", lootGlobals::selectedLootCategories.size());
 
                 struct LootCategoryGroup
                 {
@@ -1241,7 +1241,7 @@ void renderLootFiltersMenu()
                         if (ImGui::BeginTable("##wishlist_table", 2, ImGuiTableFlags_RowBg | ImGuiTableFlags_Borders | ImGuiTableFlags_ScrollY))
                         {
                             ImGui::TableSetupColumn("BSG ID", ImGuiTableColumnFlags_WidthStretch, 0.55f);
-                            ImGui::TableSetupColumn("Short Name", ImGuiTableColumnFlags_WidthStretch, 0.45f);
+                            ImGui::TableSetupColumn("简称", ImGuiTableColumnFlags_WidthStretch, 0.45f);
                             ImGui::TableHeadersRow();
 
                             for (const auto& wishList : wishListData)
@@ -1384,7 +1384,7 @@ void renderLootFiltersMenu()
                                 ImGuiTableFlags_ScrollY |
                                 ImGuiTableFlags_Resizable))
                             {
-                                ImGui::TableSetupColumn("Wanted", ImGuiTableColumnFlags_WidthFixed, 40.0f);
+                                ImGui::TableSetupColumn("愿望清单", ImGuiTableColumnFlags_WidthFixed, 40.0f);
                                 ImGui::TableSetupColumn("名称", ImGuiTableColumnFlags_WidthStretch, 0.35f);
                                 ImGui::TableSetupColumn("BSG ID", ImGuiTableColumnFlags_WidthStretch, 0.65f);
                                 ImGui::TableHeadersRow();
@@ -1425,8 +1425,8 @@ void renderLootFiltersMenu()
                                     {
                                         ImGui::SetTooltip(
                                             forceLocked
-                                                ? "Items selected by active rules cannot be force-changed"
-                                                : "Force this individual item to display");
+                                                ? "已被启用规则选中的物品无法强制更改"
+                                                : "强制显示此物品");
                                     }
 
                                     ImGui::TableSetColumnIndex(1);
@@ -1479,7 +1479,7 @@ void renderLootFiltersMenu()
                                 ImGuiTableFlags_ScrollY |
                                 ImGuiTableFlags_Resizable))
                             {
-                                ImGui::TableSetupColumn("Short Name", ImGuiTableColumnFlags_WidthStretch, 0.35f);
+                                ImGui::TableSetupColumn("简称", ImGuiTableColumnFlags_WidthStretch, 0.35f);
                                 ImGui::TableSetupColumn("BSG ID", ImGuiTableColumnFlags_WidthStretch, 0.65f);
                                 ImGui::TableHeadersRow();
 
@@ -1559,7 +1559,7 @@ void renderLootFiltersMenu()
                         ImGui::EndTabItem();
                     }
 
-                    if (ImGui::BeginTabItem("Wanted"))
+                    if (ImGui::BeginTabItem("愿望清单"))
                     {
                         ImGui::Separator();
                         DrawLootListDebugTable(wantedRows, "##debugLootWantedTable");
@@ -1594,7 +1594,7 @@ void renderLootFiltersMenu()
             ImGui::SetCursorPos(ImVec2(rightPanelX + rightPanelWidth - 100.0f, topPanelY + 10.0f));
 
             // Button to open the add filter popup
-            if (ImGui::Button("+ Add Filter", ImVec2(90, 29))) {
+            if (ImGui::Button("＋ 添加筛选规则", ImVec2(90, 29))) {
                 addFilterPopupOpen = true;
             }
 
@@ -1695,7 +1695,7 @@ void renderLootFiltersMenu()
 
                 ImGui::SetCursorPos(ImVec2(windowSize.x - 100.0f, bottomPanelY + 10.0f));
 
-                if (ImGui::Button("+ Add Loot", ImVec2(90, 29))) {
+                if (ImGui::Button("＋ 添加物品", ImVec2(90, 29))) {
                     addLootPopupOpen = true;
                 }
 
@@ -1709,7 +1709,7 @@ void renderLootFiltersMenu()
 
                 if (ImGui::BeginTable("##LootInFilter", 4, ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollY | ImGuiTableFlags_Sortable, tableSize)) {
                     // Set up the table columns
-                    ImGui::TableSetupColumn("Item Name", ImGuiTableColumnFlags_WidthFixed, 470.f);
+                    ImGui::TableSetupColumn("物品名称", ImGuiTableColumnFlags_WidthFixed, 470.f);
                     ImGui::TableSetupColumn("商人价", ImGuiTableColumnFlags_WidthFixed, 60.f);
                     ImGui::TableSetupColumn("市场价", ImGuiTableColumnFlags_WidthFixed, 60.f);
                     ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, 50.f);
