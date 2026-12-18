@@ -427,11 +427,11 @@ void drawWidgetTopLoot()
         if (ImGui::BeginTable("##toploot", 6, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV))
         {
             ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, 32.0f);
-            ImGui::TableSetupColumn("Qty", ImGuiTableColumnFlags_WidthFixed, 45.0f);
-            ImGui::TableSetupColumn("Name", ImGuiTableColumnFlags_WidthFixed, 180.0f);
-            ImGui::TableSetupColumn("Trader", ImGuiTableColumnFlags_WidthFixed, 90.0f);
-            ImGui::TableSetupColumn("Market", ImGuiTableColumnFlags_WidthFixed, 90.0f);
-            ImGui::TableSetupColumn("Distance", ImGuiTableColumnFlags_WidthFixed, 70.0f);
+            ImGui::TableSetupColumn("数量", ImGuiTableColumnFlags_WidthFixed, 45.0f);
+            ImGui::TableSetupColumn("名称", ImGuiTableColumnFlags_WidthFixed, 180.0f);
+            ImGui::TableSetupColumn("商人价", ImGuiTableColumnFlags_WidthFixed, 90.0f);
+            ImGui::TableSetupColumn("市场价", ImGuiTableColumnFlags_WidthFixed, 90.0f);
+            ImGui::TableSetupColumn("距离", ImGuiTableColumnFlags_WidthFixed, 70.0f);
             ImGui::TableHeadersRow();
 
             for (int i = 0; i < (int)topLoot.size(); i++)
@@ -489,7 +489,7 @@ void drawWidgetTopLoot()
                 if (ImGui::IsItemHovered())
                 {
                     ImGui::SetTooltip(
-                        "Focus the closest instance and force it only when needed: %s",
+                        "聚焦最近的实例，并仅在需要时强制显示：%s",
                         loot.shortName.c_str());
                 }
 
@@ -545,7 +545,7 @@ void drawWidgetPlayers()
     if (!appMenu::widgetPlayers)
         return;
 
-    const std::string windowNameMain = "Active Players";
+    const std::string windowNameMain = "当前玩家";
     const ImGuiWindowFlags flags =
         ImGuiWindowFlags_NoCollapse |
         ImGuiWindowFlags_NoResize |
@@ -617,15 +617,15 @@ void drawWidgetPlayers()
             ImGuiTableFlags_NoSavedSettings,
             ImVec2(0.0f, tableHeight)))
         {
-            ImGui::TableSetupColumn("Group", ImGuiTableColumnFlags_WidthFixed, 32.0f);
-            ImGui::TableSetupColumn("Name", ImGuiTableColumnFlags_WidthFixed, 145.0f);
-            ImGui::TableSetupColumn("Item", ImGuiTableColumnFlags_WidthFixed, 165.0f);
-            ImGui::TableSetupColumn("LvL", ImGuiTableColumnFlags_WidthFixed, 32.0f);
-            ImGui::TableSetupColumn("KD(PKD)", ImGuiTableColumnFlags_WidthFixed, 65.0f);
-            ImGui::TableSetupColumn("Hours", ImGuiTableColumnFlags_WidthFixed, 50.0f);
-            ImGui::TableSetupColumn("Value", ImGuiTableColumnFlags_WidthFixed, 60.0f);
-            ImGui::TableSetupColumn("Container", ImGuiTableColumnFlags_WidthFixed, 110.0f);
-            ImGui::TableSetupColumn("Distance", ImGuiTableColumnFlags_WidthFixed, 70.0f);
+            ImGui::TableSetupColumn("小队", ImGuiTableColumnFlags_WidthFixed, 32.0f);
+            ImGui::TableSetupColumn("名称", ImGuiTableColumnFlags_WidthFixed, 145.0f);
+            ImGui::TableSetupColumn("物品", ImGuiTableColumnFlags_WidthFixed, 165.0f);
+            ImGui::TableSetupColumn("等级", ImGuiTableColumnFlags_WidthFixed, 32.0f);
+            ImGui::TableSetupColumn("KD（PKD）", ImGuiTableColumnFlags_WidthFixed, 65.0f);
+            ImGui::TableSetupColumn("游戏时长", ImGuiTableColumnFlags_WidthFixed, 50.0f);
+            ImGui::TableSetupColumn("价值", ImGuiTableColumnFlags_WidthFixed, 60.0f);
+            ImGui::TableSetupColumn("容器", ImGuiTableColumnFlags_WidthFixed, 110.0f);
+            ImGui::TableSetupColumn("距离", ImGuiTableColumnFlags_WidthFixed, 70.0f);
             ImGui::TableHeadersRow();
 
             for (const auto& cache : playerSnapshot)
@@ -710,8 +710,8 @@ void drawWidgetPlayers()
                 if (ImGui::IsItemHovered())
                 {
                     ImGui::BeginTooltip();
-                    ImGui::TextUnformatted("Edit group ID");
-                    ImGui::TextUnformatted("Blank or '-' clears group");
+                    ImGui::TextUnformatted("编辑小队 ID");
+                    ImGui::TextUnformatted(NaN);
                     ImGui::EndTooltip();
                 }
 
@@ -740,12 +740,12 @@ void drawWidgetPlayers()
                     ImGui::PopStyleColor();
 
                 if (ImGui::IsItemHovered())
-                    ImGui::SetTooltip(isFollowed ? "Stop following" : cache.isLocal ? "Follow local player" : "Follow this player");
+                    ImGui::SetTooltip(isFollowed ? "停止跟随" : cache.isLocal ? "跟随本地玩家" : "跟随此玩家");
 
                 ImGui::SameLine(0.0f, 5.0f);
 
                 if (cache.isLocal)
-                    ImGui::TextUnformatted("LocalPlayer");
+                    ImGui::TextUnformatted("本地玩家");
                 else
                     ImGui::TextUnformatted(cache.name.c_str());
 
@@ -754,9 +754,9 @@ void drawWidgetPlayers()
                 {
                     ImGui::BeginTooltip();
                     if (!cache.equipmentDogTagProfileId.empty())
-                        ImGui::Text("Equipment ProfileID: %s", cache.equipmentDogTagProfileId.c_str());
+                        ImGui::Text("装备档案 ID：%s", cache.equipmentDogTagProfileId.c_str());
                     if (!cache.profileId.empty())
-                        ImGui::Text("Player ProfileID: %s", cache.profileId.c_str());
+                        ImGui::Text("玩家档案 ID：%s", cache.profileId.c_str());
                     ImGui::EndTooltip();
                 }
 
@@ -1291,9 +1291,9 @@ void drawWidgetExfils()
 
 
         if (ImGui::BeginTable("##exfils", 3, ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollY)) {
-            ImGui::TableSetupColumn("Name", ImGuiTableColumnFlags_WidthFixed, 200.0f);
-            ImGui::TableSetupColumn("Status", ImGuiTableColumnFlags_WidthFixed, 75.f);
-            ImGui::TableSetupColumn("Distance", ImGuiTableColumnFlags_WidthFixed);
+            ImGui::TableSetupColumn("名称", ImGuiTableColumnFlags_WidthFixed, 200.0f);
+            ImGui::TableSetupColumn("状态", ImGuiTableColumnFlags_WidthFixed, 75.f);
+            ImGui::TableSetupColumn("距离", ImGuiTableColumnFlags_WidthFixed);
             ImGui::TableHeadersRow();
 
 
