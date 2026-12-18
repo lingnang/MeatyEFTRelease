@@ -1642,7 +1642,7 @@ static void renderMenuSettings()
                 g_DogTagAPI.setApiKey(globals::dogTagAPIKey);
                 configManager.SaveConfig();
                 apiKeyChecked = false;
-                apiKeyStatus = "Saved â€” not checked";
+                apiKeyStatus = "已保存，尚未检查";
                 apiKeyError.clear();
             }
             ImGui::SameLine();
@@ -1942,7 +1942,7 @@ static void renderMenuSettings()
                 saveIfChanged(menuLayout::SliderIntRow("Friends length", "friendAimLine", &radarGlobals::friendAimLine, 4, 500, "%d px"));
                 saveIfChanged(menuLayout::SliderIntRow("Enemies length", "enemyAimLine", &radarGlobals::enemyAimLine, 4, 500, "%d px"));
                 saveIfChanged(menuLayout::ToggleFloatSliderRow("Extend aimlines", "aimLineTargets", &radarGlobals::drawAimLineTargets, "Target angle",
-                                                               &radarGlobals::aimLineTargetAngle, 1.0f, 20.0f, "%.1fÂ°", true));
+                                                               &radarGlobals::aimLineTargetAngle, 1.0f, 20.0f, "%.1f°", true));
 
                 ImGui::BeginDisabled(!radarGlobals::drawAimLineTargets);
                 saveIfChanged(menuLayout::SliderIntRow("Looking at you range", "aimTargetRange", &radarGlobals::aimLineTargetMaxDistance, 10, 2000, "%d m"));
