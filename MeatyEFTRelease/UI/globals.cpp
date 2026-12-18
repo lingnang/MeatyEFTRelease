@@ -329,6 +329,8 @@ int espGlobals::getLootDrawDistance(const LootEntity& loot)
 
 bool aimGlobals::aimEnabled = false;
 bool aimGlobals::predictionEnabled = false;
+bool aimGlobals::disableReLock = false;
+bool aimGlobals::safeLock = false;
 float aimGlobals::leadLatencyMs = 30.0f;
 float aimGlobals::leadScale = 1.0f;
 float aimGlobals::aimFOV = 50.f;
