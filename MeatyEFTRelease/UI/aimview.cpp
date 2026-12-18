@@ -936,90 +936,19 @@ void AimViewWidget::DrawLoot(ImDrawList* drawList) {
         const MarkerCategory markerCategory = isCorpse ? MarkerCategory::Corpse : (isQuestItem ? MarkerCategory::Quest : MarkerCategory::Loot);
         const glm::vec4 aimViewColour = isQuestItem ? coloursGlobals::questMarker : (isCorpse ? coloursGlobals::playerCorpse : loot.color);
         std::string aimViewName = CleanText(GetLootDisplayName(loot));
+        if (isCorpse)
+        {
+            const std::string ownerName = CleanText(loot.getCorpseState().ownerName);
+            if (!ownerName.empty())
+                aimViewName += "\n" + ownerName;
+        }
         if (aimViewName.empty())
             aimViewName = isCorpse ? "尸体" : "战利品";
         const MarkerStyle aimViewStyle = appearanceManager.GetStyle(markerCategory);
         DrawRadarMarkerShape(drawList, widgetPosition, 0.0f, markerCategory, aimViewColour, 0.75f);
         DrawRadarStyledText(drawList, ImGui::GetFont(), ImVec2(widgetPosition.x,
             widgetPosition.y + (aimViewStyle.radar.size * 0.75f) + 3.0f), markerCategory, aimViewColour, aimViewName.c_str(), 0.80f, true);
-        continue;
 
-        const glm::vec4& lootColour = isQuestItem
-            ? coloursGlobals::questMarker
-            : loot.color;
-
-        const ImU32 drawColour = ImGui::ColorConvertFloat4ToU32(ImVec4(
-                    lootColour.r,
-                    lootColour.g,
-                    lootColour.b,
-                    lootColour.a
-                )
-            );
-
-        std::string lootName = CleanText(GetLootDisplayName(loot));
-
-        if (isCorpse)
-        {
-            const std::string ownerName = CleanText(
-                loot.getCorpseState().ownerName);
-
-            if (!ownerName.empty())
-                lootName += "\n" + ownerName;
-        }
-
-        if (lootName.empty())
-            continue;
-
-        constexpr float dotRadius = 2.5f;
-        constexpr float fontSize = 11.0f;
-        constexpr float textSpacing = 4.0f;
-
-        drawList->AddCircleFilled(
-            widgetPosition,
-            dotRadius + 1.0f,
-            IM_COL32(0, 0, 0, 210)
-        );
-
-        drawList->AddCircleFilled(
-            widgetPosition,
-            dotRadius,
-            drawColour
-        );
-
-        const ImVec2 textSize = ImGui::GetFont()->CalcTextSizeA(
-                fontSize,
-                FLT_MAX,
-                0.0f,
-                lootName.c_str()
-            );
-
-        const ImVec2 textPosition = ImVec2(
-            widgetPosition.x -
-            textSize.x * 0.5f,
-
-            widgetPosition.y +
-            dotRadius +
-            textSpacing
-        );
-
-        drawList->AddText(
-            ImGui::GetFont(),
-            fontSize,
-            ImVec2(
-                textPosition.x + 1.0f,
-                textPosition.y + 1.0f
-            ),
-            IM_COL32(0, 0, 0, 220),
-            lootName.c_str()
-        );
-
-        drawList->AddText(
-            ImGui::GetFont(),
-            fontSize,
-            textPosition,
-            drawColour,
-            lootName.c_str()
-        );
     }
 }
 
@@ -1081,73 +1010,6 @@ void AimViewWidget::DrawContainers(ImDrawList* drawList) {
         DrawRadarMarkerShape(drawList, widgetPosition, 0.0f, MarkerCategory::Container, aimViewColour, 0.75f);
         DrawRadarStyledText(drawList, ImGui::GetFont(), ImVec2(widgetPosition.x,
             widgetPosition.y + (aimViewStyle.radar.size * 0.75f) + 3.0f), MarkerCategory::Container, aimViewColour, aimViewName.c_str(), 0.80f, true);
-        continue;
 
-        const glm::vec4& containerColour = loot.color;
-
-        const ImU32 drawColour = ImGui::ColorConvertFloat4ToU32(
-                ImVec4(
-                    containerColour.r,
-                    containerColour.g,
-                    containerColour.b,
-                    containerColour.a
-                )
-            );
-
-        std::string containerName =
-            CleanText(loot.shortName);
-
-        if (containerName.empty()) {
-            containerName = loot.isAirdrop()
-                ? "空投"
-                : "容器";
-        }
-
-        constexpr float dotRadius = 3.0f;
-        constexpr float fontSize = 11.0f;
-        constexpr float textSpacing = 4.0f;
-
-        drawList->AddCircleFilled(
-            widgetPosition,
-            dotRadius + 1.0f,
-            IM_COL32(0, 0, 0, 210)
-        );
-
-        drawList->AddCircleFilled(
-            widgetPosition,
-            dotRadius,
-            drawColour
-        );
-
-        const ImVec2 textSize = ImGui::GetFont()->CalcTextSizeA(
-                fontSize,
-                FLT_MAX,
-                0.0f,
-                containerName.c_str()
-            );
-
-        const ImVec2 textPosition = ImVec2(
-            widgetPosition.x - textSize.x * 0.5f,
-            widgetPosition.y + dotRadius + textSpacing
-        );
-
-        drawList->AddText(
-            ImGui::GetFont(),
-            fontSize,
-            ImVec2(
-                textPosition.x + 1.0f,
-                textPosition.y + 1.0f
-            ),
-            IM_COL32(0, 0, 0, 220),
-            containerName.c_str()
-        );
-
-        drawList->AddText(
-            ImGui::GetFont(),
-            fontSize,
-            textPosition,
-            drawColour,
-            containerName.c_str()
-        );
     }
 }
