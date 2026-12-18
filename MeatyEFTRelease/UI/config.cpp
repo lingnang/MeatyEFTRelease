@@ -696,8 +696,8 @@ void to_json(nlohmann::json& j, const aimGlobals& a) {
 void from_json(const nlohmann::json& j, aimGlobals& a) {
     a.aimEnabled = j.value("aimEnabled", a.aimEnabled);
     a.predictionEnabled = j.value("predictionEnabled", a.predictionEnabled);
-    a.aimFOV = j.value("aimFOV", a.aimFOV);
-    a.aimDistance = j.value("aimDistance", a.aimDistance);
+    a.aimFOV = std::clamp(j.value("aimFOV", a.aimFOV), 1.0f, 200.0f);
+    a.aimDistance = std::clamp(j.value("aimDistance", a.aimDistance), 1, 2000);
     const int aiBone = j.value("aiBone", static_cast<int>(a.aiBone));
     const int pmcBone = j.value("pmcBone", static_cast<int>(a.pmcBone));
     constexpr int maxConfiguredBone = static_cast<int>(boneListIndexes::RToe);
@@ -709,18 +709,18 @@ void from_json(const nlohmann::json& j, aimGlobals& a) {
     a.aimClosestBoneToFireport =
         j.value("aimClosestBoneToFireport", a.aimClosestBoneToFireport);
     a.aimWeightedBoneZones = j.value("aimWeightedBoneZones", a.aimWeightedBoneZones);
-    a.headZonePercent = j.value("headZonePercent", a.headZonePercent);
-    a.centerZonePercent = j.value("centerZonePercent", a.centerZonePercent);
-    a.lowerZonePercent = j.value("lowerZonePercent", a.lowerZonePercent);
+    a.headZonePercent = std::clamp(j.value("headZonePercent", a.headZonePercent), 0, 100);
+    a.centerZonePercent = std::clamp(j.value("centerZonePercent", a.centerZonePercent), 0, 100);
+    a.lowerZonePercent = std::clamp(j.value("lowerZonePercent", a.lowerZonePercent), 0, 100);
     a.aiIgnoreClosestBone = j.value("aiIgnoreClosestBone", a.aiIgnoreClosestBone);
     a.pmcIgnoreClosestBone = j.value("pmcIgnoreClosestBone", a.pmcIgnoreClosestBone);
     const int targetMode = j.value("targetMode", static_cast<int>(a.targetMode));
     if (targetMode >= static_cast<int>(TargetMode::FOV) &&
         targetMode <= static_cast<int>(TargetMode::CQB))
         a.targetMode = static_cast<TargetMode>(targetMode);
-    a.aimSmooth = j.value("aimSmooth", a.aimSmooth);
-    a.aimSpeedPixelsPerSecond = j.value("aimSpeedPixelsPerSecond", a.aimSpeedPixelsPerSecond);
-    a.aimDeadzonePixels = j.value("aimDeadzonePixels", a.aimDeadzonePixels);
+    a.aimSmooth = std::clamp(j.value("aimSmooth", a.aimSmooth), 1.0f, 1000.0f);
+    a.aimSpeedPixelsPerSecond = std::clamp(j.value("aimSpeedPixelsPerSecond", a.aimSpeedPixelsPerSecond), 1.0f, 10000.0f);
+    a.aimDeadzonePixels = std::clamp(j.value("aimDeadzonePixels", a.aimDeadzonePixels), 0.1f, 1000.0f);
     a.showAimFovRing = j.value("showAimFovRing", a.showAimFovRing);
 
 }
