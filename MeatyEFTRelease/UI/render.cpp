@@ -216,16 +216,16 @@ std::string HideoutRequirementDescription(const HideoutRequirementInfo& requirem
         text << requirement.itemName;
         break;
     case HideoutRequirementKind::Area:
-        text << HideoutAreaName(requirement.requiredArea) << " level " << requirement.requiredLevel;
+        text << HideoutAreaName(requirement.requiredArea) << " 等级 " << requirement.requiredLevel;
         break;
     case HideoutRequirementKind::Skill:
-        text << (requirement.skillName.empty() ? "Skill" : requirement.skillName) << " level " << requirement.skillLevel;
+        text << (requirement.skillName.empty() ? "技能" : requirement.skillName) << " 等级 " << requirement.skillLevel;
         break;
     case HideoutRequirementKind::TraderLoyalty:
-        text << (requirement.traderId.empty() ? "Trader" : requirement.traderId) << " loyalty " << requirement.loyaltyLevel;
+        text << (requirement.traderId.empty() ? "商人" : requirement.traderId) << " 忠诚度 " << requirement.loyaltyLevel;
         break;
     case HideoutRequirementKind::TraderUnlock:
-        text << (requirement.traderId.empty() ? "Trader unlocked" : requirement.traderId);
+        text << (requirement.traderId.empty() ? "商人已解锁" : requirement.traderId);
         break;
     default:
         text << (requirement.runtimeClass.empty() ? HideoutRequirementKindName(requirement.kind) : requirement.runtimeClass);
@@ -463,7 +463,7 @@ void renderRadarPlayerCounts()
             continue;
         }
 
-        if (player.isAi && player.name == "Usec")
+        if (player.isAi && player.name == "USEC")
         {
             ++counts.usecs;
             continue;
@@ -487,9 +487,9 @@ void renderRadarPlayerCounts()
     };
 
     const Counter counters[] = {
-        {counts.pmcs, "PMC Players", coloursGlobals::playerPMC},  {counts.playerScavs, "Player Scav", coloursGlobals::playerScav},
+        {counts.pmcs, "PMC 玩家", coloursGlobals::playerPMC},  {counts.playerScavs, "Scav 玩家", coloursGlobals::playerScav},
         {counts.scavs, "Scav", coloursGlobals::playerAI},         {counts.bosses, "首领", coloursGlobals::playerBoss},
-        {counts.usecs, "USEC Raiders", coloursGlobals::playerAI}, {counts.blackDivision, "黑色部门", coloursGlobals::playerBlackDiv}};
+        {counts.usecs, "USEC 突击兵", coloursGlobals::playerAI}, {counts.blackDivision, "黑色部门", coloursGlobals::playerBlackDiv}};
 
     constexpr float boxWidth = 34.0f;
     constexpr float boxHeight = 28.0f;
@@ -539,8 +539,8 @@ void renderRosterMismatchWarning()
     if (font == nullptr)
         font = ImGui::GetFont();
 
-    const std::string text = "POSSIBLE MISSING ENTITIES  Registered: " + std::to_string(status.registeredCount) +
-        " | Cached: " + std::to_string(status.cachedRegisteredCount);
+    const std::string text = "可能缺失的实体  已注册：" + std::to_string(status.registeredCount) +
+        " | 已缓存：" + std::to_string(status.cachedRegisteredCount);
     ImGuiViewport* viewport = ImGui::GetMainViewport();
     constexpr float fontSize = 15.0f;
     const ImVec2 textSize = font->CalcTextSizeA(fontSize, FLT_MAX, 0.0f, text.c_str());
@@ -2010,13 +2010,13 @@ static void renderMenuSettings()
                                                                &espGlobals::drawHandItem, radarGlobals::getPlayerEquip));
                 saveIfChanged(
                     menuLayout::AlignedTogglePairRow("方框", "espBoxes", &espGlobals::drawBoxPlayers, "骨骼", "espSkeleton", &espGlobals::drawSkeletons));
-                saveIfChanged(menuLayout::ToggleFloatSliderRow("头部圆点", "espHeadDot", &espGlobals::drawHeadDot, "Size", &espGlobals::headDotSize, 0.5f,
+                saveIfChanged(menuLayout::ToggleFloatSliderRow("头部圆点", "espHeadDot", &espGlobals::drawHeadDot, "尺寸", &espGlobals::headDotSize, 0.5f,
                                                                10.0f, "%.1f", true, true));
                 saveIfChanged(menuLayout::LeftLabelRightIntSliderRow("玩家距离", "PMC", "espPmcDist", &espGlobals::drawPmcDist, 10, 1000, "%d m"));
                 saveIfChanged(menuLayout::RightIntSliderRow("Scav 玩家", "espPScavDist", &espGlobals::drawPScavDist, 10, 1000, "%d m", true));
                 saveIfChanged(menuLayout::RightIntSliderRow("Scav", "espScavDist", &espGlobals::drawScavDist, 10, 1000, "%d m", true));
                 saveIfChanged(menuLayout::RightIntSliderRow("首领", "espBossDist", &espGlobals::drawBossDist, 10, 1000, "%d m", true));
-                saveIfChanged(menuLayout::RightIntSliderRow("Usec", "espUsecDist", &espGlobals::drawUsecDist, 10, 1000, "%d m", true));
+                saveIfChanged(menuLayout::RightIntSliderRow("USEC", "espUsecDist", &espGlobals::drawUsecDist, 10, 1000, "%d m", true));
             }
             if (menuLayout::Section("本地玩家 ESP"))
             {
@@ -2036,7 +2036,7 @@ static void renderMenuSettings()
                     espGlobals::drawTransitExfils = false;
                 }
                 espExfilOptionsChanged |=
-                    menuLayout::AlignedTogglePairRow("Secret extracts", "espSecretExtracts", &espGlobals::drawSecretExfils, "Transits", "espTransits",
+                    menuLayout::AlignedTogglePairRow("秘密撤离点", "espSecretExtracts", &espGlobals::drawSecretExfils, "转运点", "espTransits",
                                                      &espGlobals::drawTransitExfils, espGlobals::drawExfil, espGlobals::drawExfil);
                 saveIfChanged(espExfilOptionsChanged);
                 saveIfChanged(menuLayout::SliderIntRow("撤离点范围", "espExtractRange", &espGlobals::drawExfilDist, 5, 1000, "%d m", espGlobals::drawExfil));
