@@ -242,43 +242,43 @@ static void DrawLootListInfoTooltip(const LootEntity& loot)
 {
     ImGui::BeginTooltip();
 
-    ImGui::Text("m_itemObject: 0x%llX", loot.m_itemObject);
-    ImGui::Text("m_interactiveClass: 0x%llX", loot.m_interactiveClass);
-    ImGui::Text("m_baseObject: 0x%llX", loot.m_baseObject);
-    ImGui::Text("m_gameObject: 0x%llX", loot.m_gameObject);
-    ImGui::Text("m_pGameObjectName: 0x%llX", loot.m_pGameObjectName);
-    ImGui::Text("m_objectClassName: %s", loot.m_objectClassName.c_str());
-    ImGui::Text("m_objectClass: 0x%llX", loot.m_objectClass);
-    ImGui::Text("m_pointerToTransform1: 0x%llX", loot.m_pointerToTransform1);
-    ImGui::Text("m_pointerToTransform2: 0x%llX", loot.m_pointerToTransform2);
+    ImGui::Text("物品对象指针：0x%llX", loot.m_itemObject);
+    ImGui::Text("交互类指针：0x%llX", loot.m_interactiveClass);
+    ImGui::Text("基础对象指针：0x%llX", loot.m_baseObject);
+    ImGui::Text("游戏对象指针：0x%llX", loot.m_gameObject);
+    ImGui::Text("游戏对象名称指针：0x%llX", loot.m_pGameObjectName);
+    ImGui::Text("对象类名称：%s", loot.m_objectClassName.c_str());
+    ImGui::Text("对象类指针：0x%llX", loot.m_objectClass);
+    ImGui::Text("变换指针 1：0x%llX", loot.m_pointerToTransform1);
+    ImGui::Text("变换指针 2：0x%llX", loot.m_pointerToTransform2);
 
     ImGui::Separator();
 
-    ImGui::Text("worldLocation: %.2f, %.2f, %.2f",
+    ImGui::Text("世界坐标：%.2f, %.2f, %.2f",
         loot.worldLocation.x, loot.worldLocation.y, loot.worldLocation.z);
 
-    ImGui::Text("gameObjectName: %s", loot.gameObjectName.c_str());
-    ImGui::Text("bsgId: %s", loot.bsgId.c_str());
-    ImGui::Text("longName: %s", loot.longName.c_str());
-    ImGui::Text("shortName: %s", loot.shortName.c_str());
+    ImGui::Text("游戏对象名称：%s", loot.gameObjectName.c_str());
+    ImGui::Text("BSG 物品 ID：%s", loot.bsgId.c_str());
+    ImGui::Text("完整名称：%s", loot.longName.c_str());
+    ImGui::Text("简称：%s", loot.shortName.c_str());
 
     ImGui::Separator();
 
-    ImGui::Text("avgMarketPrice: %d", loot.avgMarketPrice);
-    ImGui::Text("traderPrice: %d", loot.traderPrice);
-    ImGui::Text("corpseValue: %d", loot.getCorpseValue());
+    ImGui::Text("平均市场价格：%d", loot.avgMarketPrice);
+    ImGui::Text("商人收购价：%d", loot.traderPrice);
+    ImGui::Text("尸体总价值：%d", loot.getCorpseValue());
 
     ImGui::Separator();
 
-    ImGui::Text("isItem: %s", loot.isItem() ? "是" : "否");
-    ImGui::Text("isContainer: %s", loot.isContainer() ? "是" : "否");
-    ImGui::Text("isQuestItem: %s", loot.isQuestItem() ? "是" : "否");
-    ImGui::Text("isCorpse: %s", loot.isCorpse() ? "是" : "否");
-    ImGui::Text("wanted: %s", loot.wanted ? "是" : "否");
-    ImGui::Text("filterWanted: %s", loot.filterWanted ? "是" : "否");
-    ImGui::Text("forceWanted: %s", loot.forceWanted ? "是" : "否");
+    ImGui::Text("是否为物品：%s", loot.isItem() ? "是" : "否");
+    ImGui::Text("是否为容器：%s", loot.isContainer() ? "是" : "否");
+    ImGui::Text("是否为任务物品：%s", loot.isQuestItem() ? "是" : "否");
+    ImGui::Text("是否为尸体：%s", loot.isCorpse() ? "是" : "否");
+    ImGui::Text("是否为愿望物品：%s", loot.wanted ? "是" : "否");
+    ImGui::Text("是否由筛选器标记：%s", loot.filterWanted ? "是" : "否");
+    ImGui::Text("是否强制标记：%s", loot.forceWanted ? "是" : "否");
 
-    ImGui::Text("color: %.2f, %.2f, %.2f, %.2f",
+    ImGui::Text("颜色：%.2f, %.2f, %.2f, %.2f",
         loot.color.x, loot.color.y, loot.color.z, loot.color.w);
 
     ImGui::EndTooltip();
@@ -340,7 +340,7 @@ static void DrawLootListDebugTable(std::vector<LootEntity*>& rows, const char* t
     ImGui::TableSetupColumn("愿望清单", ImGuiTableColumnFlags_WidthFixed, 52.0f);
     ImGui::TableSetupColumn("强制", ImGuiTableColumnFlags_WidthFixed, 46.0f);
     ImGui::TableSetupColumn("简称", ImGuiTableColumnFlags_WidthStretch, 220.0f);
-    ImGui::TableSetupColumn("BSG ID", ImGuiTableColumnFlags_WidthStretch, 260.0f);
+    ImGui::TableSetupColumn("BSG 物品 ID", ImGuiTableColumnFlags_WidthStretch, 260.0f);
     ImGui::TableSetupColumn("信息", ImGuiTableColumnFlags_WidthFixed, 30.0f);
     ImGui::TableHeadersRow();
 
@@ -1240,7 +1240,7 @@ void renderLootFiltersMenu()
                     {
                         if (ImGui::BeginTable("##wishlist_table", 2, ImGuiTableFlags_RowBg | ImGuiTableFlags_Borders | ImGuiTableFlags_ScrollY))
                         {
-                            ImGui::TableSetupColumn("BSG ID", ImGuiTableColumnFlags_WidthStretch, 0.55f);
+                            ImGui::TableSetupColumn("BSG 物品 ID", ImGuiTableColumnFlags_WidthStretch, 0.55f);
                             ImGui::TableSetupColumn("简称", ImGuiTableColumnFlags_WidthStretch, 0.45f);
                             ImGui::TableHeadersRow();
 
@@ -1386,7 +1386,7 @@ void renderLootFiltersMenu()
                             {
                                 ImGui::TableSetupColumn("愿望清单", ImGuiTableColumnFlags_WidthFixed, 40.0f);
                                 ImGui::TableSetupColumn("名称", ImGuiTableColumnFlags_WidthStretch, 0.35f);
-                                ImGui::TableSetupColumn("BSG ID", ImGuiTableColumnFlags_WidthStretch, 0.65f);
+                                ImGui::TableSetupColumn("BSG 物品 ID", ImGuiTableColumnFlags_WidthStretch, 0.65f);
                                 ImGui::TableHeadersRow();
 
                                 int row = 0;
@@ -1480,7 +1480,7 @@ void renderLootFiltersMenu()
                                 ImGuiTableFlags_Resizable))
                             {
                                 ImGui::TableSetupColumn("简称", ImGuiTableColumnFlags_WidthStretch, 0.35f);
-                                ImGui::TableSetupColumn("BSG ID", ImGuiTableColumnFlags_WidthStretch, 0.65f);
+                                ImGui::TableSetupColumn("BSG 物品 ID", ImGuiTableColumnFlags_WidthStretch, 0.65f);
                                 ImGui::TableHeadersRow();
 
                                 seenMasterIds.clear();
