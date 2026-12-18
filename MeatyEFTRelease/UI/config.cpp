@@ -1118,10 +1118,18 @@ bool ConfigManager::LoadConfig() try
             aim_ =
                 j.at("aimGlobals").get<aimGlobals>();
         }
+        else if (j.contains("dmaToolkit") &&
+            j["dmaToolkit"].is_object() &&
+            j["dmaToolkit"].contains("aimbot") &&
+            j["dmaToolkit"]["aimbot"].is_object())
+        {
+            // The source project's actual JSON path is dmaToolkit.aimbot.
+            // Import only when native target settings are absent.
+            migrateLegacyAimbotConfig(j["dmaToolkit"].at("aimbot"), aim_);
+        }
         else if (j.contains("aimbot") && j["aimbot"].is_object())
         {
-            // Import the source repository's legacy AimbotConfig only when a
-            // native target aimGlobals block is absent; native settings always win.
+            // Also accept a flattened export produced by third-party converters.
             migrateLegacyAimbotConfig(j.at("aimbot"), aim_);
         }
 
