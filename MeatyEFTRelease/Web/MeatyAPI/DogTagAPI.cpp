@@ -58,7 +58,7 @@ std::optional<std::string> DogTagAPI::httpGet(const std::string& url)
 {
     if (apiKey.empty())
     {
-        std::cout << "[DogTagAPI] Missing API key\n";
+        std::cout << "[狗牌 API] 缺少 API 密钥\n";
         return std::nullopt;
     }
 
@@ -94,14 +94,14 @@ std::optional<std::string> DogTagAPI::httpGet(const std::string& url)
 
     if (res != CURLE_OK)
     {
-        std::cout << "[DogTagAPI] CURL GET error: " << curl_easy_strerror(res) << "\n";
+        std::cout << "[狗牌 API] CURL GET 请求错误：" << curl_easy_strerror(res) << "\n";
         return std::nullopt;
     }
 
     if (code != 200)
     {
-        std::cout << "[DogTagAPI] HTTP GET error: " << code << "\n";
-        std::cout << "[DogTagAPI] Response: " << response << "\n";
+        std::cout << "[狗牌 API] HTTP GET 请求错误：" << code << "\n";
+        std::cout << "[狗牌 API] 响应：" << response << "\n";
         return std::nullopt;
     }
 
@@ -146,15 +146,15 @@ std::optional<std::string> DogTagAPI::httpPostJson(
 
     if (res != CURLE_OK)
     {
-        std::cout << "[DogTagAPI] CURL POST error: "
+        std::cout << "[狗牌 API] CURL POST 请求错误："
             << curl_easy_strerror(res) << "\n";
         return std::nullopt;
     }
 
     if (code != 200)
     {
-        std::cout << "[DogTagAPI] HTTP POST error: " << code << "\n";
-        std::cout << "[DogTagAPI] Response: " << response << "\n";
+        std::cout << "[狗牌 API] HTTP POST 请求错误：" << code << "\n";
+        std::cout << "[狗牌 API] 响应：" << response << "\n";
         return std::nullopt;
     }
 
@@ -204,13 +204,13 @@ std::optional<DogTagEntry> DogTagAPI::getByProfile(const std::string& profileId)
     {
         if (apiKey.empty())
         {
-            LOGS.logWarn("[DogTagAPI] getByProfile skipped, API key not set");
+            LOGS.logWarn("[狗牌 API] 未设置 API 密钥，跳过 getByProfile 查询");
             return std::nullopt;
         }
 
         if (profileId.empty())
         {
-            LOGS.logWarn("[DogTagAPI] getByProfile skipped, profileId empty");
+            LOGS.logWarn("[狗牌 API] profileId 为空，跳过 getByProfile 查询");
             return std::nullopt;
         }
 
@@ -240,12 +240,12 @@ std::optional<DogTagEntry> DogTagAPI::getByProfile(const std::string& profileId)
     }
     catch (const std::exception& e)
     {
-        LOGS.logError("[DogTagAPI] getByProfile exception: ", e.what());
+        LOGS.logError("[狗牌 API] getByProfile 异常：", e.what());
         return std::nullopt;
     }
     catch (...)
     {
-        LOGS.logError("[DogTagAPI] getByProfile unknown exception");
+        LOGS.logError("[狗牌 API] getByProfile 发生未知异常");
         return std::nullopt;
     }
 }
@@ -256,13 +256,13 @@ std::optional<DogTagEntry> DogTagAPI::getByAccount(const std::string& accountId)
     {
         if (apiKey.empty())
         {
-            LOGS.logWarn("[DogTagAPI] getByAccount skipped, API key not set");
+            LOGS.logWarn("[狗牌 API] 未设置 API 密钥，跳过 getByAccount 查询");
             return std::nullopt;
         }
 
         if (accountId.empty())
         {
-            LOGS.logWarn("[DogTagAPI] getByAccount skipped, accountId empty");
+            LOGS.logWarn("[狗牌 API] accountId 为空，跳过 getByAccount 查询");
             return std::nullopt;
         }
 
@@ -293,12 +293,12 @@ std::optional<DogTagEntry> DogTagAPI::getByAccount(const std::string& accountId)
     }
     catch (const std::exception& e)
     {
-        LOGS.logError("[DogTagAPI] getByAccount exception: ", e.what());
+        LOGS.logError("[狗牌 API] getByAccount 异常：", e.what());
         return std::nullopt;
     }
     catch (...)
     {
-        LOGS.logError("[DogTagAPI] getByAccount unknown exception");
+        LOGS.logError("[狗牌 API] getByAccount 发生未知异常");
         return std::nullopt;
     }
 }
