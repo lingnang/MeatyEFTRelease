@@ -15,7 +15,7 @@ does not prove live-game behavior.
 | Velocity | Multiple memory probes, then >=30 ms bone-position delta fallback | Tracked world velocity plus per-instance >=30 ms bone-position delta fallback | Partial: source-specific probe paths and latency compensation are not equivalent |
 | Velocity freshness | Source uses cached/probed values and sampled fallback | World velocity accepted for at most 250 ms; sampled velocity used when direct value is stale/invalid | Code path aligned in principle; live velocity validation pending |
 | Ballistic constants | 10 ms step, 1300 iterations, gravity -9.81, G1 table | Same constants and G1 coefficient table | Matched |
-| Ballistic interpolation | Finds impact fraction by binary search on Z | Finds impact fraction by radial-distance interpolation | Intentional implementation difference; numerical parity not established |
+| Ballistic interpolation | Detects radial-distance crossing, then binary-searches interpolated Z against shot distance with 0.001 tolerance | Same crossing and Z-axis binary-search contract | Matched at code level |
 | BC boundary | Source accepts BC = 0 in `IsAmmoValid` although its drag scale divides by BC | Target rejects BC <= 0 and non-finite values | Target guard retained; safer, not bit-for-bit compatible |
 | No ballistic solution | Source output defaults to zero drop/time | Target result marks simulation invalid | Caller now falls back to unadjusted bone position instead of dropping the target |
 | Aim movement refresh | Source updates on its own loop | Camera and Fireport publish independently | Gate corrected to skip only when both versions are unchanged |
@@ -64,7 +64,7 @@ helpers and `Ballistics.h`, then checks:
 - supported and unknown source bone IDs;
 - source/target FOV and CQB enum conversion;
 - AI headshot mapping and numeric clamps;
-- zero/near-zero distance, zero BC, non-finite speed and a valid trajectory;
+- zero/near-zero distance, zero BC, non-finite speed, source G1/interpolation guards, and 25/100/300/800 m trajectories;
 - prediction fallback, sampled velocity wiring and Aimview lock-highlight
   integration guards.
 
@@ -76,8 +76,7 @@ The Windows Release workflow runs this regression test before MSBuild.
   representative weapon and ammo snapshots.
 - Compare target velocity tracker output against source observed movement
   velocity and bone-delta samples in a controlled test environment.
-- Quantify radial interpolation versus source Z-axis binary interpolation
-  across short, medium and long distances.
+- Compare numerical outputs over representative ammo and short/medium/long ranges; the source interpolation algorithm has now been ported, but runtime numerical parity still needs validation.
 - Decide whether `leadLatencyMs` and `leadScale` should receive target-side
   equivalents; they are not silently mapped to unrelated smoothing settings.
 - Validate friend/hostile classification, lock reacquisition, Aimview markers,
