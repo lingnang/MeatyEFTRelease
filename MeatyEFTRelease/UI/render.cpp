@@ -5395,27 +5395,27 @@ static void renderMainScreen()
 
         if (stopping)
         {
-            Text = "Disconnecting DMA";
+            Text = "正在断开 DMA";
         }
         else if (working && !dmaConnected)
         {
-            Text = "Connecting to DMA";
+            Text = "正在连接 DMA";
         }
         else if (!dmaConnected)
         {
-            Text = "Waiting for DMA Connection";
+            Text = "等待 DMA 连接";
         }
         else if (!processFound)
         {
-            Text = "Waiting for Process";
+            Text = "等待游戏进程";
         }
         else if (!appGlobals::runRadar.load(std::memory_order_acquire))
         {
-            Text = "Waiting for Raid Start";
+            Text = "等待进入战局";
         }
         else
         {
-            Text = "Connected";
+            Text = "已连接";
         }
 
         const bool waitingForRaid = !appGlobals::runRadar.load(std::memory_order_acquire);
@@ -5765,6 +5765,36 @@ bool renderThread()
             {
                 LOGS.logError("无法加载雷达字体：" + std::string(radarFontPaths[familyIndex][weightIndex]));
                 continue;
+            }
+
+            // Non-CJK radar fonts (Segoe UI, Arial, Tahoma) need a CJK fallback.
+            // Merge it into every selectable font so Chinese UI labels never render as tofu.
+            if (familyIndex != RadarFontFamilyCount - 1)
+            {
+                static const char* const chineseRadarMergePaths[] = {
+                    "C:\\Windows\\Fonts\\msyh.ttc",
+                    "C:\\Windows\\Fonts\\simhei.ttf",
+                    "C:\\Windows\\Fonts\\simsun.ttc"
+                };
+                bool chineseFallbackMerged = false;
+                for (const char* fallbackPath : chineseRadarMergePaths)
+                {
+                    ImFontConfig chineseFallbackConfig;
+                    chineseFallbackConfig.MergeMode = true;
+                    chineseFallbackConfig.PixelSnapH = true;
+                    chineseFallbackConfig.DstFont = radarFont;
+                    if (io.Fonts->AddFontFromFileTTF(
+                            fallbackPath,
+                            RadarFontSize,
+                            &chineseFallbackConfig,
+                            io.Fonts->GetGlyphRangesChineseSimplifiedCommon()))
+                    {
+                        chineseFallbackMerged = true;
+                        break;
+                    }
+                }
+                if (!chineseFallbackMerged)
+                    LOGS.logError("无法向雷达字体合并简体中文备用字形：" + std::string(RadarFontNames[familyIndex]));
             }
 
             ImFontConfig radarIconsConfig;
