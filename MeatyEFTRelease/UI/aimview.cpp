@@ -579,6 +579,8 @@ void AimViewWidget::DrawPlayers(ImDrawList* drawList) {
     if (cache.empty())
         return;
 
+    const std::optional<TargetResult> activeAimTarget = readOnlyAim.getActiveTarget();
+
     for (const Player& player : cache) {
         if (!Utils::valid_pointer(player.instance) ||
             player.isLocal ||
@@ -611,7 +613,6 @@ void AimViewWidget::DrawPlayers(ImDrawList* drawList) {
         }
 
         glm::vec4 playerColour = PlayerAppearance::resolveColour(player);
-        const std::optional<TargetResult> activeAimTarget = readOnlyAim.getActiveTarget();
         const bool isAimLocked = activeAimTarget.has_value() &&
             activeAimTarget->player.instance == player.instance;
         if (isAimLocked)
