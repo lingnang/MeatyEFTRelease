@@ -2381,7 +2381,7 @@ static void renderMenuSettings()
                                     GymAddressRow("Data", zone.data);
                                     GymAddressRow("Levels", zone.levels);
                                     GymAddressRow("Next level", zone.nextLevel);
-                                    GymAddressRow("Stage", zone.stage);
+                                    GymAddressRow("阶段", zone.stage);
                                     GymValueLabel("Area enum");
                                     ImGui::Text("%d", zone.areaType);
                                     GymValueLabel("Status enum");
@@ -2782,7 +2782,7 @@ static void DebugTextPtr(const char* label, uint64_t ptr)
 {
     const bool valid = Utils::valid_pointer(ptr);
 
-    ImGui::Text("%s: 0x%llX  [%s]", label, static_cast<unsigned long long>(ptr), valid ? "VALID" : "INVALID");
+    ImGui::Text("%s: 0x%llX  [%s]", label, static_cast<unsigned long long>(ptr), valid ? "有效" : "无效");
 }
 
 static bool DebugMatrixLooksValid(const glm::highp_mat4& m)
@@ -3109,17 +3109,17 @@ static void renderDebugWindow()
             const std::string peakName = PerfMonitor::Instance().GetPeakName();
             const std::string peakDetail = PerfMonitor::Instance().GetPeakDetail();
 
-            ImGui::TextColored(schedulerRunning ? ImVec4(0.35f, 0.90f, 0.45f, 1.0f) : ImVec4(0.95f, 0.55f, 0.25f, 1.0f), "Scheduler: %s",
-                               schedulerRunning ? "RUNNING" : "IDLE");
+            ImGui::TextColored(schedulerRunning ? ImVec4(0.35f, 0.90f, 0.45f, 1.0f) : ImVec4(0.95f, 0.55f, 0.25f, 1.0f), "任务调度器：%s",
+                               schedulerRunning ? "运行中" : "空闲");
 
             ImGui::SameLine();
-            ImGui::TextColored(dmaReady ? ImVec4(0.35f, 0.90f, 0.45f, 1.0f) : ImVec4(0.95f, 0.35f, 0.35f, 1.0f), "DMA: %s", dmaReady ? "已满足" : "NOT READY");
+            ImGui::TextColored(dmaReady ? ImVec4(0.35f, 0.90f, 0.45f, 1.0f) : ImVec4(0.95f, 0.35f, 0.35f, 1.0f), "DMA: %s", dmaReady ? "已满足" : "未就绪");
 
             ImGui::SameLine();
-            ImGui::Text("Read %.0f ops/s | %.0f requests/s | %s", traffic.readOperationsPerSecond, traffic.readRequestsPerSecond,
+            ImGui::Text("读取 %.0f 次操作/秒 | %.0f 次请求/秒 | %s", traffic.readOperationsPerSecond, traffic.readRequestsPerSecond,
                         formatDataRate(static_cast<std::size_t>(traffic.readBytesRequestedPerSecond)).c_str());
 
-            ImGui::Text("Peak: %.1f ms%s%s", peakMs, peakName.empty() ? "" : " | ", peakName.empty() ? "" : peakName.c_str());
+            ImGui::Text("峰值：%.1f 毫秒%s%s", peakMs, peakName.empty() ? "" : " | ", peakName.empty() ? "" : peakName.c_str());
 
             if (!peakDetail.empty())
             {
@@ -3127,7 +3127,7 @@ static void renderDebugWindow()
                 ImGui::TextDisabled("(%s)", peakDetail.c_str());
             }
 
-            if (ImGui::Button("Reset performance history"))
+            if (ImGui::Button("重置性能历史"))
             {
                 PerfMonitor::Instance().ResetStatistics();
                 g_DxWindow.ResetPerformanceStatistics();
@@ -3138,7 +3138,7 @@ static void renderDebugWindow()
 
             ImGui::SameLine();
 
-            if (ImGui::Button("Reset DMA counters"))
+            if (ImGui::Button("重置 DMA 计数器"))
             {
                 mem.ResetTrafficStats();
                 traffic = {};
@@ -3181,17 +3181,17 @@ static void renderDebugWindow()
             };
 
             ImGui::Spacing();
-            ImGui::SeparatorText("Fuser Frame Pipeline");
+            ImGui::SeparatorText("融合器帧处理流水线");
 
-            ImGui::Text("Fuser: %s | %.1f FPS | %zu commands | %llu dropped", g_DxWindow.IsRunning() ? "RUNNING" : "STOPPED", fuserPerformance.presentedFPS,
+            ImGui::Text("融合器：%s | %.1f FPS | %zu 条绘制指令 | 丢弃 %llu 条", g_DxWindow.IsRunning() ? "RUNNING" : "已停止", fuserPerformance.presentedFPS,
                         fuserPerformance.commandCount, static_cast<unsigned long long>(fuserPerformance.droppedCommandCount));
 
             if (ImGui::BeginTable("FuserPipelineTimings", 4, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_SizingStretchProp))
             {
                 ImGui::TableSetupColumn("Stage");
-                ImGui::TableSetupColumn("Last", 0, 0.7f);
-                ImGui::TableSetupColumn("Rolling", 0, 0.7f);
-                ImGui::TableSetupColumn("Peak", 0, 0.7f);
+                ImGui::TableSetupColumn("最近", 0, 0.7f);
+                ImGui::TableSetupColumn("滑动平均", 0, 0.7f);
+                ImGui::TableSetupColumn("峰值", 0, 0.7f);
                 ImGui::TableHeadersRow();
 
                 const auto drawTimingRow = [](const char* label, const DxTimingSnapshot& timing)
@@ -3207,16 +3207,16 @@ static void renderDebugWindow()
                     ImGui::Text("%.2f ms", timing.peakMs);
                 };
 
-                drawTimingRow("Frame interval", fuserPerformance.frameInterval);
-                drawTimingRow("Build draw list", fuserPerformance.build);
-                drawTimingRow("Direct2D draw", fuserPerformance.draw);
-                drawTimingRow("Swap-chain present", fuserPerformance.present);
+                drawTimingRow("帧间隔", fuserPerformance.frameInterval);
+                drawTimingRow("构建绘制列表", fuserPerformance.build);
+                drawTimingRow("Direct2D 绘制", fuserPerformance.draw);
+                drawTimingRow("交换链呈现", fuserPerformance.present);
 
                 ImGui::EndTable();
             }
 
             ImGui::Spacing();
-            ImGui::SeparatorText("Fuser Data Freshness");
+            ImGui::SeparatorText("融合器数据时效");
 
             const auto freshnessColour = [](double ageMs, double targetMs)
             {
@@ -3231,32 +3231,32 @@ static void renderDebugWindow()
 
             ImGui::TextColored(cameraProjection && cameraProjection->valid ? freshnessColour(cameraAgeMs, globals::taskCamera)
                                                                            : ImVec4(1.0f, 0.30f, 0.30f, 1.0f),
-                               "Camera (%s): %.1f ms old | v%llu | busy skips %llu", cameraProjection && cameraProjection->valid ? "VALID" : "INVALID",
+                               "摄像机（%s）：数据已过 %.1f 毫秒 | 版本 %llu | 忙碌跳过 %llu 次", cameraProjection && cameraProjection->valid ? "VALID" : "INVALID",
                                cameraAgeMs, static_cast<unsigned long long>(cameraProjection ? cameraProjection->version : 0),
                                static_cast<unsigned long long>(cameraProjection ? cameraProjection->busyReadSkips : 0));
 
             ImGui::TextColored(freshnessColour(playerTelemetry.motionAgeMs, globals::taskPlayerPositions),
-                               "Player motion: %.1f ms old | rolling %.1f ms | v%llu | %zu players", playerTelemetry.motionAgeMs,
+                               "玩家移动数据：已过 %.1f 毫秒 | 滑动平均 %.1f 毫秒 | 版本 %llu | %zu 名玩家", playerTelemetry.motionAgeMs,
                                playerTelemetry.averageMotionIntervalMs, static_cast<unsigned long long>(playerTelemetry.motionVersion),
                                playerTelemetry.playerCount);
 
-            ImGui::TextDisabled("Smooth test scene + stale motion means the data feed is limiting; a high Present time usually means VSync/refresh pacing.");
+            ImGui::TextDisabled("测试场景流畅但移动数据陈旧，说明瓶颈在数据供给；Present 耗时较高通常与垂直同步或刷新率节奏有关。");
 
             ImGui::Spacing();
-            ImGui::SeparatorText("Top 5 Scheduled Tasks");
+            ImGui::SeparatorText("耗时最高的 5 项计划任务");
 
             if (topTasks.empty())
             {
-                ImGui::TextDisabled("No task samples yet. Enter a raid to populate timings.");
+                ImGui::TextDisabled("尚无任务计时样本。进入战局后将开始采集。");
             }
             else if (ImGui::BeginTable("TopTaskTimings", 6, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_SizingStretchProp))
             {
-                ImGui::TableSetupColumn("Task");
+                ImGui::TableSetupColumn("任务");
                 ImGui::TableSetupColumn("Last", 0, 0.7f);
                 ImGui::TableSetupColumn("Rolling", 0, 0.7f);
                 ImGui::TableSetupColumn("Peak", 0, 0.7f);
-                ImGui::TableSetupColumn("Budget", 0, 0.7f);
-                ImGui::TableSetupColumn("Load", 0, 0.7f);
+                ImGui::TableSetupColumn("预算", 0, 0.7f);
+                ImGui::TableSetupColumn("负载", 0, 0.7f);
                 ImGui::TableHeadersRow();
 
                 for (const PerfMetricSnapshot& metric : topTasks)
@@ -3299,18 +3299,18 @@ static void renderDebugWindow()
                 ImGui::EndTable();
             }
 
-            ImGui::TextDisabled("Rolling is an exponential average. Load compares task runtime with its configured interval.");
+            ImGui::TextDisabled("滑动平均采用指数加权计算。负载表示任务运行耗时相对于配置间隔的比例。");
 
             ImGui::Spacing();
-            ImGui::SeparatorText("DMA Contention and Execution");
+            ImGui::SeparatorText("DMA 竞争与执行");
 
             if (topDma.empty())
             {
-                ImGui::TextDisabled("No DMA timing samples yet.");
+                ImGui::TextDisabled("尚无 DMA 计时样本。");
             }
             else if (ImGui::BeginTable("TopDmaTimings", 4, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_SizingStretchProp))
             {
-                ImGui::TableSetupColumn("Operation");
+                ImGui::TableSetupColumn("操作");
                 ImGui::TableSetupColumn("Last", 0, 0.7f);
                 ImGui::TableSetupColumn("Rolling", 0, 0.7f);
                 ImGui::TableSetupColumn("Peak", 0, 0.7f);
@@ -3338,21 +3338,21 @@ static void renderDebugWindow()
                 ImGui::EndTable();
             }
 
-            ImGui::TextDisabled("dma.lock_wait is scheduler contention; dma.execute is device/VMM time.");
+            ImGui::TextDisabled("dma.lock_wait 表示调度器竞争等待；dma.execute 表示设备/VMM 执行耗时。");
 
-            if (ImGui::CollapsingHeader("Recent timing events"))
+            if (ImGui::CollapsingHeader("最近的计时事件"))
             {
-                ImGui::Checkbox("Freeze", &freezeRecent);
+                ImGui::Checkbox("冻结", &freezeRecent);
                 ImGui::SameLine();
-                ImGui::Checkbox("Newest first", &newestFirst);
+                ImGui::Checkbox("最新优先", &newestFirst);
 
                 if (ImGui::BeginTable("RecentPerfEvents", 4, ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollY | ImGuiTableFlags_BordersInnerV,
                                       ImVec2(0.0f, 220.0f)))
                 {
-                    ImGui::TableSetupColumn("Time", ImGuiTableColumnFlags_WidthFixed, 70.0f);
+                    ImGui::TableSetupColumn("时间", ImGuiTableColumnFlags_WidthFixed, 70.0f);
                     ImGui::TableSetupColumn("ms", ImGuiTableColumnFlags_WidthFixed, 65.0f);
-                    ImGui::TableSetupColumn("Name", ImGuiTableColumnFlags_WidthFixed, 190.0f);
-                    ImGui::TableSetupColumn("Detail", ImGuiTableColumnFlags_WidthStretch);
+                    ImGui::TableSetupColumn("名称", ImGuiTableColumnFlags_WidthFixed, 190.0f);
+                    ImGui::TableSetupColumn("详情", ImGuiTableColumnFlags_WidthStretch);
                     ImGui::TableHeadersRow();
 
                     auto drawSample = [](const PerfSample& sample)
