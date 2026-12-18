@@ -263,7 +263,7 @@ bool MakcuController::Connect(const char* comPort)
 
     if (normalizedPort.empty())
     {
-        SetErrorLocked("Select a valid COM port first");
+        SetErrorLocked("请先选择有效的 COM 端口");
         return false;
     }
 
@@ -440,7 +440,7 @@ bool MakcuController::RefreshDiagnostics()
 
     if (serialHandle_ == INVALID_HANDLE_VALUE)
     {
-        SetErrorLocked("MAKCU is not connected");
+        SetErrorLocked("MAKCU 尚未连接");
         return false;
     }
 
@@ -460,7 +460,7 @@ bool MakcuController::Move(int dx, int dy, std::uint32_t timeoutMs)
         dy < -32768 || dy > 32767)
     {
         std::scoped_lock lock(mutex_);
-        SetErrorLocked("MAKCU move coordinates are outside int16 range");
+        SetErrorLocked("MAKCU 移动坐标超出 int16 范围");
         return false;
     }
 
@@ -510,7 +510,7 @@ bool MakcuController::Wheel(int delta, std::uint32_t timeoutMs)
     if (delta < -32768 || delta > 32767)
     {
         std::scoped_lock lock(mutex_);
-        SetErrorLocked("MAKCU wheel delta is outside valid range");
+        SetErrorLocked("MAKCU 滚轮增量超出有效范围");
         return false;
     }
 
@@ -566,7 +566,7 @@ bool MakcuController::OpenPortLocked(const char* comPort, std::uint32_t baudRate
 
     if (normalizedPort.empty())
     {
-        SetErrorLocked("Invalid COM port name");
+        SetErrorLocked("COM 端口名称无效");
         return false;
     }
 
@@ -586,7 +586,7 @@ bool MakcuController::OpenPortLocked(const char* comPort, std::uint32_t baudRate
     {
         const DWORD error = GetLastError();
 
-        SetErrorLocked("Unable to open " + normalizedPort + ": " + GetWin32ErrorMessage(error));
+        SetErrorLocked("无法打开 " + normalizedPort + ": " + GetWin32ErrorMessage(error));
 
         return false;
     }
@@ -597,7 +597,7 @@ bool MakcuController::OpenPortLocked(const char* comPort, std::uint32_t baudRate
 
         ClosePortLocked();
 
-        SetErrorLocked("SetupComm failed: " + GetWin32ErrorMessage(error));
+        SetErrorLocked("SetupComm 调用失败：" + GetWin32ErrorMessage(error));
 
         return false;
     }
@@ -611,7 +611,7 @@ bool MakcuController::OpenPortLocked(const char* comPort, std::uint32_t baudRate
 
         ClosePortLocked();
 
-        SetErrorLocked("GetCommState failed: " + GetWin32ErrorMessage(error));
+        SetErrorLocked("GetCommState 调用失败：" + GetWin32ErrorMessage(error));
 
         return false;
     }
@@ -643,7 +643,7 @@ bool MakcuController::OpenPortLocked(const char* comPort, std::uint32_t baudRate
 
         ClosePortLocked();
 
-        SetErrorLocked("SetCommState failed: " + GetWin32ErrorMessage(error));
+        SetErrorLocked("SetCommState 调用失败：" + GetWin32ErrorMessage(error));
 
         return false;
     }
@@ -663,7 +663,7 @@ bool MakcuController::OpenPortLocked(const char* comPort, std::uint32_t baudRate
 
         ClosePortLocked();
 
-        SetErrorLocked("SetCommTimeouts failed: " + GetWin32ErrorMessage(error));
+        SetErrorLocked("SetCommTimeouts 调用失败：" + GetWin32ErrorMessage(error));
 
         return false;
     }
@@ -706,7 +706,7 @@ bool MakcuController::SwitchToNativeBaudLocked()
 {
     if (serialHandle_ == INVALID_HANDLE_VALUE)
     {
-        SetErrorLocked("Cannot switch MAKCU baud rate because the port is closed");
+        SetErrorLocked("端口已关闭，无法切换 MAKCU 波特率");
         return false;
     }
 
@@ -748,7 +748,7 @@ bool MakcuController::ProbeVersionLocked(std::uint32_t timeoutMs)
 
     if (marker == std::string::npos)
     {
-        SetErrorLocked("Unexpected MAKCU version response: " + response);
+        SetErrorLocked("MAKCU 版本响应异常：" + response);
 
         return false;
     }
@@ -772,7 +772,7 @@ bool MakcuController::ExecuteAsciiLocked(const std::string& command, std::string
 {
     if (serialHandle_ == INVALID_HANDLE_VALUE)
     {
-        SetErrorLocked("MAKCU is not connected");
+        SetErrorLocked("MAKCU 尚未连接");
         return false;
     }
 
@@ -781,13 +781,13 @@ bool MakcuController::ExecuteAsciiLocked(const std::string& command, std::string
 
     if (framedCommand.empty())
     {
-        SetErrorLocked("MAKCU command is empty");
+        SetErrorLocked("MAKCU 命令为空");
         return false;
     }
 
     if (!StartsWith(framedCommand, "km."))
     {
-        SetErrorLocked("Native MAKCU commands must start with km.: " + framedCommand);
+        SetErrorLocked("原生 MAKCU 命令必须以 km. 开头：" + framedCommand);
 
         return false;
     }
@@ -833,7 +833,7 @@ bool MakcuController::ExecuteAsciiLocked(const std::string& command, std::string
 
             ClosePortLocked();
 
-            SetErrorLocked("ClearCommError failed: " + GetWin32ErrorMessage(error));
+            SetErrorLocked("ClearCommError 调用失败：" + GetWin32ErrorMessage(error));
 
             return false;
         }
@@ -842,7 +842,7 @@ bool MakcuController::ExecuteAsciiLocked(const std::string& command, std::string
         {
             ClosePortLocked();
 
-            SetErrorLocked("MAKCU serial communication error: " + std::to_string(commErrors));
+            SetErrorLocked("MAKCU 串口通信错误：" + std::to_string(commErrors));
 
             return false;
         }
@@ -870,7 +870,7 @@ bool MakcuController::ExecuteAsciiLocked(const std::string& command, std::string
 
             ClosePortLocked();
 
-            SetErrorLocked("Serial read failed: " + GetWin32ErrorMessage(error));
+            SetErrorLocked("串口读取失败：" + GetWin32ErrorMessage(error));
 
             return false;
         }
@@ -899,7 +899,7 @@ bool MakcuController::ExecuteAsciiLocked(const std::string& command, std::string
 
     ClosePortLocked();
 
-    SetErrorLocked("Timed out waiting for MAKCU response to: " + command);
+    SetErrorLocked("等待 MAKCU 响应超时，命令：" + command);
 
     return false;
 }
@@ -908,13 +908,13 @@ bool MakcuController::WriteAllLocked(const void* data, std::size_t size, bool fl
 {
     if (!data || size == 0)
     {
-        SetErrorLocked("Attempted to write an empty MAKCU command");
+        SetErrorLocked("尝试写入空的 MAKCU 命令");
         return false;
     }
 
     if (serialHandle_ == INVALID_HANDLE_VALUE)
     {
-        SetErrorLocked("MAKCU is not connected");
+        SetErrorLocked("MAKCU 尚未连接");
         return false;
     }
 
@@ -942,7 +942,7 @@ bool MakcuController::WriteAllLocked(const void* data, std::size_t size, bool fl
 
             ClosePortLocked();
 
-            SetErrorLocked("Serial write failed: " + GetWin32ErrorMessage(error));
+            SetErrorLocked("串口写入失败：" + GetWin32ErrorMessage(error));
 
             return false;
         }
@@ -951,7 +951,7 @@ bool MakcuController::WriteAllLocked(const void* data, std::size_t size, bool fl
         {
             ClosePortLocked();
 
-            SetErrorLocked("Serial write returned zero bytes");
+            SetErrorLocked("串口写入返回 0 字节");
             return false;
         }
 
@@ -964,7 +964,7 @@ bool MakcuController::WriteAllLocked(const void* data, std::size_t size, bool fl
 
         ClosePortLocked();
 
-        SetErrorLocked("Serial flush failed: " + GetWin32ErrorMessage(error));
+        SetErrorLocked("串口刷新失败：" + GetWin32ErrorMessage(error));
 
         return false;
     }
@@ -978,13 +978,13 @@ bool MakcuController::SendButtonLocked(MakcuMouseButton button, int state, std::
 
     if (!buttonName)
     {
-        SetErrorLocked("Invalid MAKCU mouse button");
+        SetErrorLocked("MAKCU 鼠标按键无效");
         return false;
     }
 
     if (state < 0 || state > 2)
     {
-        SetErrorLocked("Invalid MAKCU button state");
+        SetErrorLocked("MAKCU 按键状态无效");
         return false;
     }
 
