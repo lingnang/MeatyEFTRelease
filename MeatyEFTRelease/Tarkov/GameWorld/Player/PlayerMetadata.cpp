@@ -170,7 +170,7 @@ void RegisteredPlayers::playerMetadataTask()
             {
                 job.handsSucceeded = false;
                 LOGS.logError(
-                    "[PLAYERS][METADATA] Hands update failed");
+                    "[玩家][元数据] 手持物品更新失败");
             }
         }
 
@@ -183,7 +183,7 @@ void RegisteredPlayers::playerMetadataTask()
             catch (...)
             {
                 LOGS.logError(
-                    "[PLAYERS][METADATA] Watch status update failed");
+                    "[玩家][元数据] 关注状态更新失败");
             }
         }
 
@@ -206,7 +206,7 @@ void RegisteredPlayers::playerMetadataTask()
             catch (...)
             {
                 LOGS.logError(
-                    "[PLAYERS][METADATA] Dogtag cache lookup failed");
+                    "[玩家][元数据] 狗牌缓存查询失败");
             }
         }
 
@@ -239,7 +239,7 @@ void RegisteredPlayers::playerMetadataTask()
             catch (...)
             {
                 LOGS.logError(
-                    "[PLAYERS][METADATA] Tarkov profile lookup failed");
+                    "[玩家][元数据] 塔科夫档案查询失败");
             }
         }
     }
