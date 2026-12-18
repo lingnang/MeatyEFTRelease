@@ -321,13 +321,13 @@ static const char* QuestStatusToStr(int s)
 {
     switch (s)
     {
-    case 0: return "Locked/Unknown(0)";
-    case 1: return "Available(1)";
-    case 2: return "Started(2)";
-    case 3: return "AvailableForFinish(3)";
-    case 4: return "Success(4)";
-    case 5: return "Fail(5)";
-    default: return "Unknown(?)";
+    case 0: return "已锁定/未知(0)";
+    case 1: return "可接取(1)";
+    case 2: return "进行中(2)";
+    case 3: return "可提交(3)";
+    case 4: return "已完成(4)";
+    case 5: return "已失败(5)";
+    default: return "未知(?)";
     }
 }
 
@@ -590,7 +590,7 @@ void QuestManager::initQuestManager()
 
         if (!Utils::valid_pointer(localProfile))
         {
-            LOGS.logWarn("[Quest Manager] Rebuild skipped: local profile unavailable; keeping the current quest cache");
+            LOGS.logWarn("[任务管理器] 本地档案不可用，跳过重建并保留当前任务缓存");
             return;
         }
 
@@ -616,7 +616,7 @@ void QuestManager::initQuestManager()
         }
 
         if (profileChanged)
-            LOGS.logInfo("[Quest Manager] Cleared quest cache: local profile changed");
+            LOGS.logInfo("[任务管理器] 本地档案已变化，清除任务缓存");
 
         if (alreadyInitialized)
             return;
@@ -627,7 +627,7 @@ void QuestManager::initQuestManager()
 
         if (!Utils::valid_pointer(questData))
         {
-            LOGS.logWarn("[Quest Manager] Rebuild skipped: quest data unavailable; keeping the current quest cache");
+            LOGS.logWarn("[任务管理器] 任务数据不可用，跳过重建并保留当前任务缓存");
             return;
         }
 
@@ -637,7 +637,7 @@ void QuestManager::initQuestManager()
 
         if (questDataList.count < 1 || questDataList.count > 512)
         {
-            LOGS.logWarn("[Quest Manager] Rebuild skipped: quest list count is invalid; keeping the current quest cache");
+            LOGS.logWarn("[任务管理器] 任务列表数量无效，跳过重建并保留当前任务缓存");
             return;
         }
 
@@ -694,7 +694,7 @@ void QuestManager::initQuestManager()
 
             if (!Utils::valid_pointer(completedPtr))
             {
-                LOGS.logWarn("[Quest Manager] Rebuild skipped: completed conditions unavailable; keeping the current quest cache");
+                LOGS.logWarn("[任务管理器] 已完成条件不可用，跳过重建并保留当前任务缓存");
                 return;
             }
 
@@ -760,7 +760,7 @@ void QuestManager::initQuestManager()
 
         if (!published)
         {
-            LOGS.logWarn("[Quest Manager] Rebuild skipped: local profile changed during the scan; keeping the current quest cache");
+            LOGS.logWarn("[任务管理器] 扫描期间本地档案发生变化，跳过重建并保留当前任务缓存");
             return;
         }
 
@@ -774,11 +774,11 @@ void QuestManager::initQuestManager()
     }
     catch (const std::exception& e)
     {
-        LOGS.logError("Exception caught in initQuestManager: " + std::string(e.what()) + ". Keeping the current quest cache.");
+        LOGS.logError("initQuestManager 捕获到异常：" + std::string(e.what()) + "。保留当前任务缓存。");
     }
     catch (...)
     {
-        LOGS.logError("Unknown exception caught in initQuestManager. Keeping the current quest cache.");
+        LOGS.logError("initQuestManager 捕获到未知异常。保留当前任务缓存。");
     }
 }
 
@@ -949,12 +949,12 @@ void QuestManager::updateAndPruneActiveQuests()
     }
     catch (const std::exception& e)
     {
-        LOGS.logError("Exception caught in updateAndPruneActiveQuests: " + std::string(e.what()) + ". Retrying...");
+        LOGS.logError("updateAndPruneActiveQuests 捕获到异常：" + std::string(e.what()) + "。正在重试…");
         return;
     }
     catch (...)
     {
-        LOGS.logError("Unknown exception caught in updateAndPruneActiveQuests. Retrying...");
+        LOGS.logError("updateAndPruneActiveQuests 捕获到未知异常。正在重试…");
         return;
     }
 }
@@ -972,7 +972,7 @@ void QuestManager::clearForRaidEnd()
         PublishQuestStateLocked(selectedQuestIds);
     }
 
-    LOGS.logInfo("[Quest Manager] Cleared quest cache: raid ended");
+    LOGS.logInfo("[任务管理器] 战局结束，已清除任务缓存");
 }
 
 uint64_t QuestManager::findLiveQuestPtrById(const std::string& wantedQuestId)
