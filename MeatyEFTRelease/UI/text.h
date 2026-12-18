@@ -458,6 +458,10 @@ std::string GetRadarEquipmentSlotLabel(const std::string& rawSlotName)
 		return "眼镜";
 	if (slotName == "ArmBand")
 		return "臂章";
+	if (slotName == "Compass")
+		return "罗盘";
+	if (slotName == "Pockets")
+		return "口袋";
 
 	return slotName.empty() ? "装备" : slotName;
 }
