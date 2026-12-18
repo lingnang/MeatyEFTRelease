@@ -1173,10 +1173,10 @@ bool ConfigManager::RecoverConfigAfterLoadFailure()
         const auto path = fs::current_path() / "configs" / filename_;
         fs::path backup;
         if (!SafeConfigFile::PreserveFailed(path, backup)) {
-            LOGS.logWarn("[CONFIG] Could not preserve unreadable config; config saving is disabled for this session");
+            LOGS.logWarn("[配置] 无法保留不可读取的配置文件；本次会话已禁用配置保存");
             return false;
         }
-        if (!backup.empty()) LOGS.logWarn("[CONFIG] Preserved failed configuration: " + backup.string());
+        if (!backup.empty()) LOGS.logWarn("[配置] 已备份异常配置文件：" + backup.string());
         configSaveBlocked_ = false;
         return SaveConfig();
     } catch (...) { return false; }
@@ -1276,9 +1276,9 @@ bool ConfigManager::refreshFilterLootPrices() {
     {
         
         if (this->SaveLootFilterConfig())
-            LOGS.logInfo("[CONFIG] updated " + std::to_string(update_cout) + " item prices in memory/json");
+            LOGS.logInfo("[配置] 已更新 " + std::to_string(update_cout) + " 个物品价格（内存/JSON）");
         else
-            LOGS.logWarn("[CONFIG][UPDATE] failed to update market prices in lootFilters.json");
+            LOGS.logWarn("[配置][更新] 更新 lootFilters.json 中的市场价格失败");
     }
 
 
