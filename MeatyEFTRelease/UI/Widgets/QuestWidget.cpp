@@ -26,24 +26,24 @@ static std::string toLower(const std::string& value)
 
 static const char* QuestObjectiveTypeLabel(const std::string& type)
 {
-    if (type == "findQuestItem") return "Find quest item";
-    if (type == "giveQuestItem") return "Hand over quest item";
-    if (type == "plantItem") return "Plant item";
-    if (type == "plantQuestItem") return "Plant quest item";
-    if (type == "findItem") return "Find item";
-    if (type == "giveItem") return "Hand over item";
-    if (type == "visit") return "Visit location";
-    if (type == "mark") return "Mark location";
-    if (type == "extract") return "Extract";
-    if (type == "shoot") return "Eliminate target";
-    if (type == "buildWeapon") return "Build weapon";
-    if (type == "experience") return "Gain experience";
+    if (type == "findQuestItem") return "寻找任务物品";
+    if (type == "giveQuestItem") return "交付任务物品";
+    if (type == "plantItem") return "放置物品";
+    if (type == "plantQuestItem") return "放置任务物品";
+    if (type == "findItem") return "寻找物品";
+    if (type == "giveItem") return "交付物品";
+    if (type == "visit") return "前往指定地点";
+    if (type == "mark") return "标记地点";
+    if (type == "extract") return "撤离";
+    if (type == "shoot") return "消灭目标";
+    if (type == "buildWeapon") return "组装武器";
+    if (type == "experience") return "获得经验";
     if (type == "skill") return "达到技能等级";
-    if (type == "useItem") return "Use item";
-    if (type == "sellItem") return "Sell item";
+    if (type == "useItem") return "使用物品";
+    if (type == "sellItem") return "出售物品";
     if (type == "traderLevel") return "达到商人等级";
-    if (type == "traderStanding") return "Reach trader standing";
-    if (type == "taskStatus") return "Complete task";
+    if (type == "traderStanding") return "提升商人声望";
+    if (type == "taskStatus") return "完成任务";
 
     return type.empty() ? "未知目标" : type.c_str();
 }
