@@ -1993,14 +1993,14 @@ static void renderMenuSettings()
                 saveIfChanged(menuLayout::ToggleIntSliderRow("Tripwires", "espTripwires", &espGlobals::drawTripwires, "Range", &espGlobals::drawTripwiresDist,
                                                              10, 400, "%d m", true));
                 saveIfChanged(
-                    menuLayout::ToggleIntSliderRow("Loot", "espLoot", &espGlobals::drawLoot, "Loose", &espGlobals::drawLootDist, 5, 400, "%d m", true));
+                    menuLayout::ToggleIntSliderRow("战利品", "espLoot", &espGlobals::drawLoot, "Loose", &espGlobals::drawLootDist, 5, 400, "%d m", true));
                 ImGui::BeginDisabled(!espGlobals::drawLoot);
-                saveIfChanged(menuLayout::RightIntSliderRow("Containers", "espContainersDist", &espGlobals::drawContainerDist, 5, 1000, "%d m"));
+                saveIfChanged(menuLayout::RightIntSliderRow("容器", "espContainersDist", &espGlobals::drawContainerDist, 5, 1000, "%d m"));
                 saveIfChanged(menuLayout::RightIntSliderRow("Quest", "espQuestLootDist", &espGlobals::drawQuestLootDist, 5, 1000, "%d m"));
                 saveIfChanged(menuLayout::RightIntSliderRow("Wishlist", "espWishlistLootDist", &espGlobals::drawWishlistLootDist, 5, 1000, "%d m"));
                 saveIfChanged(menuLayout::RightIntSliderRow("数值", "espValueLootDist", &espGlobals::drawValueLootDist, 5, 1000, "%d m"));
                 ImGui::EndDisabled();
-                saveIfChanged(menuLayout::ToggleIntSliderRow("Corpses", "espCorpses", &espGlobals::drawCorpse, "Range", &espGlobals::drawCorpseDist, 5, 400,
+                saveIfChanged(menuLayout::ToggleIntSliderRow("尸体", "espCorpses", &espGlobals::drawCorpse, "Range", &espGlobals::drawCorpseDist, 5, 400,
                                                              "%d m", true));
                 saveIfChanged(menuLayout::ToggleRow("Quest helper", "espQuest", &espGlobals::drawQuestHelper));
             }
@@ -4565,12 +4565,12 @@ static void renderDebugWindow()
 
                     // pointers
 
-                    ImGui::SeparatorText("Main Pointers");
+                    ImGui::SeparatorText("主要指针");
 
                     if (ImGui::BeginTable("##loot_main_pointers", 3, ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_SizingStretchProp))
                     {
-                        ImGui::TableSetupColumn("Pointer");
-                        ImGui::TableSetupColumn("Address");
+                        ImGui::TableSetupColumn("指针");
+                        ImGui::TableSetupColumn("地址");
                         ImGui::TableSetupColumn("状态");
                         ImGui::TableHeadersRow();
 
@@ -4583,7 +4583,7 @@ static void renderDebugWindow()
                         ImGui::Text("0x%llX", static_cast<unsigned long long>(Loot.lootListP));
 
                         ImGui::TableSetColumnIndex(2);
-                        ImGui::TextColored(lootListPValid ? goodColour : badColour, lootListPValid ? "Valid" : "Invalid");
+                        ImGui::TextColored(lootListPValid ? goodColour : badColour, lootListPValid ? "有效" : "无效");
 
                         ImGui::TableNextRow();
 
@@ -4602,15 +4602,15 @@ static void renderDebugWindow()
                     // cache summary
 
                     ImGui::Spacing();
-                    ImGui::SeparatorText("Cache Summary");
+                    ImGui::SeparatorText("缓存摘要");
 
                     if (ImGui::BeginTable("##loot_cache_summary", 5, ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_SizingStretchSame))
                     {
-                        ImGui::TableSetupColumn("Live Count");
-                        ImGui::TableSetupColumn("Cached");
-                        ImGui::TableSetupColumn("Pending");
-                        ImGui::TableSetupColumn("Successful");
-                        ImGui::TableSetupColumn("Failed");
+                        ImGui::TableSetupColumn("实时数量");
+                        ImGui::TableSetupColumn("已缓存");
+                        ImGui::TableSetupColumn("待处理");
+                        ImGui::TableSetupColumn("成功");
+                        ImGui::TableSetupColumn("失败");
                         ImGui::TableHeadersRow();
 
                         ImGui::TableNextRow();
@@ -4639,7 +4639,7 @@ static void renderDebugWindow()
 
                         char overlay[64]{};
 
-                        std::snprintf(overlay, sizeof(overlay), "%zu / %ld cached", cacheLoot.size(), Loot.lootCount);
+                        std::snprintf(overlay, sizeof(overlay), "已缓存 %zu / %ld", cacheLoot.size(), Loot.lootCount);
 
                         ImGui::ProgressBar(cacheRatio, ImVec2(-FLT_MIN, 0.0f), overlay);
                     }
@@ -4647,25 +4647,25 @@ static void renderDebugWindow()
                     // resolved summary
 
                     ImGui::Spacing();
-                    ImGui::SeparatorText("Resolved Types");
+                    ImGui::SeparatorText("已解析类型");
 
                     if (ImGui::BeginTable("##loot_type_summary", 4, ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_SizingStretchSame))
                     {
                         ImGui::TableSetupColumn("类型");
-                        ImGui::TableSetupColumn("Count");
+                        ImGui::TableSetupColumn("数量");
                         ImGui::TableSetupColumn("类型");
                         ImGui::TableSetupColumn("Count");
 
                         ImGui::TableNextRow();
 
                         ImGui::TableSetColumnIndex(0);
-                        ImGui::TextUnformatted("Loose Items");
+                        ImGui::TextUnformatted("散落物品");
 
                         ImGui::TableSetColumnIndex(1);
                         ImGui::Text("%zu", itemCount);
 
                         ImGui::TableSetColumnIndex(2);
-                        ImGui::TextUnformatted("Quest Items");
+                        ImGui::TextUnformatted("任务物品");
 
                         ImGui::TableSetColumnIndex(3);
                         ImGui::Text("%zu", questItemCount);
@@ -4687,13 +4687,13 @@ static void renderDebugWindow()
                         ImGui::TableNextRow();
 
                         ImGui::TableSetColumnIndex(0);
-                        ImGui::TextUnformatted("Airdrops");
+                        ImGui::TextUnformatted("空投");
 
                         ImGui::TableSetColumnIndex(1);
                         ImGui::Text("%zu", airdropCount);
 
                         ImGui::TableSetColumnIndex(2);
-                        ImGui::TextUnformatted("Wanted");
+                        ImGui::TextUnformatted("愿望清单");
 
                         ImGui::TableSetColumnIndex(3);
                         ImGui::Text("%zu", wantedCount);
@@ -4701,13 +4701,13 @@ static void renderDebugWindow()
                         ImGui::TableNextRow();
 
                         ImGui::TableSetColumnIndex(0);
-                        ImGui::TextUnformatted("Valid Positions");
+                        ImGui::TextUnformatted("有效坐标");
 
                         ImGui::TableSetColumnIndex(1);
                         ImGui::TextColored(goodColour, "%zu", validPositionCount);
 
                         ImGui::TableSetColumnIndex(2);
-                        ImGui::TextUnformatted("Invalid Positions");
+                        ImGui::TextUnformatted("无效坐标");
 
                         ImGui::TableSetColumnIndex(3);
                         ImGui::TextColored(invalidPositionCount == 0 ? goodColour : warningColour, "%zu", invalidPositionCount);
@@ -4719,11 +4719,11 @@ static void renderDebugWindow()
 
                     // Pending entries
 
-                    if (ImGui::CollapsingHeader("Pending Cache Entries", pendingCount > 0 ? ImGuiTreeNodeFlags_DefaultOpen : 0))
+                    if (ImGui::CollapsingHeader("待解析缓存条目", pendingCount > 0 ? ImGuiTreeNodeFlags_DefaultOpen : 0))
                     {
                         if (pendingCount == 0)
                         {
-                            ImGui::TextColored(goodColour, "No pending loot entries.");
+                            ImGui::TextColored(goodColour, "没有待解析的战利品条目。");
                         }
                         else if (ImGui::BeginTable("##pending_loot_entries", 6,
                                                    ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_Resizable | ImGuiTableFlags_ScrollY |
@@ -4732,16 +4732,16 @@ static void renderDebugWindow()
                         {
                             ImGui::TableSetupScrollFreeze(0, 1);
 
-                            ImGui::TableSetupColumn("Instance", ImGuiTableColumnFlags_WidthFixed, 125.0f);
+                            ImGui::TableSetupColumn("实例", ImGuiTableColumnFlags_WidthFixed, 125.0f);
 
-                            ImGui::TableSetupColumn("Class");
-                            ImGui::TableSetupColumn("Object Name");
+                            ImGui::TableSetupColumn("类名");
+                            ImGui::TableSetupColumn("对象名称");
 
-                            ImGui::TableSetupColumn("Attempt", ImGuiTableColumnFlags_WidthFixed, 75.0f);
+                            ImGui::TableSetupColumn("尝试次数", ImGuiTableColumnFlags_WidthFixed, 75.0f);
 
-                            ImGui::TableSetupColumn("Position", ImGuiTableColumnFlags_WidthFixed, 80.0f);
+                            ImGui::TableSetupColumn("位置", ImGuiTableColumnFlags_WidthFixed, 80.0f);
 
-                            ImGui::TableSetupColumn("Last Failure", ImGuiTableColumnFlags_WidthStretch, 2.0f);
+                            ImGui::TableSetupColumn("上次失败原因", ImGuiTableColumnFlags_WidthStretch, 2.0f);
 
                             ImGui::TableHeadersRow();
 
@@ -4758,7 +4758,7 @@ static void renderDebugWindow()
                                 ImGui::Text("0x%llX", static_cast<unsigned long long>(item.instance));
 
                                 ImGui::TableSetColumnIndex(1);
-                                ImGui::TextUnformatted(item.m_objectClassName.empty() ? "<unknown>" : item.m_objectClassName.c_str());
+                                ImGui::TextUnformatted(item.m_objectClassName.empty() ? "<未知>" : item.m_objectClassName.c_str());
 
                                 ImGui::TableSetColumnIndex(2);
                                 ImGui::TextUnformatted(item.gameObjectName.empty() ? "<unknown>" : item.gameObjectName.c_str());
@@ -4770,7 +4770,7 @@ static void renderDebugWindow()
                                 ImGui::TextColored(item.hasValidPosition ? goodColour : warningColour, item.hasValidPosition ? "Valid" : "Invalid");
 
                                 ImGui::TableSetColumnIndex(5);
-                                ImGui::TextWrapped(item.failureReason.empty() ? "<no reason>" : item.failureReason.c_str());
+                                ImGui::TextWrapped(item.failureReason.empty() ? "<无原因>" : item.failureReason.c_str());
 
                                 ImGui::PopID();
                             }
@@ -4781,11 +4781,11 @@ static void renderDebugWindow()
 
                     // failed entries
 
-                    if (ImGui::CollapsingHeader("Failed Cache Entries", failedCount > 0 ? ImGuiTreeNodeFlags_DefaultOpen : 0))
+                    if (ImGui::CollapsingHeader("解析失败的缓存条目", failedCount > 0 ? ImGuiTreeNodeFlags_DefaultOpen : 0))
                     {
                         if (failedCount == 0)
                         {
-                            ImGui::TextColored(goodColour, "No failed loot entries.");
+                            ImGui::TextColored(goodColour, "没有解析失败的战利品条目。");
                         }
                         else if (ImGui::BeginTable("##failed_loot_entries", 6,
                                                    ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_Resizable | ImGuiTableFlags_ScrollY |
@@ -4799,11 +4799,11 @@ static void renderDebugWindow()
                             ImGui::TableSetupColumn("Class");
                             ImGui::TableSetupColumn("Object Name");
 
-                            ImGui::TableSetupColumn("Attempts", ImGuiTableColumnFlags_WidthFixed, 75.0f);
+                            ImGui::TableSetupColumn("尝试次数", ImGuiTableColumnFlags_WidthFixed, 75.0f);
 
                             ImGui::TableSetupColumn("Position", ImGuiTableColumnFlags_WidthFixed, 80.0f);
 
-                            ImGui::TableSetupColumn("Failure Reason", ImGuiTableColumnFlags_WidthStretch, 2.0f);
+                            ImGui::TableSetupColumn("失败原因", ImGuiTableColumnFlags_WidthStretch, 2.0f);
 
                             ImGui::TableHeadersRow();
 
@@ -4843,19 +4843,19 @@ static void renderDebugWindow()
 
                     // airdrop
 
-                    if (ImGui::CollapsingHeader("Airdrop Entries"))
+                    if (ImGui::CollapsingHeader("空投条目"))
                     {
                         if (airdropCount == 0)
                         {
-                            ImGui::TextUnformatted("No successfully resolved airdrops currently cached.");
+                            ImGui::TextUnformatted("当前缓存中没有已成功解析的空投。");
                         }
                         else if (ImGui::BeginTable("##airdrop_entries", 6,
                                                    ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_Resizable |
                                                        ImGuiTableFlags_SizingStretchProp))
                         {
                             ImGui::TableSetupColumn("Instance");
-                            ImGui::TableSetupColumn("Position State");
-                            ImGui::TableSetupColumn("Distance");
+                            ImGui::TableSetupColumn("坐标状态");
+                            ImGui::TableSetupColumn("距离");
                             ImGui::TableSetupColumn("X");
                             ImGui::TableSetupColumn("Y");
                             ImGui::TableSetupColumn("Z");
@@ -4875,7 +4875,7 @@ static void renderDebugWindow()
                                 ImGui::Text("0x%llX", static_cast<unsigned long long>(item.instance));
 
                                 ImGui::TableSetColumnIndex(1);
-                                ImGui::TextColored(item.hasValidPosition ? goodColour : warningColour, item.hasValidPosition ? "Valid" : "Awaiting Update");
+                                ImGui::TextColored(item.hasValidPosition ? goodColour : warningColour, item.hasValidPosition ? "Valid" : "等待更新");
 
                                 ImGui::TableSetColumnIndex(2);
                                 ImGui::Text("%d", item.distance);
