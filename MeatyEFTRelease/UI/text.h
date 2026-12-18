@@ -387,16 +387,16 @@ void BeginRadarPlayerPanelFrame()
 std::string GetRadarPlayerDisplayName(const Player& player)
 {
 	if (player.isBlackDivision)
-		return "Black Division";
+		return "黑色部门";
 
 	if (!player.name.empty() && player.name != "Ai")
 		return player.name;
 
 	if (player.isBoss)
-		return "Boss";
+		return "首领";
 
 	if (player.isPlayerScav)
-		return "PScav";
+		return "Scav 玩家";
 
 	if (player.isPlayer && !player.isAi)
 		return "PMC";
@@ -407,25 +407,25 @@ std::string GetRadarPlayerDisplayName(const Player& player)
 std::string GetRadarPlayerTypeLabel(const Player& player)
 {
 	if (player.isBlackDivision)
-		return "BLACK DIVISION";
+		return "黑色部门";
 
 	if (player.isCultist)
-		return "CULTIST";
+		return "邪教徒";
 
 	if (player.isBoss)
-		return "BOSS";
+		return "首领";
 
 	if (player.isPlayerScav)
-		return "PLAYER SCAV";
+		return "Scav 玩家";
 
 	if (player.type == PlayerType::AIRaider)
-		return "RAIDER";
+		return "突击兵";
 
 	if (player.playerSide == EPlayerSide::Usec)
-		return player.isAi ? "USEC RAIDER" : "USEC";
+		return player.isAi ? "USEC 突击兵" : "USEC";
 
 	if (player.playerSide == EPlayerSide::Bear)
-		return player.isAi ? "BEAR RAIDER" : "BEAR";
+		return player.isAi ? "BEAR 突击兵" : "BEAR";
 
 	return player.isAi ? "AI" : "PLAYER";
 }
@@ -435,29 +435,29 @@ std::string GetRadarEquipmentSlotLabel(const std::string& rawSlotName)
 	const std::string slotName = TrimEFT(rawSlotName);
 
 	if (slotName == "FirstPrimaryWeapon")
-		return "PRIMARY";
+		return "主武器";
 	if (slotName == "SecondPrimaryWeapon")
-		return "SECONDARY";
+		return "副武器";
 	if (slotName == "Holster")
-		return "HOLSTER";
+		return "手枪";
 	if (slotName == "Scabbard")
-		return "MELEE";
+		return "近战武器";
 	if (slotName == "Headwear")
-		return "HELMET";
+		return "头盔";
 	if (slotName == "Earpiece")
-		return "HEADSET";
+		return "耳机";
 	if (slotName == "ArmorVest")
-		return "ARMOUR";
+		return "护甲";
 	if (slotName == "TacticalVest")
-		return "RIG";
+		return "战术装备";
 	if (slotName == "Backpack")
-		return "BACKPACK";
+		return "背包";
 	if (slotName == "FaceCover")
-		return "FACE";
+		return "面罩";
 	if (slotName == "Eyewear")
-		return "EYEWEAR";
+		return "眼镜";
 	if (slotName == "ArmBand")
-		return "ARMBAND";
+		return "臂章";
 
 	return slotName.empty() ? "装备" : slotName;
 }
@@ -668,16 +668,16 @@ void DrawRadarPlayerLoadoutPanel(const PlayerCollection& players)
 			ImGui::TextColored(primaryColour, "%s", playerName.c_str());
 			std::string playerMeta = GetRadarPlayerTypeLabel(*selectedPlayer);
 			if (selectedPlayer->DT_lvl > 0)
-				playerMeta += "  |  LEVEL " + std::to_string(selectedPlayer->DT_lvl);
+				playerMeta += "  |  等级 " + std::to_string(selectedPlayer->DT_lvl);
 			if (selectedPlayer->isFriend)
-				playerMeta += "  |  FRIEND";
+				playerMeta += "  |  友方";
 			else if (const PlayerLocalStateSnapshot localState = registeredPlayers.getLocalStateSnapshot();
 				!localState->groupId.empty() && selectedPlayer->groupId == localState->groupId)
-				playerMeta += "  |  GROUP";
+				playerMeta += "  |  小队";
 			ImGui::TextColored(labelColour, "%s", playerMeta.c_str());
 
 			ImGui::TableSetColumnIndex(1);
-			const char* valueLabel = "VALUE";
+			const char* valueLabel = "价值";
 			ImGui::SetCursorPosX(
 				ImGui::GetCursorPosX() +
 				std::max(0.0f, ImGui::GetContentRegionAvail().x - ImGui::CalcTextSize(valueLabel).x));
@@ -1433,7 +1433,7 @@ std::string GetRadarLootClusterEntryName(const LootEntity& loot)
 	if (loot.isCorpse())
 	{
 		const std::string ownerName = GetCorpseOwnerLabel(loot);
-		return ownerName.empty() ? "Corpse" : ownerName;
+		return ownerName.empty() ? "尸体" : ownerName;
 	}
 
 	if (!loot.shortName.empty())
@@ -1442,7 +1442,7 @@ std::string GetRadarLootClusterEntryName(const LootEntity& loot)
 	if (!loot.longName.empty())
 		return loot.longName;
 
-	return loot.isContainer() ? "Container" : "Loot";
+	return loot.isContainer() ? "容器" : "战利品";
 }
 
 float DrawRadarLootClusterMarker(const RadarLootCluster& cluster, float zoomLevel)
