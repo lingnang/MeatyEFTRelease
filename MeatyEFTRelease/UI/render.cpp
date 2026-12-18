@@ -4358,6 +4358,10 @@ static void renderDebugWindow()
                     ImGui::Text("平滑度：%.2f | 骨骼模式：%s", aimGlobals::aimSmooth,
                                 aimGlobals::aimClosestBoneToFireport ? "最近骨骼" : "选定骨骼");
                     ImGui::Text("速度：%.0f 像素/秒 | 死区：%.1f 像素", aimGlobals::aimSpeedPixelsPerSecond, aimGlobals::aimDeadzonePixels);
+                    ImGui::Text("弹道预测：%s | 延迟补偿：%.0f 毫秒 | 速度倍率：%.2f",
+                                aimGlobals::predictionEnabled ? "开启" : "关闭",
+                                aimGlobals::leadLatencyMs,
+                                aimGlobals::leadScale);
 
                     auto drawTarget = [&](const char* label, const std::optional<TargetResult>& target)
                     {
