@@ -469,7 +469,7 @@ namespace
             }
         }
 
-        if (!scatter.Execute("Quest completed headers"))
+        if (!scatter.Execute("已完成任务标记"))
             return false;
 
         std::size_t totalEntryCount = 0;
@@ -503,7 +503,7 @@ namespace
             }
         }
 
-        if (!scatter.Execute("Quest completed entries"))
+        if (!scatter.Execute("已完成任务条目"))
             return false;
 
         std::vector<ConditionStringRead> conditionStrings;
@@ -532,7 +532,7 @@ namespace
                 return false;
         }
 
-        if (!scatter.Execute("Quest condition lengths"))
+        if (!scatter.Execute("任务条件长度"))
             return false;
 
         for (auto& read : conditionStrings)
@@ -551,7 +551,7 @@ namespace
             }
         }
 
-        if (!scatter.Execute("Quest condition strings"))
+        if (!scatter.Execute("任务条件字符串"))
             return false;
 
         for (const auto& read : conditionStrings)
@@ -765,11 +765,11 @@ void QuestManager::initQuestManager()
         }
 
         LOGS.logInfo(
-            "[Quest Manager] Rebuilt quest cache: " +
+            "[任务管理器] 已重建任务缓存：" +
             std::to_string(activeCount) +
-            " active, " + std::to_string(itemCount) +
-            " items, " + std::to_string(locationCount) +
-            " locations"
+            " 个进行中，" + std::to_string(itemCount) +
+            " 个物品，" + std::to_string(locationCount) +
+            " 个地点"
         );
     }
     catch (const std::exception& e)
@@ -849,7 +849,7 @@ void QuestManager::updateAndPruneActiveQuests()
         std::vector<std::string> newMasterItems;
         std::vector<QuestLocation> newMasterLocations;
 
-        ScatterReadBatch scatter(mem, DmaCacheMode::Cached, "Quests");
+        ScatterReadBatch scatter(mem, DmaCacheMode::Cached, "任务");
 
         if (!scatter.Valid())
             return;
@@ -890,7 +890,7 @@ void QuestManager::updateAndPruneActiveQuests()
             }
         }
 
-        if (!scatter.Execute("Quest live state"))
+        if (!scatter.Execute("任务实时状态"))
             return;
 
         for (const auto& live : liveQuests)
