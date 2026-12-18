@@ -898,7 +898,7 @@ std::string TarkovDev::loadTranslationDataset(Dataset dataset, const char* langu
         }
 
         LOGS.logError(std::string("[") + label + "][JSON] " + languageName + "翻译响应中不包含 data 对象");
-        SaveErrorBody(errorFile, response);
+        SaveErrorBody(errorFile.c_str(), response);
     }
     else {
         if (curlResult != CURLE_OK)
@@ -906,7 +906,7 @@ std::string TarkovDev::loadTranslationDataset(Dataset dataset, const char* langu
         else
             LOGS.logError(std::string("[") + label + "][HTTP] 请求返回 HTTP 状态码 " + std::to_string(httpStatus));
 
-        SaveErrorBody(errorFile, response);
+        SaveErrorBody(errorFile.c_str(), response);
     }
 
     const std::string staleCache = tryCache(false);
