@@ -88,7 +88,7 @@ void UpdateGymDiagnostics()
     if (!enabled)
     {
         if (wasEnabled)
-            LOGS.logInfo("[Gym] Disabled");
+            LOGS.logInfo("[健身房] 已禁用");
         wasEnabled = false;
         wasInRaid = inRaid;
         previousState = {};
@@ -96,13 +96,13 @@ void UpdateGymDiagnostics()
     }
 
     if (!wasEnabled)
-        LOGS.logInfo("[Gym] Enabled");
+        LOGS.logInfo("[健身房] 已启用");
     wasEnabled = true;
 
     if (inRaid)
     {
         if (!wasInRaid)
-            LOGS.logInfo("[Gym] Suspended because raid became active");
+            LOGS.logInfo("[健身房] 战局开始，已暂停自动按压");
         wasInRaid = true;
         previousState = {};
         return;
@@ -117,17 +117,17 @@ void UpdateGymDiagnostics()
     }
 
     if (!previousState.hideoutAreaValid && state.hideoutAreaValid)
-        LOGS.logInfo("[Gym] Hideout marker found: ", state.hideoutClassName);
+        LOGS.logInfo("[健身房] 已找到藏身处标记：", state.hideoutClassName);
     if (!previousState.controllerValid && state.controllerValid)
-        LOGS.logInfo("[Gym] QTEController found");
+        LOGS.logInfo("[健身房] 已找到 QTEController");
     if (!previousState.shrinkingCircleValid && state.shrinkingCircleValid)
-        LOGS.logInfo("[Gym] ShrinkingCircleQTE candidate found via ", state.circleResolver);
+        LOGS.logInfo("[健身房] 通过以下方式找到 ShrinkingCircleQTE 候选对象：", state.circleResolver);
     if (!previousState.directObjectScanAttempted && state.directObjectScanAttempted)
-        LOGS.logInfo("[Gym] Static QTE path unavailable; enabled Unity active-object fallback");
+        LOGS.logInfo("[健身房] 静态 QTE 路径不可用，已启用 Unity 活动对象回退方案");
     if (previousState.shrinkingCircleValid && !state.shrinkingCircleValid)
-        LOGS.logInfo("[Gym] QTE ended");
+        LOGS.logInfo("[健身房] QTE 已结束");
     if (state.controllerValid && !state.spawnedListValid && (!previousState.controllerValid || previousState.spawnedListValid))
-        LOGS.logWarn("[Gym] Resolver failed at spawnedQtes");
+        LOGS.logWarn("[健身房] 在 spawnedQtes 阶段解析失败");
 
     previousState = state;
 }
