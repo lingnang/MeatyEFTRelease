@@ -51,7 +51,7 @@ bool WatchListManager::LoadWatchList()
 
         if (!input.is_open())
         {
-            lastError_ = "Failed to open watchlist file for reading: " + watchListPath_.string();
+            lastError_ = "无法打开关注列表文件进行读取：" + watchListPath_.string();
 
             return false;
         }
@@ -68,7 +68,7 @@ bool WatchListManager::LoadWatchList()
 
             if (playersIt == root.end() || !playersIt->is_array())
             {
-                throw std::runtime_error("Watchlist JSON does not contain a valid players array.");
+                throw std::runtime_error("关注列表 JSON 不包含有效的玩家数组。");
             }
 
             playerArray = &(*playersIt);
@@ -78,7 +78,7 @@ bool WatchListManager::LoadWatchList()
             if (friendsIt != root.end())
             {
                 if (!friendsIt->is_array())
-                    throw std::runtime_error("Watchlist JSON friends must be an array.");
+                    throw std::runtime_error("关注列表 JSON 中的 friends 必须是数组。");
 
                 friendArray = &(*friendsIt);
             }
@@ -89,7 +89,7 @@ bool WatchListManager::LoadWatchList()
         }
         else
         {
-            throw std::runtime_error("Watchlist JSON root must be an object or array.");
+            throw std::runtime_error("关注列表 JSON 根节点必须是对象或数组。");
         }
 
         std::vector<WatchListEntry> loadedWatchList;
@@ -176,13 +176,13 @@ bool WatchListManager::LoadWatchList()
     }
     catch (const std::exception& ex)
     {
-        lastError_ = "Failed to load watchlist JSON: " + std::string(ex.what());
+        lastError_ = "加载关注列表 JSON 失败：" + std::string(ex.what());
 
         return false;
     }
     catch (...)
     {
-        lastError_ = "Failed to load watchlist JSON because of an unknown error.";
+        lastError_ = "加载关注列表 JSON 时发生未知错误。";
 
         return false;
     }
@@ -241,7 +241,7 @@ bool WatchListManager::SaveWatchListUnlocked() const
 
             if (directoryError)
             {
-                lastError_ = "Failed to create watchlist directory: " + directoryError.message();
+                lastError_ = "创建关注列表目录失败：" + directoryError.message();
 
                 return false;
             }
@@ -255,7 +255,7 @@ bool WatchListManager::SaveWatchListUnlocked() const
 
             if (!output.is_open())
             {
-                lastError_ = "Failed to open temporary watchlist file for writing: " + temporaryPath.string();
+                lastError_ = "无法打开临时关注列表文件进行写入：" + temporaryPath.string();
 
                 return false;
             }
@@ -265,7 +265,7 @@ bool WatchListManager::SaveWatchListUnlocked() const
 
             if (!output.good())
             {
-                lastError_ = "Failed while writing temporary watchlist file: " + temporaryPath.string();
+                lastError_ = "写入临时关注列表文件时失败：" + temporaryPath.string();
 
                 output.close();
 
@@ -286,7 +286,7 @@ bool WatchListManager::SaveWatchListUnlocked() const
 
             if (fileError)
             {
-                lastError_ = "Failed to replace existing watchlist file: " + fileError.message();
+                lastError_ = "替换现有关注列表文件失败：" + fileError.message();
 
                 std::error_code cleanupError;
                 std::filesystem::remove(temporaryPath, cleanupError);
@@ -301,7 +301,7 @@ bool WatchListManager::SaveWatchListUnlocked() const
 
         if (fileError)
         {
-            lastError_ = "Failed to move temporary watchlist file into place: " + fileError.message();
+            lastError_ = "移动临时关注列表文件失败：" + fileError.message();
 
             std::error_code cleanupError;
             std::filesystem::remove(temporaryPath,cleanupError);
@@ -314,13 +314,13 @@ bool WatchListManager::SaveWatchListUnlocked() const
     }
     catch (const std::exception& ex)
     {
-        lastError_ = "Failed to save watchlist JSON: " + std::string(ex.what());
+        lastError_ = "保存关注列表 JSON 失败：" + std::string(ex.what());
 
         return false;
     }
     catch (...)
     {
-        lastError_ = "Failed to save watchlist JSON because of an unknown error.";
+        lastError_ = "保存关注列表 JSON 时发生未知错误。";
 
         return false;
     }
@@ -370,7 +370,7 @@ bool WatchListManager::AddPlayer(const std::string& profileId, const std::string
 
     newEntry.name =
         name.empty()
-        ? "Unknown Player"
+        ? "未知玩家"
         : name;
 
     newEntry.reason = reason;
@@ -417,7 +417,7 @@ bool WatchListManager::AddFriend(
     FriendEntry entry;
     entry.dateAdded = FormatTimestamp(std::chrono::system_clock::now());
     entry.profileId = profileId;
-    entry.name = name.empty() ? "Unknown Player" : name;
+    entry.name = name.empty() ? "未知玩家" : name;
 
     const std::size_t newIndex = friends_.size();
     friends_.push_back(std::move(entry));
@@ -681,7 +681,7 @@ bool WatchListManager::logRaidStart(const std::string& mapName)
 
     newRaid.raidId = FormatRaidId(raidCounter_, systemNow);
 
-    newRaid.mapName = mapName.empty() ? "Unknown Map" : mapName;
+    newRaid.mapName = mapName.empty() ? "未知地图" : mapName;
 
     newRaid.startedAt = FormatTimestamp(systemNow);
     newRaid.endedAt.clear();
@@ -1061,7 +1061,7 @@ std::string WatchListManager::ResolvePlayerName(const Player& player)
     if (!player.name.empty())
         return player.name;
 
-    return "Unknown Player";
+    return "未知玩家";
 }
 
 std::string WatchListManager::FormatTimestamp(const std::chrono::system_clock::time_point& time)
@@ -1094,7 +1094,7 @@ std::string WatchListManager::FormatRaidId(std::size_t raidNumber, const std::ch
     std::ostringstream output;
 
     output
-        << "Raid #"
+        << "战局 #"
         << raidNumber
         << " - "
         << localTime.tm_mday
@@ -1197,7 +1197,7 @@ void WatchListManager::RenderWindow()
     const ImGuiViewport* viewport =
         ImGui::GetMainViewport();
 
-    menuLayout::PrepareRightToolbarWindow(globals::watchListWindow, "WatchList Manager", ImVec2(850.0f, 650.0f), globals::appWindowAlpha);
+    menuLayout::PrepareRightToolbarWindow(globals::watchListWindow, "关注列表管理器", ImVec2(850.0f, 650.0f), globals::appWindowAlpha);
     ImGui::SetNextWindowSize(ImVec2(850.0f, 650.0f), ImGuiCond_FirstUseEver);
     ImGui::SetNextWindowSizeConstraints(
         ImVec2(660.0f, 450.0f),
@@ -1205,7 +1205,7 @@ void WatchListManager::RenderWindow()
     );
 
     if (ImGui::Begin(
-        "WatchList Manager",
+        "关注列表管理器",
         &appMenu::appWatchList,
         windowFlags
     ))
@@ -1235,16 +1235,16 @@ void WatchListManager::RenderWindow()
                     activePage = page;
                 ImGui::SameLine();
             };
-            nav(ICON_FA_LIST, "Watchlist", WatchListPage::Watchlist);
-            nav(ICON_FA_USERS, "Friends", WatchListPage::Friends);
-            nav(ICON_FA_CLOCK_ROTATE_LEFT, "Raid history", WatchListPage::Raids);
+            nav(ICON_FA_LIST, "关注列表", WatchListPage::Watchlist);
+            nav(ICON_FA_USERS, "好友", WatchListPage::Friends);
+            nav(ICON_FA_CLOCK_ROTATE_LEFT, "战局历史", WatchListPage::Raids);
             ImGui::EndChild();
             ImGui::BeginChild("##watchListContent", ImVec2(0.0f, 0.0f), false);
             menuLayout::PushContentInset();
                 // WATCHLIST TAB
 
                 const std::string watchListTabName =
-                    "Watchlist (" +
+                    "关注列表（" +
                     std::to_string(watchListSnapshot.size()) +
                     ")";
 
@@ -1253,7 +1253,7 @@ void WatchListManager::RenderWindow()
                     if (watchListSnapshot.empty())
                     {
                         ImGui::TextDisabled(
-                            "The watchlist is currently empty."
+                            "关注列表当前为空。"
                         );
                     }
                     else
@@ -1284,31 +1284,31 @@ void WatchListManager::RenderWindow()
                             );
 
                             ImGui::TableSetupColumn(
-                                "Player",
+                                "玩家",
                                 ImGuiTableColumnFlags_WidthFixed,
                                 135.0f
                             );
 
                             ImGui::TableSetupColumn(
-                                "Profile ID",
+                                "档案 ID",
                                 ImGuiTableColumnFlags_WidthStretch,
                                 1.0f
                             );
 
                             ImGui::TableSetupColumn(
-                                "Added",
+                                "添加时间",
                                 ImGuiTableColumnFlags_WidthFixed,
                                 105.0f
                             );
 
                             ImGui::TableSetupColumn(
-                                "Reason",
+                                "原因",
                                 ImGuiTableColumnFlags_WidthStretch,
                                 1.4f
                             );
 
                             ImGui::TableSetupColumn(
-                                "Actions",
+                                "操作",
                                 ImGuiTableColumnFlags_WidthFixed,
                                 120.0f
                             );
@@ -1336,7 +1336,7 @@ void WatchListManager::RenderWindow()
                                 else
                                 {
                                     ImGui::TextDisabled(
-                                        "Unknown Player"
+                                        "未知玩家"
                                     );
                                 }
 
@@ -1368,14 +1368,14 @@ void WatchListManager::RenderWindow()
                                 else
                                 {
                                     ImGui::TextDisabled(
-                                        "No reason entered"
+                                        "未填写原因"
                                     );
                                 }
 
                                 // Actions
                                 ImGui::TableSetColumnIndex(4);
 
-                                if (ImGui::SmallButton("Edit"))
+                                if (ImGui::SmallButton("编辑"))
                                 {
                                     editProfileId =
                                         entry.profileId;
@@ -1394,7 +1394,7 @@ void WatchListManager::RenderWindow()
 
                                 ImGui::SameLine();
 
-                                if (ImGui::SmallButton("Remove"))
+                                if (ImGui::SmallButton("移除"))
                                 {
                                     removeProfileId =
                                         entry.profileId;
@@ -1418,7 +1418,7 @@ void WatchListManager::RenderWindow()
                 // FRIENDS TAB
 
                 const std::string friendsTabName =
-                    "Friends (" +
+                    "好友（" +
                     std::to_string(friendsSnapshot.size()) +
                     ")";
 
@@ -1427,7 +1427,7 @@ void WatchListManager::RenderWindow()
                     if (friendsSnapshot.empty())
                     {
                         ImGui::TextDisabled(
-                            "Add a friend from the Raid List."
+                            "请从战局列表中添加好友。"
                         );
                     }
                     else
@@ -1448,18 +1448,18 @@ void WatchListManager::RenderWindow()
                         {
                             ImGui::TableSetupScrollFreeze(0, 1);
                             ImGui::TableSetupColumn(
-                                "Player",
+                                "玩家",
                                 ImGuiTableColumnFlags_WidthFixed,
                                 170.0f);
                             ImGui::TableSetupColumn(
-                                "Profile ID",
+                                "档案 ID",
                                 ImGuiTableColumnFlags_WidthStretch);
                             ImGui::TableSetupColumn(
-                                "Added",
+                                "添加时间",
                                 ImGuiTableColumnFlags_WidthFixed,
                                 115.0f);
                             ImGui::TableSetupColumn(
-                                "Actions",
+                                "操作",
                                 ImGuiTableColumnFlags_WidthFixed,
                                 85.0f);
                             ImGui::TableHeadersRow();
@@ -1472,7 +1472,7 @@ void WatchListManager::RenderWindow()
                                 ImGui::TableSetColumnIndex(0);
                                 ImGui::TextUnformatted(
                                     entry.name.empty()
-                                    ? "Unknown Player"
+                                    ? "未知玩家"
                                     : entry.name.c_str());
 
                                 ImGui::TableSetColumnIndex(1);
@@ -1485,14 +1485,14 @@ void WatchListManager::RenderWindow()
                                     entry.dateAdded.c_str());
 
                                 ImGui::TableSetColumnIndex(3);
-                                if (ImGui::SmallButton("Remove"))
+                                if (ImGui::SmallButton("移除"))
                                 {
                                     if (!RemoveFriend(entry.profileId))
                                     {
                                         actionError = GetLastError();
 
                                         if (actionError.empty())
-                                            actionError = "The friend could not be removed.";
+                                            actionError = "无法移除该好友。";
                                     }
                                     else
                                     {
@@ -1512,7 +1512,7 @@ void WatchListManager::RenderWindow()
                 // RAID HISTORY TAB
 
                 const std::string raidTabName =
-                    "Raid List (" +
+                    "战局列表（" +
                     std::to_string(raidHistorySnapshot.size()) +
                     ")";
 
@@ -1521,7 +1521,7 @@ void WatchListManager::RenderWindow()
                     if (raidHistorySnapshot.empty())
                     {
                         ImGui::TextDisabled(
-                            "No raids have been recorded this session."
+                            "本次会话尚未记录任何战局。"
                         );
                     }
                     else
@@ -1557,10 +1557,10 @@ void WatchListManager::RenderWindow()
                                     std::to_string(
                                         raid.players.size()
                                     ) +
-                                    " players";
+                                    " 名玩家";
 
                                 if (raid.active)
-                                    raidHeader += "  |  CURRENT";
+                                    raidHeader += "  |  当前战局";
 
                                 ImGuiTreeNodeFlags headerFlags =
                                     ImGuiTreeNodeFlags_SpanAvailWidth;
@@ -1584,7 +1584,7 @@ void WatchListManager::RenderWindow()
                                     ImGui::Indent();
 
                                     ImGui::Text(
-                                        "Started: %s",
+                                        "开始时间：%s",
                                         raid.startedAt.c_str()
                                     );
 
@@ -1593,14 +1593,14 @@ void WatchListManager::RenderWindow()
                                     if (raid.active)
                                     {
                                         ImGui::TextDisabled(
-                                            "| In progress: %s",
+                                            "| 进行中：%s",
                                             raid.durationText.c_str()
                                         );
                                     }
                                     else
                                     {
                                         ImGui::TextDisabled(
-                                            "| Ended: %s | Duration: %s",
+                                            "| 结束时间：%s | 持续时间：%s",
                                             raid.endedAt.c_str(),
                                             raid.durationText.c_str()
                                         );
@@ -1611,7 +1611,7 @@ void WatchListManager::RenderWindow()
                                     if (raid.players.empty())
                                     {
                                         ImGui::TextDisabled(
-                                            "No eligible PMC players were recorded."
+                                            "未记录到符合条件的 PMC 玩家。"
                                         );
                                     }
                                     else
@@ -1634,37 +1634,37 @@ void WatchListManager::RenderWindow()
                                         ))
                                         {
                                             ImGui::TableSetupColumn(
-                                                "Player",
+                                                "玩家",
                                                 ImGuiTableColumnFlags_WidthFixed,
                                                 130.0f
                                             );
 
                                             ImGui::TableSetupColumn(
-                                                "Profile ID",
+                                                "档案 ID",
                                                 ImGuiTableColumnFlags_WidthStretch,
                                                 1.0f
                                             );
 
                                             ImGui::TableSetupColumn(
-                                                "Group",
+                                                "小队",
                                                 ImGuiTableColumnFlags_WidthFixed,
                                                 80.0f
                                             );
 
                                             ImGui::TableSetupColumn(
-                                                "Details",
+                                                "详情",
                                                 ImGuiTableColumnFlags_WidthFixed,
                                                 105.0f
                                             );
 
                                             ImGui::TableSetupColumn(
-                                                "Status",
+                                                "状态",
                                                 ImGuiTableColumnFlags_WidthFixed,
                                                 75.0f
                                             );
 
                                             ImGui::TableSetupColumn(
-                                                "Watchlist",
+                                                "关注列表",
                                                 ImGuiTableColumnFlags_WidthFixed,
                                                 85.0f
                                             );
@@ -1700,7 +1700,7 @@ void WatchListManager::RenderWindow()
                                                 else
                                                 {
                                                     ImGui::TextDisabled(
-                                                        "Unknown Player"
+                                                        "未知玩家"
                                                     );
                                                 }
 
@@ -1725,7 +1725,7 @@ void WatchListManager::RenderWindow()
                                                 else
                                                 {
                                                     ImGui::TextDisabled(
-                                                        "Waiting for profile scan"
+                                                        "等待档案扫描"
                                                     );
                                                 }
 
@@ -1750,21 +1750,21 @@ void WatchListManager::RenderWindow()
                                                 if (player.level > 0)
                                                 {
                                                     ImGui::Text(
-                                                        "Level: %d",
+                                                        "等级：%d",
                                                         player.level
                                                     );
                                                 }
                                                 else
                                                 {
                                                     ImGui::TextDisabled(
-                                                        "Level: --"
+                                                        "等级：--"
                                                     );
                                                 }
 
                                                 if (player.hours > 0)
                                                 {
                                                     ImGui::TextDisabled(
-                                                        "%d hours",
+                                                        "%d 小时",
                                                         player.hours
                                                     );
                                                 }
@@ -1772,7 +1772,7 @@ void WatchListManager::RenderWindow()
                                                 if (player.playerValue > 0)
                                                 {
                                                     ImGui::TextDisabled(
-                                                        "Value: %d",
+                                                        "价值：%d",
                                                         player.playerValue
                                                     );
                                                 }
@@ -1783,25 +1783,25 @@ void WatchListManager::RenderWindow()
                                                 if (player.isLocal)
                                                 {
                                                     ImGui::TextDisabled(
-                                                        "Local"
+                                                        "本地玩家"
                                                     );
                                                 }
                                                 else if (player.hasExfiled)
                                                 {
                                                     ImGui::TextDisabled(
-                                                        "Extracted"
+                                                        "已撤离"
                                                     );
                                                 }
                                                 else if (player.isDead)
                                                 {
                                                     ImGui::TextDisabled(
-                                                        "Dead"
+                                                        "已阵亡"
                                                     );
                                                 }
                                                 else
                                                 {
                                                     ImGui::TextUnformatted(
-                                                        "Active"
+                                                        "存活"
                                                     );
                                                 }
 
@@ -1812,7 +1812,7 @@ void WatchListManager::RenderWindow()
                                                 {
                                                     ImGui::BeginDisabled();
                                                     ImGui::SmallButton(
-                                                        "No ID"
+                                                        "无 ID"
                                                     );
                                                     ImGui::EndDisabled();
                                                 }
@@ -1822,12 +1822,12 @@ void WatchListManager::RenderWindow()
                                                     {
                                                         ImGui::BeginDisabled();
                                                         ImGui::SmallButton(
-                                                            "Watched"
+                                                            "已关注"
                                                         );
                                                         ImGui::EndDisabled();
                                                     }
                                                     else if (ImGui::SmallButton(
-                                                        "Add"
+                                                        "添加"
                                                     ))
                                                     {
                                                         addProfileId =
@@ -1835,7 +1835,7 @@ void WatchListManager::RenderWindow()
 
                                                         addPlayerName =
                                                             player.name.empty()
-                                                            ? "Unknown Player"
+                                                            ? "未知玩家"
                                                             : player.name;
 
                                                         addReasonBuffer.fill(
@@ -1850,12 +1850,12 @@ void WatchListManager::RenderWindow()
                                                     {
                                                         ImGui::BeginDisabled();
                                                         ImGui::SmallButton(
-                                                            "Friend"
+                                                            "好友"
                                                         );
                                                         ImGui::EndDisabled();
                                                     }
                                                     else if (ImGui::SmallButton(
-                                                        "Add friend"
+                                                        "添加好友"
                                                     ))
                                                     {
                                                         if (!AddFriend(
@@ -1868,7 +1868,7 @@ void WatchListManager::RenderWindow()
                                                             if (actionError.empty())
                                                             {
                                                                 actionError =
-                                                                    "The friend could not be added.";
+                                                                    "无法添加该好友。";
                                                             }
                                                         }
                                                         else
@@ -1909,7 +1909,7 @@ void WatchListManager::RenderWindow()
         if (requestEditPopup)
         {
             ImGui::OpenPopup(
-                "Edit watchlist reason"
+                "编辑关注原因"
             );
 
             requestEditPopup = false;
@@ -1918,7 +1918,7 @@ void WatchListManager::RenderWindow()
         if (requestRemovePopup)
         {
             ImGui::OpenPopup(
-                "Remove watchlist player"
+                "移除关注玩家"
             );
 
             requestRemovePopup = false;
@@ -1927,7 +1927,7 @@ void WatchListManager::RenderWindow()
         if (requestAddPopup)
         {
             ImGui::OpenPopup(
-                "Add raid player to watchlist"
+                "将战局玩家加入关注列表"
             );
 
             requestAddPopup = false;
@@ -1941,14 +1941,14 @@ void WatchListManager::RenderWindow()
         );
 
         if (ImGui::BeginPopupModal(
-            "Edit watchlist reason",
+            "编辑关注原因",
             nullptr,
             ImGuiWindowFlags_NoResize
         ))
         {
             ImGui::TextUnformatted(
                 editPlayerName.empty()
-                ? "Unknown Player"
+                ? "未知玩家"
                 : editPlayerName.c_str()
             );
 
@@ -1960,7 +1960,7 @@ void WatchListManager::RenderWindow()
             ImGui::Separator();
             ImGui::Spacing();
 
-            ImGui::TextUnformatted("Reason");
+            ImGui::TextUnformatted("原因");
 
             if (ImGui::IsWindowAppearing())
                 ImGui::SetKeyboardFocusHere();
@@ -1975,13 +1975,13 @@ void WatchListManager::RenderWindow()
             if (!actionError.empty())
             {
                 ImGui::TextWrapped(
-                    "Error: %s",
+                    "错误：%s",
                     actionError.c_str()
                 );
             }
 
             if (ImGui::Button(
-                "Save",
+                "保存",
                 ImVec2(90.0f, 0.0f)
             ))
             {
@@ -2004,7 +2004,7 @@ void WatchListManager::RenderWindow()
                     if (actionError.empty())
                     {
                         actionError =
-                            "The watchlist entry could not be updated.";
+                            "无法更新关注列表条目。";
                     }
                 }
             }
@@ -2012,7 +2012,7 @@ void WatchListManager::RenderWindow()
             ImGui::SameLine();
 
             if (ImGui::Button(
-                "Cancel",
+                "取消",
                 ImVec2(90.0f, 0.0f)
             ))
             {
@@ -2031,15 +2031,15 @@ void WatchListManager::RenderWindow()
         );
 
         if (ImGui::BeginPopupModal(
-            "Remove watchlist player",
+            "移除关注玩家",
             nullptr,
             ImGuiWindowFlags_NoResize
         ))
         {
             ImGui::TextWrapped(
-                "Remove %s from the watchlist?",
+                "确定要将 %s 从关注列表中移除吗？",
                 removePlayerName.empty()
-                ? "this player"
+                ? "该玩家"
                 : removePlayerName.c_str()
             );
 
@@ -2055,13 +2055,13 @@ void WatchListManager::RenderWindow()
             if (!actionError.empty())
             {
                 ImGui::TextWrapped(
-                    "Error: %s",
+                    "错误：%s",
                     actionError.c_str()
                 );
             }
 
             if (ImGui::Button(
-                "Remove",
+                "移除",
                 ImVec2(90.0f, 0.0f)
             ))
             {
@@ -2077,7 +2077,7 @@ void WatchListManager::RenderWindow()
                     if (actionError.empty())
                     {
                         actionError =
-                            "The watchlist entry could not be removed.";
+                            "无法移除关注列表条目。";
                     }
                 }
             }
@@ -2085,7 +2085,7 @@ void WatchListManager::RenderWindow()
             ImGui::SameLine();
 
             if (ImGui::Button(
-                "Cancel",
+                "取消",
                 ImVec2(90.0f, 0.0f)
             ))
             {
@@ -2104,14 +2104,14 @@ void WatchListManager::RenderWindow()
         );
 
         if (ImGui::BeginPopupModal(
-            "Add raid player to watchlist",
+            "将战局玩家加入关注列表",
             nullptr,
             ImGuiWindowFlags_NoResize
         ))
         {
             ImGui::TextUnformatted(
                 addPlayerName.empty()
-                ? "Unknown Player"
+                ? "未知玩家"
                 : addPlayerName.c_str()
             );
 
@@ -2124,7 +2124,7 @@ void WatchListManager::RenderWindow()
             ImGui::Spacing();
 
             ImGui::TextUnformatted(
-                "Reason for adding this player"
+                "添加该玩家的原因"
             );
 
             if (ImGui::IsWindowAppearing())
@@ -2144,7 +2144,7 @@ void WatchListManager::RenderWindow()
             if (!actionError.empty())
             {
                 ImGui::TextWrapped(
-                    "Error: %s",
+                    "错误：%s",
                     actionError.c_str()
                 );
             }
@@ -2155,7 +2155,7 @@ void WatchListManager::RenderWindow()
             ImGui::BeginDisabled(!hasReason);
 
             if (ImGui::Button(
-                "Add",
+                "添加",
                 ImVec2(90.0f, 0.0f)
             ))
             {
@@ -2180,7 +2180,7 @@ void WatchListManager::RenderWindow()
                     if (actionError.empty())
                     {
                         actionError =
-                            "The player could not be added.";
+                            "无法添加该玩家。";
                     }
                 }
             }
@@ -2190,7 +2190,7 @@ void WatchListManager::RenderWindow()
             ImGui::SameLine();
 
             if (ImGui::Button(
-                "Cancel",
+                "取消",
                 ImVec2(90.0f, 0.0f)
             ))
             {
@@ -2202,7 +2202,7 @@ void WatchListManager::RenderWindow()
             {
                 ImGui::SameLine();
                 ImGui::TextDisabled(
-                    "Enter a reason first"
+                    "请先填写原因"
                 );
             }
 
