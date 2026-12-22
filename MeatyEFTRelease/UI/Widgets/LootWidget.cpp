@@ -1648,7 +1648,7 @@ void renderLootFiltersMenu()
             ImGui::SetCursorPos(ImVec2(rightPanelX, topPanelY));
 
             // Draw window frame
-            customChildWindowWithTitle(" Saved filters ", ImVec2(rightPanelWidth, topPanelHeight));
+            customChildWindowWithTitle(" 已保存的筛选器 ", ImVec2(rightPanelWidth, topPanelHeight));
 
             // Draw inside window
             ImGui::SetCursorPos(ImVec2(rightPanelX + rightPanelWidth - 100.0f, topPanelY + 10.0f));
@@ -1736,7 +1736,7 @@ void renderLootFiltersMenu()
             ImGui::SetCursorPos(ImVec2(panelMargin, bottomPanelY));
 
             // draw window frame
-            customChildWindowWithTitle(" Items in selected filter ", ImVec2(windowSize.x - (panelMargin * 2.0f), bottomPanelHeight));
+            customChildWindowWithTitle(" 当前筛选器中的物品 ", ImVec2(windowSize.x - (panelMargin * 2.0f), bottomPanelHeight));
 
             if (selectedLootFilterID != -1)
             {
