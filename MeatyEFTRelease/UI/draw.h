@@ -1311,7 +1311,23 @@ void drawWidgetExfils()
                 ImGui::Text("%s", cache.extractName.c_str());
 
                 ImGui::TableSetColumnIndex(1);
-                ImGui::Text("%s", cache.status.find("Open") != std::string::npos ? "开放" : cache.status.find("Closed") != std::string::npos ? "关闭" : cache.status.find("Pending") != std::string::npos || cache.status.find("Req") != std::string::npos ? "待确认" : cache.status.c_str());
+                const char* statusLabel = "未知";
+                if (cache.type == ExfilType::Transit)
+                    statusLabel = "转移撤离";
+                else
+                {
+                    switch (cache.statusRaw)
+                    {
+                    case 1: statusLabel = "关闭"; break;
+                    case 2: statusLabel = "需要条件"; break;
+                    case 3: statusLabel = "倒计时"; break;
+                    case 4: statusLabel = "开放"; break;
+                    case 5: statusLabel = "等待中"; break;
+                    case 6: statusLabel = "等待手动操作"; break;
+                    default: statusLabel = "未知"; break;
+                    }
+                }
+                ImGui::TextUnformatted(statusLabel);
 
                 ImGui::TableSetColumnIndex(2);
                 ImGui::Text("%sm", std::to_string(cache.distance).c_str());
