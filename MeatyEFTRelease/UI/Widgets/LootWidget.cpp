@@ -1589,7 +1589,7 @@ void renderLootFiltersMenu()
                                     bool hasBuyOffers = false;
                                     for (const TraderOffer& offer : marketItemIt->buyTraderOffers)
                                     {
-                                        ImGui::BulletText("%s: %s RUB", offer.traderName.c_str(), FormatPrice(GetTraderOfferPrice(offer)).c_str());
+                                        ImGui::BulletText("%s：%s 卢布", offer.traderName.c_str(), FormatPrice(GetTraderOfferPrice(offer)).c_str());
                                         hasBuyOffers = true;
                                     }
                                     if (!hasBuyOffers)
