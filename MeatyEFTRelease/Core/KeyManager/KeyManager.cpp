@@ -13,6 +13,7 @@ namespace
 {
     constexpr WindowsKey PresetKeys[] =
     {
+        WindowsKey::None,
         WindowsKey::Mouse0,
         WindowsKey::Mouse1,
         WindowsKey::Mouse2,
@@ -31,6 +32,7 @@ namespace
     {
         switch (key)
         {
+        case WindowsKey::None: return "未绑定";
         case WindowsKey::LeftControl: return "左 Ctrl";
         case WindowsKey::LeftAlt: return "左 Alt";
         case WindowsKey::LeftShift: return "左 Shift";
