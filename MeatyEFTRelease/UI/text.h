@@ -2025,7 +2025,7 @@ void DrawQuest(float x, float y, float zoom, QuestLocation qloc)
 	//local height
 	float height = qloc.pos.y;
 
-	const float localHeight = registeredPlayers.getLocalStateSnapshot()->location.y;
+	const float localHeight = GetRadarReferenceHeight();
 	if (height > (localHeight + 2.f)) // 2.f per level?!
 	{
 
