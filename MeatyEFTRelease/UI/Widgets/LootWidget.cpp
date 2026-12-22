@@ -1583,9 +1583,9 @@ void renderLootFiltersMenu()
                                 if (ImGui::IsItemHovered() && marketItemIt != marketList.end())
                                 {
                                     ImGui::BeginTooltip();
-                                    ImGui::TextUnformatted("TRADER PRICES");
+                                    ImGui::TextUnformatted("商人报价");
                                     ImGui::Separator();
-                                    ImGui::TextUnformatted("Buy trader");
+                                    ImGui::TextUnformatted("从商人购买");
                                     bool hasBuyOffers = false;
                                     for (const TraderOffer& offer : marketItemIt->buyTraderOffers)
                                     {
@@ -1593,10 +1593,10 @@ void renderLootFiltersMenu()
                                         hasBuyOffers = true;
                                     }
                                     if (!hasBuyOffers)
-                                        ImGui::TextDisabled("No trader sell offers");
+                                        ImGui::TextDisabled("暂无商人出售报价");
 
                                     ImGui::Spacing();
-                                    ImGui::TextUnformatted("Sell trader");
+                                    ImGui::TextUnformatted("出售给商人");
                                     bool hasSellOffers = false;
                                     for (const TraderOffer& offer : marketItemIt->sellTraderOffers)
                                     {
@@ -1604,7 +1604,7 @@ void renderLootFiltersMenu()
                                         hasSellOffers = true;
                                     }
                                     if (!hasSellOffers)
-                                        ImGui::TextDisabled("No trader buy offers");
+                                        ImGui::TextDisabled("暂无商人收购报价");
                                     ImGui::EndTooltip();
                                 }
 
@@ -1614,10 +1614,10 @@ void renderLootFiltersMenu()
                                 if (ImGui::IsItemHovered() && marketItemIt != marketList.end())
                                 {
                                     ImGui::BeginTooltip();
-                                    ImGui::TextUnformatted("FLEA MARKET");
+                                    ImGui::TextUnformatted("跳蚤市场");
                                     ImGui::Separator();
-                                    ImGui::Text("Lowest: %s RUB", FormatPrice(marketItemIt->lastLowPrice).c_str());
-                                    ImGui::Text("24hr Avg: %s RUB", FormatPrice(marketItemIt->avg24hPrice).c_str());
+                                    ImGui::Text("最低价：%s 卢布", FormatPrice(marketItemIt->lastLowPrice).c_str());
+                                    ImGui::Text("24 小时均价：%s 卢布", FormatPrice(marketItemIt->avg24hPrice).c_str());
                                     ImGui::EndTooltip();
                                 }
 
