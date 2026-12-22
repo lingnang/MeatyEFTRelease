@@ -2623,7 +2623,7 @@ static void renderMenuSettings()
         {
             if (keyManager::DrawKeyBindingRow(keyGlobals::aimKey, "Aim key"))
                 configManager.SaveConfig();
-            if (keyManager::DrawKeyBindingRow(keyGlobals::toggleAim, "Toggle aim"))
+            if (keyManager::DrawKeyBindingRow(keyGlobals::toggleAim, "切换瞄准"))
                 configManager.SaveConfig();
             if (keyManager::DrawKeyBindingRow(keyGlobals::toggleFollow, "Toggle follow"))
                 configManager.SaveConfig();
