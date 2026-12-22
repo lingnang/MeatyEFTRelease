@@ -996,7 +996,7 @@ void MainGame::keyManagerTask()
             const bool enabled = aimGlobals::aimEnabled;
             LOGS.logNotice(
                 enabled ? NoticeColour::GREEN : NoticeColour::RED,
-                std::string("Aim ") + (enabled ? "enabled" : "disabled"));
+                enabled ? "瞄准已开启" : "瞄准已关闭");
         }
 
         if (battleModeKeyPressed)
