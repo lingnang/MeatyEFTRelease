@@ -704,11 +704,28 @@ void RenderInputDeviceWindow(bool* pOpen, float backgroundAlpha, const std::func
 
             ImGui::TextDisabled("%s 使用投影后的枪口端点。该端点不可用时，将暂停目标移动。", deviceName);
 
-            configChanged |= ImGui::Checkbox(
-                "显示瞄准视野圈",
-                &aimGlobals::showAimFovRing
-            );
+            ImGui::Spacing();
+            ImGui::SeparatorText("渲染");
+            constexpr float renderColourX = 280.0f;
+            configChanged |= ImGui::Checkbox("显示瞄准视野圈", &aimGlobals::showAimFovRing);
+            ImGui::SameLine();
+            ImGui::SetCursorPosX(renderColourX);
+            ImGui::SetNextItemWidth(90.0f);
+            configChanged |= ImGui::ColorEdit4(
+                "##FovRingColour",
+                (float*)&coloursGlobals::fovCircle,
+                ImGuiColorEditFlags_NoInputs | ImGuiColorEditFlags_AlphaBar | ImGuiColorEditFlags_AlphaPreviewHalf);
             ShowSettingsTooltip("启用瞄准且输入设备已连接时，在投影后的枪口端点周围绘制设定的视野圆圈。");
+
+            configChanged |= ImGui::Checkbox("高亮当前瞄准目标", &aimGlobals::highlightTargetedPlayer);
+            ImGui::SameLine();
+            ImGui::SetCursorPosX(renderColourX);
+            ImGui::SetNextItemWidth(90.0f);
+            configChanged |= ImGui::ColorEdit4(
+                "##TargetedPlayerColour",
+                (float*)&aimGlobals::targetedPlayerColour,
+                ImGuiColorEditFlags_NoInputs | ImGuiColorEditFlags_AlphaBar | ImGuiColorEditFlags_AlphaPreviewHalf);
+            ShowSettingsTooltip("开启后，以指定颜色突出显示当前锁定的目标玩家。");
 
             configChanged |= ImGui::DragInt(
                 "瞄准距离",
