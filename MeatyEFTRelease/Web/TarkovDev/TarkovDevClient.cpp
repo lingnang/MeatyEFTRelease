@@ -627,23 +627,23 @@ namespace {
 
     const char* GetTraderName(const TraderId traderId) {
         switch (traderId) {
-        case TraderId::Prapor: return "Prapor";
-        case TraderId::Therapist: return "Therapist";
-        case TraderId::Fence: return "Fence";
-        case TraderId::Skier: return "Skier";
-        case TraderId::Peacekeeper: return "Peacekeeper";
-        case TraderId::Mechanic: return "Mechanic";
-        case TraderId::Ragman: return "Ragman";
-        case TraderId::Jaeger: return "Jaeger";
-        case TraderId::Lightkeeper: return "Lightkeeper";
-        case TraderId::Taran: return "Taran";
-        case TraderId::BtrDriver: return "BTR Driver";
-        case TraderId::RadioStation: return "Radio station";
-        case TraderId::Ref: return "Ref";
-        case TraderId::MrKerman: return "Mr. Kerman";
-        case TraderId::Voevoda: return "Voevoda";
-        case TraderId::Survivor: return "Survivor";
-        default: return "Unknown";
+        case TraderId::Prapor: return "帕拉";
+        case TraderId::Therapist: return "治疗师";
+        case TraderId::Fence: return "栅栏";
+        case TraderId::Skier: return "滑雪者";
+        case TraderId::Peacekeeper: return "维和者";
+        case TraderId::Mechanic: return "机械师";
+        case TraderId::Ragman: return "拉格曼";
+        case TraderId::Jaeger: return "猎人";
+        case TraderId::Lightkeeper: return "灯塔看守人";
+        case TraderId::Taran: return "塔兰";
+        case TraderId::BtrDriver: return "装甲车驾驶员";
+        case TraderId::RadioStation: return "无线电台";
+        case TraderId::Ref: return "裁判";
+        case TraderId::MrKerman: return "克尔曼先生";
+        case TraderId::Voevoda: return "沃耶沃达";
+        case TraderId::Survivor: return "幸存者";
+        default: return "未知商人";
         }
     }
 
